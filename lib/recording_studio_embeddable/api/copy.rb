@@ -10,18 +10,19 @@ module RecordingStudioEmbeddable
       "on a page. You need view access on the recording. Run it on the " \
       "recording itself, using that recording's id (the same id you use for " \
       "its other actions). This action only reads. The recording must already " \
-      "have embedding turned on. Turn embedding on once with enable_embed, or " \
+      "have an embed. Turn embedding on once with enable_embed, or " \
       "open the Embed screen once. This action never creates an embed. A " \
-      "recording that is not found, or one where embedding is not enabled " \
-      "yet, is rejected. If the embed can't be rendered, the call is " \
+      "recording that is not found, or one with no embed yet, is rejected. " \
+      "If the embed can't be rendered, the call is " \
       "rejected as invalid. Repeat calls change nothing and return the same " \
       "payload while the embed is unchanged. Returns schema_version (1), html " \
-      "(the cleaned fragment), configuration (theme and sizing), and " \
+      "(the cleaned fragment), configuration (theme and sizing), enabled " \
+      "(true when embedding is on, false when it is off), and " \
       "sdk.minimum_version (the oldest embed script version that can show it)."
     ACTION_RESPONSE_DESCRIPTIONS = {
       "200" => "The embed payload for this recording.",
       "403" => "The caller does not have view access on this recording.",
-      "404" => "This recording was not found, or embedding is not enabled yet. " \
+      "404" => "This recording was not found, or embedding is not set up yet. " \
                "Turn embedding on once with enable_embed, or open the Embed screen once."
     }.freeze
 
@@ -29,12 +30,14 @@ module RecordingStudioEmbeddable
     ENABLE_EMBED_ACTION_DESCRIPTION =
       "An embed lets this recording be shown inside another web page. " \
       "This turns embedding on so the recording can be embedded publicly on other sites. " \
+      "You must be able to edit this recording. Viewers cannot turn embedding on. " \
       "The recording must already exist, be published, and be embeddable. " \
       "Run it on the recording itself, using that recording's id (the same id you use for " \
       "its other actions). Send no body fields. A recording that is not found, or one that is " \
       "not embeddable, is rejected. If embedding is already on, the call succeeds and writes " \
       "nothing new. It does not create a second embed. Returns schema_version (1), html " \
-      "(the cleaned fragment), configuration (theme and sizing), and sdk.minimum_version " \
+      "(the cleaned fragment), configuration (theme and sizing), enabled (true when embedding " \
+      "is on, false when it is off), and sdk.minimum_version " \
       "(the oldest embed script version that can show it)."
     ENABLE_EMBED_ACTION_RESPONSE_DESCRIPTIONS = {
       "200" => "Embedding is on. The embed payload for this recording.",
@@ -47,13 +50,15 @@ module RecordingStudioEmbeddable
     DISABLE_EMBED_ACTION_DESCRIPTION =
       "An embed lets this recording be shown inside another web page. " \
       "This turns embedding off so the recording is no longer shown publicly on other sites. " \
+      "You must be able to edit this recording. Viewers cannot turn embedding off. " \
       "The recording must already exist, be embeddable, and already have an embed. " \
       "Run it on the recording itself, using that recording's id (the same id you use for " \
       "its other actions). Send no body fields. A recording that is not found, is not " \
       "embeddable, or has no embed yet, is rejected. This action never creates an embed. " \
       "If embedding is already off, the call succeeds and writes nothing new. Returns " \
       "schema_version (1), html (the cleaned fragment), configuration (theme and sizing), " \
-      "and sdk.minimum_version (the oldest embed script version that can show it)."
+      "enabled (true when embedding is on, false when it is off), and sdk.minimum_version " \
+      "(the oldest embed script version that can show it)."
     DISABLE_EMBED_ACTION_RESPONSE_DESCRIPTIONS = {
       "200" => "Embedding is off. The embed payload for this recording.",
       "403" => "The caller cannot turn embedding off for this recording.",

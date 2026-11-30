@@ -12,7 +12,7 @@ This Rails app exists to validate the Recording Studio addon template in a real 
   docs (the engine itself only returns an empty `200`)
 - FlatPack layout integration and Tailwind source scanning
 - Mounted `RecordingStudio::Engine` route behavior inside a host app
-- Public Recording Studio API at `/recording_studio_api` with GET `:embed` on Page (view access; read-only, 404 until embedding is on), POST `:enable_embed` on Page (admin on that recording; turns embedding on; idempotent), and POST `:disable_embed` on Page (admin on that recording; turns embedding off; idempotent; 404 when there is no embed) for WordPress Plugin Demo clients
+- Public Recording Studio API at `/recording_studio_api` with GET `:embed` on Page (view access; read-only, 404 until embedding is set up; payload includes `enabled`), POST `:enable_embed` on Page (edit or higher on that recording; turns embedding on; idempotent), and POST `:disable_embed` on Page (edit or higher on that recording; turns embedding off; idempotent; 404 when there is no embed) for WordPress Plugin Demo clients
 - RootSwitchable (`v0.16.0`) + seeded `AdminRoot` so API admin HTML
   (`/recording_studio_api/admin_api` and settings / rate_limiting / requests /
   errors / logs) can resolve `current_root_recording`. The switcher lists
@@ -121,7 +121,7 @@ remains a harmless optional override.
 - `/dummy/pages/new` - add-page form used to create embeddable test pages
 - `/up` - Rails health check
 - `POST /recording_studio_api/oauth/token` - OAuth2 `client_credentials` token for a provisioned API client
-- `GET /recording_studio_api/api/v1/pages/:id/actions/embed` - AccessGrant-scoped BrowserPayload (schema version 1)
+- `GET /recording_studio_api/api/v1/pages/:id/actions/embed` - AccessGrant-scoped BrowserPayload (schema version 1, includes `enabled`)
 - `GET /recording_studio_api/api/v1/pages/:id/embed` - short alias for the same payload
 
 ## Why This App Exists

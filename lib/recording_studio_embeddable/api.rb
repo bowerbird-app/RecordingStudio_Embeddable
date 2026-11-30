@@ -31,7 +31,7 @@ module RecordingStudioEmbeddable
       version_notes: ["Embeddable-owned turn-embedding-on action"],
       http_verb: :post,
       scope: :member,
-      required_role: :admin,
+      required_role: :edit,
       handler: "RecordingStudioEmbeddable::Api::EnableEmbedRecording"
     }.freeze
 
@@ -42,7 +42,7 @@ module RecordingStudioEmbeddable
       version_notes: ["Embeddable-owned turn-embedding-off action"],
       http_verb: :post,
       scope: :member,
-      required_role: :admin,
+      required_role: :edit,
       handler: "RecordingStudioEmbeddable::Api::DisableEmbedRecording"
     }.freeze
 

@@ -315,17 +315,18 @@ hash = result.value!.to_h
 #   "schema_version" => 1,
 #   "html" => "<…fragment…>",
 #   "configuration" => { "theme" => {...}, "sizing" => {...} },
-#   "sdk" => { "minimum_version" => "0.3.0" }
+#   "sdk" => { "minimum_version" => "0.3.0" },
+#   "enabled" => true
 # }
 ```
 
-`html` is a fragment (`layout: false`), sanitized server-side (no `script` / `iframe` / `object` / `embed` / `link` / `meta`, no `on*` handlers, no `javascript:` URLs). `configuration.theme` is the allowlisted token map from `ResolveTheme`; `configuration.sizing` is the allowlisted sizing subset (`width`, `mode`, `max_width`, `min_height`, `height`).
+`html` is a fragment (`layout: false`), sanitized server-side (no `script` / `iframe` / `object` / `embed` / `link` / `meta`, no `on*` handlers, no `javascript:` URLs). `configuration.theme` is the allowlisted token map from `ResolveTheme`; `configuration.sizing` is the allowlisted sizing subset (`width`, `mode`, `max_width`, `min_height`, `height`). `enabled` is the embed row's existing `enabled` attribute (`true` or `false`).
 
 When `recording_studio_api` is loaded, the engine soft-registers three member actions on `RecordingStudioEmbeddable::Api`:
 
-- `:embed` (`GET`, `required_role: :view`) on every named API. It returns the same `to_h` shape. The caller needs view access. The recording must already have embedding turned on. Turn embedding on once with `:enable_embed`, or open the Embed screen once. The action only reads and never creates an embed. A recording with no embed is 404.
-- `:enable_embed` (`POST`, `required_role: :admin`) on the public named API only (`api: :public`). It is not registered on operations or staff APIs. The handler calls `ensure_embed!(actor:)`, sets `enabled` to true, and saves with `persist_changes`. Repeat calls succeed and do not add a second embed or extra events. A recording that is not embeddable is 404. The handler returns the same RenderPayload hash as `:embed`.
-- `:disable_embed` (`POST`, `required_role: :admin`) on the public named API only (`api: :public`). It is not registered on operations or staff APIs. The handler sets `enabled` to false and saves with `persist_changes`, the same write the management settings form uses. Repeat calls succeed and write nothing new. A recording with no embed is 404 and does not create a row, because `RenderPayload` needs an embed. A recording that is not embeddable is 404. The handler returns the same RenderPayload hash as `:embed`.
+- `:embed` (`GET`, `required_role: :view`) on every named API. It returns the same `to_h` shape, including `enabled`. The caller needs view access. The recording must already have an embed. Turn embedding on once with `:enable_embed`, or open the Embed screen once. The action only reads and never creates an embed. A recording with no embed is 404. After `:disable_embed`, the read still returns the payload with `enabled` false.
+- `:enable_embed` (`POST`, `required_role: :edit`) on the public named API only (`api: :public`). It is not registered on operations or staff APIs. The handler authorizes with `authorize!(role: :edit)`, calls `ensure_embed!(actor:)`, sets `enabled` to true, and saves with `persist_changes`. Repeat calls succeed and do not add a second embed or extra events. A recording that is not embeddable is 404. Viewers are refused. The handler returns the same RenderPayload hash as `:embed`.
+- `:disable_embed` (`POST`, `required_role: :edit`) on the public named API only (`api: :public`). It is not registered on operations or staff APIs. The handler authorizes with `authorize!(role: :edit)`, sets `enabled` to false, and saves with `persist_changes`, the same write the management settings form uses. Repeat calls succeed and write nothing new. A recording with no embed is 404 and does not create a row, because `RenderPayload` needs an embed. A recording that is not embeddable is 404. Viewers are refused. The handler returns the same RenderPayload hash as `:embed`.
 
 OpenAPI summary, description, and response text for both actions live on the registration in `RecordingStudioEmbeddable::Api`.
 
