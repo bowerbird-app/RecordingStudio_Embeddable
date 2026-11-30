@@ -478,7 +478,7 @@ recording_studio_admin_sections do
 end
 ```
 
-The section is `blast_radius :site`. Staff see it only when the admin mount's access recording is `RecordingStudioAccessible.admin_root` and `RecordingStudioAccessible.admin?` allows them. The hub shows how many embeds are on, off, and floating, views over time (day, week, or month from the Embeds screen), top hostnames, top countries, and embeds that need a look: CDN embeds with no publish stamp, and embeds with forbidden or blocked hits.
+The section is `blast_radius :site`. Staff see it only when the admin mount's access recording is `RecordingStudioAccessible.admin_root` and `RecordingStudioAccessible.admin?` allows them. The hub shows how many embeds are on, off, and floating, views over time (day, week, or month from the Embeds screen), top hostnames, top countries, and embeds that need a look: CDN embeds with no publish stamp, and embeds with forbidden or blocked hits. The hub sparkline is an SVG with a viewBox, `preserveAspectRatio`, and a width of 100%, so the line stays inside the card padding.
 
 The Embeds screen lists each item, whether it is on, the type (iframe, floating, or CDN), distinct hostnames, scaled 30-day views, and the created date. Filter, sort, and pagination come from Admin. Enable and disable call `Api::AdminEmbedWrite.set_enabled!`. Sites lists one row per hostname. Open a site for the items it embeds, or an embed for its hostnames plus allowed and blocked domains. The embed screen links to the existing per-embed stats page.
 

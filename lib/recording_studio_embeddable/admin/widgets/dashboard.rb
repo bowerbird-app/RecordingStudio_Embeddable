@@ -33,7 +33,12 @@ module RecordingStudioEmbeddable
           Queries.views_over_time(granularity: "day")
         end
         chart_options do
-          { xaxis: { labels: { show: false } }, tooltip: { enabled: true } }
+          {
+            chart: { width: "100%", sparkline: { enabled: true } },
+            grid: { padding: { top: 6, right: 8, bottom: 6, left: 4 } },
+            xaxis: { labels: { show: false } },
+            tooltip: { enabled: true }
+          }
         end
         link_to { |context| context.admin_screen_path("embeds_list") }
       end

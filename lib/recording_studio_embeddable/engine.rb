@@ -74,6 +74,7 @@ module RecordingStudioEmbeddable
 
         require "recording_studio_embeddable/admin"
         RecordingStudioEmbeddable::Admin.register!
+        RecordingStudioEmbeddable::Admin::SparklineContainment.install!
       end
     end
   end

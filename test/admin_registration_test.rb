@@ -43,5 +43,37 @@ class AdminRegistrationTest < Minitest::Test
     assert_includes controller, "Api::AdminEmbedWrite.set_enabled!"
     assert_includes controller, "RecordingStudioAccessible.admin?"
     refute_includes gemspec, "recording_studio_admin"
+    assert_includes engine, "SparklineContainment.install!"
+  end
+
+  def test_views_sparkline_is_scaled_into_the_card
+    source = File.read(File.expand_path("../lib/recording_studio_embeddable/admin/sparkline_containment.rb", __dir__))
+
+    assert_includes source, "viewBox"
+    assert_includes source, 'preserveAspectRatio", "xMidYMid meet"'
+    assert_includes source, '"width", "100%"'
+    assert_includes source, "overflow"
+    assert_includes source, "widgets.embeds.views_over_time"
+  end
+
+  def test_sparkline_snippet_is_added_once_on_the_hub_page
+    require "recording_studio_embeddable/admin/sparkline_containment"
+
+    page = Struct.new(:media_type, :body).new(
+      "text/html",
+      "<html><body>widgets.embeds.views_over_time</body></html>"
+    )
+    other = Struct.new(:media_type, :body).new("text/html", "<html><body>other</body></html>")
+
+    RecordingStudioEmbeddable::Admin::SparklineContainment.inject(page)
+    RecordingStudioEmbeddable::Admin::SparklineContainment.inject(page)
+    RecordingStudioEmbeddable::Admin::SparklineContainment.inject(other)
+
+    assert_equal 1, page.body.scan("embeddable-sparkline-containment").size
+    assert_includes page.body, "viewBox"
+    assert_includes page.body, "preserveAspectRatio"
+    assert_includes page.body, "100%"
+    assert_includes page.body, "overflow"
+    assert_equal "<html><body>other</body></html>", other.body
   end
 end

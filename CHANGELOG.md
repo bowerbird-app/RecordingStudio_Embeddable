@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Enable and disable on the embeds list. The write goes through `RecordingStudioEmbeddable::Api::AdminEmbedWrite.set_enabled!`, the same `enabled` + `persist_changes` path the public API uses.
 - View totals stay SQL aggregates scaled by `sample_rate`, matching `EmbeddableViewLog.counts_by_period`. Unique viewers stay an unscaled distinct count. Hostnames come from `referer_host`. Raw referer URLs stay off.
 
+### Changed
+- The hub Views over time sparkline stays inside the card padding. The SVG gets a viewBox, `preserveAspectRatio`, and a width of 100%, and the slot clips overflow.
+
 ### Upgrade notes
 - Bump `recording_studio_embeddable` to `1.8.0`. No migration. No new gem dependency.
 - On the admin-root recordable, enable the section:
