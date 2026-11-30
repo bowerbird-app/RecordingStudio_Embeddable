@@ -224,7 +224,9 @@ seed_press_kit_on = lambda do |parent_recording|
       alt_text: shot[:alt_text]
     )
 
-    RecordingStudioAttachable::PreprocessVariantsJob.perform_now(image_recording.recordable.id)
+    if ActiveStorage.variant_transformer
+      RecordingStudioAttachable::PreprocessVariantsJob.perform_now(image_recording.recordable.id)
+    end
   end
 end
 
@@ -257,8 +259,9 @@ if archive_recording.respond_to?(:ensure_embed!)
 end
 
 unless RecordingStudioEmbeddable::EmbeddableViewLog.where("metadata ->> 'seed' = ?", "admin_embeds").exists?
+  # Leave the Getting Started embed without logs. The stats screen test
+  # expects that embed's empty country state.
   seeded_embeds = [
-    page_recording.embed,
     article_recording.embed,
     widget_recording.embed,
     faq_embed
@@ -290,14 +293,13 @@ unless RecordingStudioEmbeddable::EmbeddableViewLog.where("metadata ->> 'seed' =
     end
   end
 
-  page_embed = page_recording.embed
-  if page_embed
+  if faq_embed
     blocked_at = 2.days.ago.change(hour: 11)
     RecordingStudioEmbeddable::EmbeddableViewLog.create!(
-      embed: page_embed,
-      embed_recording_id: page_embed.recording&.id,
-      parent_recording_id: page_embed.parent_recording&.id,
-      root_recording_id: page_embed.parent_recording&.root_recording_id,
+      embed: faq_embed,
+      embed_recording_id: faq_embed.recording&.id,
+      parent_recording_id: faq_embed.parent_recording&.id,
+      root_recording_id: faq_embed.parent_recording&.root_recording_id,
       referer_host: "spam.example",
       status: "forbidden",
       viewed_at: blocked_at,
