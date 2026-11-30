@@ -224,9 +224,95 @@ seed_press_kit_on = lambda do |parent_recording|
       alt_text: shot[:alt_text]
     )
 
-    RecordingStudioAttachable::PreprocessVariantsJob.perform_now(image_recording.recordable.id)
+    if ActiveStorage.variant_transformer
+      RecordingStudioAttachable::PreprocessVariantsJob.perform_now(image_recording.recordable.id)
+    end
   end
 end
+
+faq = Page.find_or_create_by!(title: "Visitor FAQ")
+faq_recording = RecordingStudio::Recording.unscoped.find_or_create_by!(
+  root_recording_id: root_recording.id,
+  parent_recording_id: folder_recording.id,
+  recordable: faq
+)
+faq_embed = if faq_recording.respond_to?(:ensure_embed!)
+  created = faq_recording.ensure_embed!(actor: user, enabled: true, allowed_embedder_domains: ["news.example"])
+  RecordingStudioEmbeddable::Embed.where(id: created.id).update_all(
+    enabled: true,
+    embed_url_strategy: "cdn",
+    allowed_embedder_domains: ["news.example"],
+    blocked_embedder_domains: ["spam.example"]
+  )
+  created
+end
+
+archive = Page.find_or_create_by!(title: "Old notes")
+archive_recording = RecordingStudio::Recording.unscoped.find_or_create_by!(
+  root_recording_id: root_recording.id,
+  parent_recording_id: folder_recording.id,
+  recordable: archive
+)
+if archive_recording.respond_to?(:ensure_embed!)
+  archive_embed = archive_recording.ensure_embed!(actor: user, enabled: false)
+  RecordingStudioEmbeddable::Embed.where(id: archive_embed.id).update_all(enabled: false, floating_enabled: false)
+end
+
+unless RecordingStudioEmbeddable::EmbeddableViewLog.where("metadata ->> 'seed' = ?", "admin_embeds").exists?
+  # Leave the Getting Started embed without logs. The stats screen test
+  # expects that embed's empty country state.
+  seeded_embeds = [
+    article_recording.embed,
+    widget_recording.embed,
+    faq_embed
+  ].compact
+  hosts = ["news.example", "partner.example.test", "blog.example"]
+  countries = ["US", "GB", "AU"]
+  seeded_embeds.each_with_index do |embed, index|
+    parent = embed.parent_recording
+    root_id = parent&.root_recording_id.presence || parent&.id
+    hosts.each_with_index do |host, host_index|
+      viewed_at = (index + host_index + 1).days.ago.change(hour: 15)
+      RecordingStudioEmbeddable::EmbeddableViewLog.create!(
+        embed: embed,
+        embed_recording_id: embed.recording&.id,
+        parent_recording_id: parent&.id,
+        root_recording_id: root_id,
+        parent_recordable_type: parent&.recordable_type,
+        parent_recordable_id: parent&.recordable_id,
+        referer_host: host,
+        status: "rendered",
+        viewed_at: viewed_at,
+        arrived_at: viewed_at,
+        bot: false,
+        cache_hit: false,
+        rate_limited: false,
+        viewer_digest: "seed-#{embed.id}-#{host}",
+        metadata: { "seed" => "admin_embeds", "country" => countries[host_index], "sample_rate" => 0.5 }
+      )
+    end
+  end
+
+  if faq_embed
+    blocked_at = 2.days.ago.change(hour: 11)
+    RecordingStudioEmbeddable::EmbeddableViewLog.create!(
+      embed: faq_embed,
+      embed_recording_id: faq_embed.recording&.id,
+      parent_recording_id: faq_embed.parent_recording&.id,
+      root_recording_id: faq_embed.parent_recording&.root_recording_id,
+      referer_host: "spam.example",
+      status: "forbidden",
+      viewed_at: blocked_at,
+      arrived_at: blocked_at,
+      bot: false,
+      cache_hit: false,
+      rate_limited: false,
+      viewer_digest: "seed-blocked",
+      metadata: { "seed" => "admin_embeds", "country" => "US", "sample_rate" => 1 }
+    )
+  end
+end
+
 
 seed_press_kit_on.call(page_recording)
 seed_press_kit_on.call(article_recording)

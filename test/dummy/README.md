@@ -19,6 +19,10 @@ This Rails app exists to validate the Recording Studio addon template in a real 
   roots the actor can `:view`. RootSwitchable needs `recording_studio_metrics`
   (`v0.9.0`) in this Gemfile.
 - A starter sidebar menu and companion docs pages for gem-specific onboarding
+- Recording Studio Admin at `/admin`, opened on the Embeds section. The mount's
+  access recording is the Studio Workspace admin root, so site screens resolve
+  for that root's admins. The import map pins Admin's Stimulus controllers.
+  Seeded view logs use a few `referer_host` values.
 
 ## Quick Start
 

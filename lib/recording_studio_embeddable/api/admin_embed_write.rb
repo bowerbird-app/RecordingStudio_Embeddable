@@ -11,6 +11,13 @@ module RecordingStudioEmbeddable
         @context = context
       end
 
+      def self.set_enabled!(embed, enabled:)
+        return embed if embed.enabled? == enabled
+
+        embed.enabled = enabled
+        embed.persist_changes
+      end
+
       private
 
       attr_reader :context
@@ -31,12 +38,10 @@ module RecordingStudioEmbeddable
       end
 
       def persist_enabled!(embed, enabled:, failure_message:)
-        return embed if embed.enabled? == enabled
+        saved = self.class.set_enabled!(embed, enabled: enabled)
+        raise unprocessable_error(failure_message) unless saved
 
-        embed.enabled = enabled
-        raise unprocessable_error(failure_message) unless embed.persist_changes
-
-        embed
+        saved
       end
 
       def payload_for(recording:, embed:)

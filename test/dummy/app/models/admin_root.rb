@@ -10,6 +10,7 @@ class AdminRoot < ApplicationRecord
 
   recording_studio_admin_sections do
     section :root
+    section :embeds
   end
 
   def self.recordable_type_label

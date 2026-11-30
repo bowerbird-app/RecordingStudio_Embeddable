@@ -85,10 +85,12 @@ module RecordingStudioEmbeddable
     end
 
     # Missing or zero rates count as one logged view, not an inflated estimate.
-    def self.sample_weight_sql
-      "1.0 / COALESCE(NULLIF((metadata->>'sample_rate')::numeric, 0), 1)"
+    # Pass a table name or alias when the weight is used inside a join.
+    def self.sample_weight_sql(table = nil)
+      column = table.present? ? "#{table}.metadata" : "metadata"
+      "1.0 / COALESCE(NULLIF((#{column}->>'sample_rate')::numeric, 0), 1)"
     end
 
-    private_class_method :period_sql, :country_sql, :sample_weight_sql
+    private_class_method :period_sql, :country_sql
   end
 end
