@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   get "/recording_studio", to: redirect("/"), as: nil
   mount RecordingStudio::Engine, at: "/recording_studio"
   mount RecordingStudioEmbeddable::Engine, at: "/recording_studio_embeddable"
+  recording_studio_admin_for :admin, at: "/admin", root_section: :embeds
   # Host page for the Artifacts mount root. The engine's HomeController only
   # returns head :ok (empty body); the dummy shows real Flatpack wiring docs.
   get "/recording_studio_artifacts", to: "artifacts_homes#show", as: :artifacts_engine_home

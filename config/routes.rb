@@ -20,6 +20,8 @@ RecordingStudioEmbeddable::Engine.routes.draw do
     end
   end
 
+  post "admin/embeds/:id/enabled", to: "admin/embeds#update", as: :toggle_admin_embed
+
   get "widget.js", to: "widget_scripts#show", as: :widget_script
   get "widget_bridge.js", to: "widget_bridges#show", as: :widget_bridge
   get "embeds/:token", to: "embeds#show", as: :embed

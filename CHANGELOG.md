@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-11-30
+
+### Added
+- A site-admin Embeds section for Recording Studio Admin. It registers when `RecordingStudioAdmin` is loaded. The hub shows embed counts, views over time, top hostnames, top countries, and embeds that need a look. Screens list embeds, hostnames, one hostname's items, and one embed's hostnames plus its allowed and blocked domains.
+- Enable and disable on the embeds list. The write goes through `RecordingStudioEmbeddable::Api::AdminEmbedWrite.set_enabled!`, the same `enabled` + `persist_changes` path the public API uses.
+- View totals stay SQL aggregates scaled by `sample_rate`, matching `EmbeddableViewLog.counts_by_period`. Unique viewers stay an unscaled distinct count. Hostnames come from `referer_host`. Raw referer URLs stay off.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.8.0`. No migration. No new gem dependency.
+- On the admin-root recordable, enable the section:
+
+```ruby
+recording_studio_admin_sections do
+  section :embeds
+end
+```
+
+- The section uses `blast_radius :site`. It shows only when the admin mount's access recording is `RecordingStudioAccessible.admin_root` and `RecordingStudioAccessible.admin?` allows the actor. Turning an embed on or off also requires `admin?` with role `:admin`.
+- Do not turn on `view_log_raw_referer` for this screen. It reads hostnames only.
+
 ## [1.7.0] - 2026-11-27
 
 ### Added

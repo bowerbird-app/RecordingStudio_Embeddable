@@ -67,5 +67,14 @@ module RecordingStudioEmbeddable
     initializer "recording_studio_embeddable.logs", before: "recording_studio_logs.prepare" do
       config.to_prepare { RecordingStudioEmbeddable::LogsRegistration.register! }
     end
+
+    initializer "recording_studio_embeddable.admin" do
+      config.to_prepare do
+        next unless defined?(::RecordingStudioAdmin)
+
+        require "recording_studio_embeddable/admin"
+        RecordingStudioEmbeddable::Admin.register!
+      end
+    end
   end
 end

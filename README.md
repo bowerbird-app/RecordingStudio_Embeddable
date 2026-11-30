@@ -14,6 +14,7 @@ Two delivery modes ship in this gem:
 - `RenderPayload` / `BrowserPayload` for API and SDK consumers (fragment + theme/sizing, no document chrome).
 - Soft `:embed`, `:enable_embed`, and `:disable_embed` capability-action registration when `recording_studio_api` is present (no hard dependency). `:enable_embed` and `:disable_embed` are public-API only.
 - A management UI for previewing, editing, styling, and reviewing stats for embeds.
+- An optional site-admin Embeds section for Recording Studio Admin (counts, views, hostnames, and enable/disable).
 - Host-side configuration for access control, cache policy, rate limiting, and logging.
 - A Rails generator that mounts the engine, installs an initializer, and copies migrations.
 - Helper methods for generating embed URLs and iframe markup from a recordable model.
@@ -464,6 +465,26 @@ Call the helper once for the shell, then again for each extra opener. The second
 The modal body is a Turbo Frame, `recording_studio_embeddable_management`. The host page has to load Turbo (`import "@hotwired/turbo-rails"`). A request for that frame, `?variant=modal`, or `?modal=1` renders the frame without the page back and close bar. The modal uses Flatpack `scroll: :page` and `body_height_mode: :auto`, so the dialog grows with the screen. Close it with the Flatpack X, Escape, or the backdrop. Leave the modal params off and the screen still renders in `recording_studio/default_layout`.
 
 Style is two columns: the controls and Save sit on the left, the live preview on the right. Colour swatches wrap onto the next line when they do not fit. Preview shows that same embed document in a frame, without the style controls. The Chat button preview is separate: it loads the launcher, not the inline embed. A section change renders that screen again, in the frame or on the full page, so the current section moves with it. Copy buttons, the Style preview, and the Chat button preview run again when the frame loads. The dummy app shows both openers at `/embed-modals`.
+
+## Site admin
+
+When the host loads Recording Studio Admin, this gem registers an Embeds section. It does not add `recording_studio_admin` as a dependency. Nothing registers unless that constant is already defined.
+
+Enable it on the recordable that owns the Accessible admin root:
+
+```ruby
+recording_studio_admin_sections do
+  section :embeds
+end
+```
+
+The section is `blast_radius :site`. Staff see it only when the admin mount's access recording is `RecordingStudioAccessible.admin_root` and `RecordingStudioAccessible.admin?` allows them. The hub shows how many embeds are on, off, and floating, views over time (day, week, or month from the Embeds screen), top hostnames, top countries, and embeds that need a look: CDN embeds with no publish stamp, and embeds with forbidden or blocked hits.
+
+The Embeds screen lists each item, whether it is on, the type (iframe, floating, or CDN), distinct hostnames, scaled 30-day views, and the created date. Filter, sort, and pagination come from Admin. Enable and disable call `Api::AdminEmbedWrite.set_enabled!`. Sites lists one row per hostname. Open a site for the items it embeds, or an embed for its hostnames plus allowed and blocked domains. The embed screen links to the existing per-embed stats page.
+
+Totals are SQL aggregates. View counts use `sum(1 / sample_rate)`, the same weight as `EmbeddableViewLog.counts_by_period`. Unique viewers stay a distinct count of logged digests. The screens read `referer_host` only. They do not turn on `view_log_raw_referer` and they do not add a beacon.
+
+The dummy app mounts Admin at `/admin` and points that mount at the Studio Workspace admin root. Its import map pins the Admin Stimulus controllers, so the Embeds screen filters refresh the chart and the table. Sign in as `admin@admin.com` / `Password` and open `/admin`.
 
 ## Development
 

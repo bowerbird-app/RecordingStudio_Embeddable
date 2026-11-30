@@ -1,5 +1,10 @@
 class Workspace < ApplicationRecord
+	include RecordingStudioAdmin::AllowsAdminSections
+
 	recording_studio_recordable label: "Workspace", root: true, allowed_parent_types: []
+	recording_studio_admin_sections do
+		section :embeds
+	end
 	RecordingStudio.enable_capability(:accessible, on: self)
 	RecordingStudio.enable_capability(:api_access_point, on: self)
 
