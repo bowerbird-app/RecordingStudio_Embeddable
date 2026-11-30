@@ -37,6 +37,10 @@ module RecordingStudioEmbeddable
         "#{path}?#{query.to_query}"
       end
 
+      def ranged_screen_url(context, key, **query)
+        screen_url(context, key, **ViewRange.parse(context).to_params, **query)
+      end
+
       def item_link(context, embed_id, label)
         text = label.presence || "Embed"
         page_link(context, text, screen_url(context, "embeds_embed", embed_id: embed_id))

@@ -16,17 +16,19 @@ module RecordingStudioEmbeddable
         { total: total, enabled: enabled, disabled: disabled, floating: floating }
       end
 
-      def views_over_time(granularity: "day")
-        range = window_for(granularity)
-        relation = EmbeddableViewLog.where(viewed_at: range.begin.beginning_of_day..range.end.end_of_day)
+      def views_over_time(context = nil, granularity: "day")
+        window = ViewRange.parse(context)
+        relation = EmbeddableViewLog.where(viewed_at: window.time_range)
         counts = EmbeddableViewLog.counts_by_period(relation, granularity: granularity)
-        buckets = buckets_for(range, granularity)
+        buckets = buckets_for(window.start_date..window.end_date, granularity)
         [{ name: "Views", data: buckets.map { |day| { x: day, y: counts[day].to_i } } }]
       end
 
-      def top_sites(limit: 8)
+      def top_sites(context = nil, limit: 8)
+        window = ViewRange.parse(context)
         weight = EmbeddableViewLog.sample_weight_sql
-        EmbeddableViewLog.where.not(referer_host: [nil, ""])
+        EmbeddableViewLog.where(viewed_at: window.time_range)
+                         .where.not(referer_host: [nil, ""])
                          .group(:referer_host)
                          .order(Arel.sql("2 DESC, 1 ASC"))
                          .limit(limit)
@@ -38,13 +40,14 @@ module RecordingStudioEmbeddable
                          .map { |host, views, embeds| { host: host, views: views.to_i, embeds: embeds.to_i } }
       end
 
-      def top_countries(limit: 8)
-        EmbeddableViewLog.country_totals(EmbeddableViewLog.all, limit: limit)
+      def top_countries(context = nil, limit: 8)
+        window = ViewRange.parse(context)
+        EmbeddableViewLog.country_totals(EmbeddableViewLog.where(viewed_at: window.time_range), limit: limit)
       end
 
-      def problem_embeds(limit: 8)
+      def problem_embeds(context = nil, limit: 8)
         unpublished = unpublished_cdn_embeds.limit(limit).pluck(:id)
-        blocked = blocked_hits(limit)
+        blocked = blocked_hits(context, limit)
         ids = (unpublished + blocked.map(&:first)).uniq
         labels = ParentNames.by_embed_id(ids)
         items = unpublished.map do |id|
@@ -65,20 +68,12 @@ module RecordingStudioEmbeddable
         SQL
       end
 
-      def blocked_hits(limit)
-        scope = EmbeddableViewLog.where(status: BLOCKED_STATUSES).where.not(embed_id: nil)
+      def blocked_hits(context, limit)
+        window = ViewRange.parse(context)
+        scope = EmbeddableViewLog.where(status: BLOCKED_STATUSES).where(viewed_at: window.time_range)
+        scope = scope.where.not(embed_id: nil)
         scope = scope.group(:embed_id).order(Arel.sql("COUNT(*) DESC")).limit(limit)
         scope.pluck(:embed_id, Arel.sql("COUNT(*)"))
-      end
-
-      def window_for(granularity)
-        today = Time.zone.today
-        start = case granularity.to_s
-                when "month" then today.advance(months: -11).beginning_of_month
-                when "week" then today.advance(weeks: -11).beginning_of_week
-                else today - 29
-                end
-        start..today
       end
 
       def buckets_for(range, granularity)

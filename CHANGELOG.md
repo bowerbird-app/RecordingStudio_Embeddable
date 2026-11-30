@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - The hub Views over time line is drawn at the card's content width. Apex redraws when that width changes, so the line runs from the left padding to the right padding.
+- Embeds view totals use Admin's date-range filter and default to the last 30 days. The list, the hub view widgets, Sites, and the site drill-down share that range. Column headings include it, for example `Views (30d)`. A custom span longer than 365 days is shortened to the latest year.
 
 ### Upgrade notes
 - Bump `recording_studio_embeddable` to `1.8.0`. No migration. No new gem dependency.

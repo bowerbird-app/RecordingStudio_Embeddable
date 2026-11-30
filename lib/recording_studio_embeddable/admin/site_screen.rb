@@ -11,6 +11,9 @@ module RecordingStudioEmbeddable
 
       query { |context| Queries.site_embeds(context) }
 
+      filter_presentation :inline
+      ViewRange.install(self)
+
       table do
         title "Items"
         column :item,
@@ -20,7 +23,7 @@ module RecordingStudioEmbeddable
                  labels = ParentNames.for_rows(context, context.table_result&.rows || [row])
                  Queries.item_link(context, row.embed_id, labels[row.embed_id])
                }
-        column :views, title: "Views", value: ->(row, _context) { row.views.to_i }
+        column :views, title: ViewRange::ColumnTitle.new, value: ->(row, _context) { row.views.to_i }
         column :last_seen, title: "Last seen"
         default_sort :views, direction: :desc
         paginate per_page: 25

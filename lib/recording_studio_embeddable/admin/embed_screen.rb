@@ -11,6 +11,9 @@ module RecordingStudioEmbeddable
 
       query { |context| Queries.embed_hosts(context) }
 
+      filter_presentation :inline
+      ViewRange.install(self)
+
       button :stats,
              text: "Open stats",
              url: ->(context) { Queries.stats_url(context) },
@@ -23,7 +26,7 @@ module RecordingStudioEmbeddable
       table do
         title "Sites"
         column :referer_host, title: "Site", value: ->(row, _context) { row.referer_host.to_s }
-        column :views, title: "Views", value: ->(row, _context) { row.views.to_i }
+        column :views, title: ViewRange::ColumnTitle.new, value: ->(row, _context) { row.views.to_i }
         column :last_seen, title: "Last seen"
         default_sort :views, direction: :desc
         paginate per_page: 25

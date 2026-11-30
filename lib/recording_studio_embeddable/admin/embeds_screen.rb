@@ -11,7 +11,8 @@ module RecordingStudioEmbeddable
 
       query { |context| Queries.embeds(context) }
 
-      filter_presentation :modal, inline_count: 2
+      filter_presentation :modal, inline_count: 3
+      ViewRange.install(self)
       filter :group_by, values: %i[day week month], default: :day
       filter :enabled,
              options: [{ value: "on", label: "On" }, { value: "off", label: "Off" }],
@@ -24,6 +25,10 @@ module RecordingStudioEmbeddable
              ],
              apply: ->(relation, value, _context) { Queries.apply_kind(relation, value) }
 
+      summary do
+        hide_change
+      end
+
       chart do
         title "Views over time"
         type :line
@@ -31,7 +36,7 @@ module RecordingStudioEmbeddable
           next [{ name: "Views", data: [] }] unless Access.allowed?(context)
 
           granularity = context.filter_value(:group_by).presence || "day"
-          Queries.views_over_time(granularity: granularity)
+          Queries.views_over_time(context, granularity: granularity)
         end
       end
 
@@ -48,7 +53,8 @@ module RecordingStudioEmbeddable
         }
         table.column :kind, title: "Type", sortable: false, value: ->(row, _context) { Queries.kind_for(row) }
         table.column :host_site_count, title: "Sites", value: ->(row, _context) { row.host_site_count.to_i }
-        table.column :views_30d, title: "30-day views", value: ->(row, _context) { row.views_30d.to_i }
+        table.column :scaled_views, title: ViewRange::ColumnTitle.new,
+                                    value: ->(row, _context) { row.scaled_views.to_i }
         table.column :created_at, title: "Created"
         table.action :toggle_enabled,
                      text: ->(row) { row.enabled? ? "Disable" : "Enable" },
@@ -56,7 +62,7 @@ module RecordingStudioEmbeddable
                      icon: :power,
                      url: ->(row, context) { Queries.toggle_url(context, row) },
                      visible_if: ->(_row, context) { Access.writer?(context) }
-        table.default_sort :views_30d, direction: :desc
+        table.default_sort :scaled_views, direction: :desc
         table.paginate per_page: 25
       end
 

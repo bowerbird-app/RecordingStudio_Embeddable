@@ -36,14 +36,21 @@ class AdminEmbedsGatingTest < ActionDispatch::IntegrationTest
 
     get "/admin/screens/embeds_list"
     assert_response :success
-    assert_includes response.body, "30-day views"
+    assert_includes response.body, "Views (30d)"
+    assert_includes response.body, "date_range_preset"
 
     RecordingStudioEmbeddable::Embed.create!(
       enabled: false,
       token: "gateoff#{SecureRandom.hex(4)}"
     )
+    get "/admin/screens/embeds_list/chart"
+    assert_response :success
+    assert_includes response.body, "Last 30 days"
+    refute_includes response.body, "+100%"
+
     get "/admin/screens/embeds_list/table"
     assert_response :success
+    assert_includes response.body, "Views (30d)"
     assert_includes response.body, "Off"
     assert_includes response.body, "Enable"
 

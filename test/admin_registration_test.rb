@@ -8,6 +8,9 @@ class AdminRegistrationTest < Minitest::Test
     admin = File.read(File.expand_path("../lib/recording_studio_embeddable/admin.rb", __dir__))
     section = File.read(File.expand_path("../lib/recording_studio_embeddable/admin/section.rb", __dir__))
     screen = File.read(File.expand_path("../lib/recording_studio_embeddable/admin/embeds_screen.rb", __dir__))
+    sites = File.read(File.expand_path("../lib/recording_studio_embeddable/admin/sites_screen.rb", __dir__))
+    site = File.read(File.expand_path("../lib/recording_studio_embeddable/admin/site_screen.rb", __dir__))
+    range = File.read(File.expand_path("../lib/recording_studio_embeddable/admin/view_range.rb", __dir__))
     query_paths = Dir[
       File.expand_path("../lib/recording_studio_embeddable/admin/queries.rb", __dir__),
       File.expand_path("../lib/recording_studio_embeddable/admin/queries/*.rb", __dir__)
@@ -30,6 +33,12 @@ class AdminRegistrationTest < Minitest::Test
     assert_includes section, "blast_radius :site"
     assert_includes section, 'widget "widgets.embeds.views_over_time"'
     assert_includes screen, "Queries.views_over_time"
+    assert_includes screen, "ViewRange.install(self)"
+    assert_includes sites, "ViewRange.install(self)"
+    assert_includes site, "ViewRange.install(self)"
+    assert_includes range, "default: DEFAULT_PRESET"
+    assert_includes range, "last_30_days"
+    assert_includes range, "RecordingStudioAdmin::Period"
     assert_includes screen, "Queries.toggle_url"
     assert_includes screen, "Access.writer?"
     assert_includes queries, "counts_by_period"

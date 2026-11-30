@@ -12,31 +12,35 @@ module RecordingStudioEmbeddable
       module_function
 
       def embeds(context)
+        ViewRange.remember(context)
         return Embed.none unless Access.allowed?(context)
 
-        embed_list
+        embed_list(context)
       end
 
       def sites(context)
+        ViewRange.remember(context)
         return EmbeddableViewLog.none unless Access.allowed?(context)
 
-        site_rows
+        site_rows(context)
       end
 
       def site_embeds(context)
+        ViewRange.remember(context)
         return EmbeddableViewLog.none unless Access.allowed?(context)
 
         host = param(context, :host).to_s
         return EmbeddableViewLog.none if host.blank?
 
-        site_embed_rows(host)
+        site_embed_rows(context, host)
       end
 
       def embed_hosts(context)
+        ViewRange.remember(context)
         embed = embed_for(context)
         return EmbeddableViewLog.none if embed.nil? || !Access.allowed?(context)
 
-        embed_host_rows(embed.id)
+        embed_host_rows(context, embed.id)
       end
 
       def embed_for(context)
@@ -68,6 +72,7 @@ module RecordingStudioEmbeddable
   end
 end
 
+require_relative "view_range"
 require_relative "queries/overview"
 require_relative "queries/lists"
 require_relative "queries/paths"

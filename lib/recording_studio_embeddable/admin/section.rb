@@ -11,23 +11,23 @@ module RecordingStudioEmbeddable
 
       link :embeds_list,
            text: "Embeds",
-           url: ->(context) { context.admin_screen_path("embeds_list") },
+           url: ->(context) { Queries.ranged_screen_url(context, "embeds_list") },
            style: :secondary
       link :embeds_sites,
            text: "Sites",
-           url: ->(context) { context.admin_screen_path("embeds_sites") },
+           url: ->(context) { Queries.ranged_screen_url(context, "embeds_sites") },
            style: :secondary
       # Detail screens stay off the hub. They enable only while their param is present.
       link :embeds_embed,
            text: "This embed",
            url: lambda { |context|
-             Queries.screen_url(context, "embeds_embed", embed_id: Queries.param(context, :embed_id))
+             Queries.ranged_screen_url(context, "embeds_embed", embed_id: Queries.param(context, :embed_id))
            },
            style: :secondary,
            visible_if: ->(context) { Queries.param(context, :embed_id).present? }
       link :embeds_site,
            text: "This site",
-           url: ->(context) { Queries.screen_url(context, "embeds_site", host: Queries.param(context, :host)) },
+           url: ->(context) { Queries.ranged_screen_url(context, "embeds_site", host: Queries.param(context, :host)) },
            style: :secondary,
            visible_if: ->(context) { Queries.param(context, :host).present? }
 
