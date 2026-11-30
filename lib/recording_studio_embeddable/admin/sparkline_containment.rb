@@ -2,25 +2,27 @@
 
 module RecordingStudioEmbeddable
   module Admin
-    # The compact Views chart is an Apex SVG with a fixed pixel width. That
-    # width is wider than the hub card, so the line draws through the padding.
-    # Scale the SVG into the slot with a viewBox instead.
+    # The compact Views chart sits in a fixed-width slot, so Apex draws a
+    # pixel width that does not match the card. Give that slot the card's
+    # content width and ask Apex to redraw at the slot's size.
     module SparklineContainment
       MARKER = "widgets.embeds.views_over_time"
       SNIPPET_ID = "embeddable-sparkline-containment"
 
       SNIPPET = <<~HTML.freeze
         <style id="#{SNIPPET_ID}">
+          turbo-frame[src*="#{MARKER}"] .flex.items-center {
+            display: block;
+          }
           turbo-frame[src*="#{MARKER}"] .h-14.overflow-hidden {
+            width: 100%;
+            max-width: 100%;
             min-width: 0;
-            max-width: 42%;
-            width: 42%;
-            flex: 0 1 42%;
+            height: 4.5rem;
             overflow: hidden;
           }
           turbo-frame[src*="#{MARKER}"] .apexcharts-canvas,
           turbo-frame[src*="#{MARKER}"] .apexcharts-svg {
-            width: 100%;
             max-width: 100%;
             overflow: hidden;
           }
@@ -28,56 +30,40 @@ module RecordingStudioEmbeddable
         <script>
           (function () {
             var marker = #{MARKER.to_json};
-            function slotFor(svg) {
-              return svg.closest(".h-14");
+            function chartFor(slot) {
+              var host = slot.querySelector("[data-controller~='flat-pack--chart']");
+              if (!host || !window.Stimulus || !window.Stimulus.getControllerForElementAndIdentifier) return null;
+              var controller = window.Stimulus.getControllerForElementAndIdentifier(host, "flat-pack--chart");
+              return controller && controller.chart;
             }
-            function contain(svg) {
-              var frame = svg.closest("turbo-frame");
-              if (!frame || (frame.getAttribute("src") || "").indexOf(marker) === -1) return;
-              if (svg.getAttribute("width") === "100%" && svg.getAttribute("viewBox")) return;
-              var width = parseFloat(svg.getAttribute("data-embeddable-intrinsic-width") || svg.getAttribute("width"));
-              var height = parseFloat(svg.getAttribute("data-embeddable-intrinsic-height") || svg.getAttribute("height"));
-              if (!(width > 0) || !(height > 0)) return;
-              svg.setAttribute("data-embeddable-intrinsic-width", width);
-              svg.setAttribute("data-embeddable-intrinsic-height", height);
-              svg.setAttribute("viewBox", "0 0 " + width + " " + height);
-              svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
-              svg.setAttribute("width", "100%");
-              svg.setAttribute("height", "100%");
-              svg.style.overflow = "hidden";
-              var canvas = svg.closest(".apexcharts-canvas");
-              if (canvas) {
-                canvas.style.width = "100%";
-                canvas.style.maxWidth = "100%";
-                canvas.style.overflow = "hidden";
-              }
-              var slot = slotFor(svg);
-              if (slot) {
-                slot.style.minWidth = "0";
-                slot.style.maxWidth = "42%";
-                slot.style.width = "42%";
-                slot.style.flex = "0 1 42%";
-                slot.style.overflow = "hidden";
-              }
+            function sizeChart(slot) {
+              var width = Math.round(slot.clientWidth);
+              var height = Math.round(slot.clientHeight);
+              if (width < 40 || height < 20) return;
+              var chart = chartFor(slot);
+              if (!chart || typeof chart.updateOptions !== "function") return;
+              var key = width + "x" + height;
+              if (slot.getAttribute("data-embeddable-chart-size") === key) return;
+              slot.setAttribute("data-embeddable-chart-size", key);
+              chart.updateOptions({ chart: { width: width, height: height } }, false, false);
             }
-            function scan(root) {
-              if (!root.querySelectorAll) return;
-              root.querySelectorAll("svg.apexcharts-svg").forEach(contain);
+            function watch(frame) {
+              var slot = frame.querySelector(".h-14");
+              if (!slot) return;
+              sizeChart(slot);
+              if (frame.getAttribute("data-embeddable-chart-watch")) return;
+              frame.setAttribute("data-embeddable-chart-watch", "1");
+              if (window.ResizeObserver) new ResizeObserver(function () { sizeChart(slot); }).observe(slot);
+            }
+            function scan() {
+              document.querySelectorAll("turbo-frame").forEach(function (frame) {
+                if ((frame.getAttribute("src") || "").indexOf(marker) === -1) return;
+                watch(frame);
+              });
             }
             function start() {
-              scan(document);
-              new MutationObserver(function (records) {
-                records.forEach(function (record) {
-                  record.addedNodes.forEach(function (node) {
-                    if (node.nodeType !== 1) return;
-                    if (node.matches && node.matches("svg.apexcharts-svg")) contain(node);
-                    else scan(node);
-                  });
-                  if (record.target && record.target.matches && record.target.matches("svg.apexcharts-svg")) {
-                    contain(record.target);
-                  }
-                });
-              }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["width"] });
+              scan();
+              new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
             }
             if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
             else start();

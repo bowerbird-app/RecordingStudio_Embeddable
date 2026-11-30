@@ -46,14 +46,15 @@ class AdminRegistrationTest < Minitest::Test
     assert_includes engine, "SparklineContainment.install!"
   end
 
-  def test_views_sparkline_is_scaled_into_the_card
+  def test_views_sparkline_is_drawn_at_the_card_width
     source = File.read(File.expand_path("../lib/recording_studio_embeddable/admin/sparkline_containment.rb", __dir__))
 
-    assert_includes source, "viewBox"
-    assert_includes source, 'preserveAspectRatio", "xMidYMid meet"'
-    assert_includes source, '"width", "100%"'
-    assert_includes source, "overflow"
+    assert_includes source, "ResizeObserver"
+    assert_includes source, "updateOptions"
+    assert_includes source, "width: 100%"
+    assert_includes source, "overflow: hidden"
     assert_includes source, "widgets.embeds.views_over_time"
+    refute_includes source, "meet"
   end
 
   def test_sparkline_snippet_is_added_once_on_the_hub_page
@@ -70,10 +71,11 @@ class AdminRegistrationTest < Minitest::Test
     RecordingStudioEmbeddable::Admin::SparklineContainment.inject(other)
 
     assert_equal 1, page.body.scan("embeddable-sparkline-containment").size
-    assert_includes page.body, "viewBox"
-    assert_includes page.body, "preserveAspectRatio"
-    assert_includes page.body, "100%"
-    assert_includes page.body, "overflow"
+    assert_includes page.body, "ResizeObserver"
+    assert_includes page.body, "updateOptions"
+    assert_includes page.body, "width: 100%"
+    assert_includes page.body, "overflow: hidden"
+    refute_includes page.body, "meet"
     assert_equal "<html><body>other</body></html>", other.body
   end
 end

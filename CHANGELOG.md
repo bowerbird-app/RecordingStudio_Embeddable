@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - View totals stay SQL aggregates scaled by `sample_rate`, matching `EmbeddableViewLog.counts_by_period`. Unique viewers stay an unscaled distinct count. Hostnames come from `referer_host`. Raw referer URLs stay off.
 
 ### Changed
-- The hub Views over time sparkline stays inside the card padding. The SVG gets a viewBox, `preserveAspectRatio`, and a width of 100%, and the slot clips overflow.
+- The hub Views over time line is drawn at the card's content width. Apex redraws when that width changes, so the line runs from the left padding to the right padding.
 
 ### Upgrade notes
 - Bump `recording_studio_embeddable` to `1.8.0`. No migration. No new gem dependency.
