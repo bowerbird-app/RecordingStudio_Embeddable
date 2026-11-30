@@ -38,9 +38,9 @@ module RecordingStudioEmbeddable
       payload = BrowserPayload.new(
         html: html,
         configuration: configuration,
-        metadata: metadata
+        metadata: metadata,
+        enabled: embed.enabled
       )
-      payload.enabled = embed.enabled
       success(payload)
     rescue StandardError => e
       failure(e)

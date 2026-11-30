@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Upgrade notes
 - Bump `recording_studio_embeddable` to `1.8.0`. No migration.
 - Editors can turn embedding on and off through `:enable_embed` and `:disable_embed`. Viewers still cannot.
+- Hosts that want admin-only can set Recording Studio API `capability_action_roles = { "enable_embed" => :admin, "disable_embed" => :admin }`. Hosts can raise the role this way but cannot go below `:edit`.
 - Payload consumers should read `enabled` on the schema v1 hash. The other keys are unchanged.
 
 ## [1.7.0] - 2026-11-27

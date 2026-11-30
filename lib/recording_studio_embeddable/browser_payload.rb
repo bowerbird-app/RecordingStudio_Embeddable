@@ -15,15 +15,17 @@ module RecordingStudioEmbeddable
     SCHEMA_VERSION = 1
     SDK_MINIMUM_VERSION = "0.3.0"
 
-    attr_reader :schema_version, :html, :configuration, :sdk, :metadata
-    attr_accessor :enabled
+    attr_reader :schema_version, :html, :configuration, :sdk, :metadata, :enabled
 
-    def initialize(html:, configuration:, schema_version: SCHEMA_VERSION, sdk: nil, metadata: nil)
+    # rubocop:disable Metrics/ParameterLists
+    def initialize(html:, configuration:, enabled:, schema_version: SCHEMA_VERSION, sdk: nil, metadata: nil)
+      # rubocop:enable Metrics/ParameterLists
       @schema_version = schema_version
       @html = html.to_s
       @configuration = stringify_keys(configuration)
       @sdk = stringify_keys(sdk || { "minimum_version" => SDK_MINIMUM_VERSION })
       @metadata = metadata
+      @enabled = enabled
     end
 
     def to_h

@@ -2,6 +2,7 @@
 
 module RecordingStudioEmbeddable
   module Api
+    # Shared write helpers for enable/disable embed. The class name is unchanged to keep the diff small.
     class AdminEmbedWrite
       def self.call(context)
         new(context).call
@@ -15,10 +16,10 @@ module RecordingStudioEmbeddable
 
       attr_reader :context
 
-      def authorize_admin!
+      def authorize_edit!
         return unless context.respond_to?(:access_grant) && context.access_grant.respond_to?(:authorize!)
 
-        context.access_grant.authorize!(recording: context.recording, role: :admin)
+        context.access_grant.authorize!(recording: context.recording, role: :edit)
       end
 
       def require_embeddable_recording!
