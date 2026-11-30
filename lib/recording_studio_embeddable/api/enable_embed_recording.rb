@@ -4,7 +4,9 @@ module RecordingStudioEmbeddable
   module Api
     class EnableEmbedRecording < AdminEmbedWrite
       def call
-        authorize_admin!
+        if context.respond_to?(:access_grant) && context.access_grant.respond_to?(:authorize!)
+          context.access_grant.authorize!(recording: context.recording, role: :edit)
+        end
         recording = require_embeddable_recording!
         embed = enable_embed!(recording)
         payload_for(recording: recording, embed: embed)

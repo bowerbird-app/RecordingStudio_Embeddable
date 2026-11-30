@@ -22,7 +22,7 @@ class RenderPayloadTest < Minitest::Test
   end
 
   FakeRecording = Struct.new(:recordable, :updated_at)
-  FakeEmbed = Struct.new(:sizing, :appearance, :updated_at, keyword_init: true)
+  FakeEmbed = Struct.new(:sizing, :appearance, :updated_at, :enabled, keyword_init: true)
 
   class FakeRenderer
     attr_reader :calls
@@ -61,12 +61,30 @@ class RenderPayloadTest < Minitest::Test
     assert result.success?, result.error
     hash = result.value!.to_h
 
-    assert_equal %w[configuration html schema_version sdk], hash.keys.sort
+    assert_equal %w[configuration enabled html schema_version sdk], hash.keys.sort
     assert_equal 1, hash["schema_version"]
     assert_equal "0.3.0", hash.dig("sdk", "minimum_version")
+    assert_equal true, hash["enabled"]
     assert_equal '<article class="embed"><p>Hello</p></article>', hash["html"]
     assert hash["configuration"].key?("theme")
     assert hash["configuration"].key?("sizing")
+  end
+
+  def test_includes_embed_enabled_false
+    disabled = FakeEmbed.new(
+      sizing: RecordingStudioEmbeddable.configuration.default_sizing,
+      appearance: {},
+      updated_at: Time.at(1_700_000_100),
+      enabled: false
+    )
+
+    result = RecordingStudioEmbeddable::RenderPayload.call(
+      recording: recording,
+      embed: disabled
+    )
+
+    assert result.success?, result.error
+    assert_equal false, result.value!.to_h.fetch("enabled")
   end
 
   def test_configuration_allowlists_theme_and_sizing_keys
@@ -251,7 +269,8 @@ class RenderPayloadTest < Minitest::Test
     @embed ||= FakeEmbed.new(
       sizing: RecordingStudioEmbeddable.configuration.default_sizing,
       appearance: {},
-      updated_at: Time.at(1_700_000_100)
+      updated_at: Time.at(1_700_000_100),
+      enabled: true
     )
   end
 end

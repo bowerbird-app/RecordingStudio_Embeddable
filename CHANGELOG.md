@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-11-30
+
+### Changed
+- `:enable_embed` and `:disable_embed` now take `:edit` and higher. They call `authorize!(role: :edit)` the same way `:embed` calls `authorize!(role: :view)`. Viewers are still refused. The actions stay public-API only, keep their names, and stay idempotent.
+- `RenderPayload` / `BrowserPayload` include the embed's existing `enabled` attribute (`true` or `false`) so a read after disable still returns the fragment and shows that embedding is off.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.8.0`. No migration.
+- Editors can turn embedding on and off through `:enable_embed` and `:disable_embed`. Viewers still cannot.
+- Payload consumers should read `enabled` on the schema v1 hash. The other keys are unchanged.
+
 ## [1.7.0] - 2026-11-27
 
 ### Added
@@ -877,7 +888,8 @@ tracked. A warm snapshot skips provision and still fetches skills.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.5.0...v1.6.0

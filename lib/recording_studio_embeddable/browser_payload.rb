@@ -16,6 +16,7 @@ module RecordingStudioEmbeddable
     SDK_MINIMUM_VERSION = "0.3.0"
 
     attr_reader :schema_version, :html, :configuration, :sdk, :metadata
+    attr_accessor :enabled
 
     def initialize(html:, configuration:, schema_version: SCHEMA_VERSION, sdk: nil, metadata: nil)
       @schema_version = schema_version
@@ -30,7 +31,8 @@ module RecordingStudioEmbeddable
         "schema_version" => schema_version,
         "html" => html,
         "configuration" => configuration,
-        "sdk" => sdk
+        "sdk" => sdk,
+        "enabled" => enabled
       }
     end
 

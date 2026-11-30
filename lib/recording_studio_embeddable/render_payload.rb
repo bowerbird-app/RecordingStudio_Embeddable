@@ -35,13 +35,13 @@ module RecordingStudioEmbeddable
         template: template
       )
 
-      success(
-        BrowserPayload.new(
-          html: html,
-          configuration: configuration,
-          metadata: metadata
-        )
+      payload = BrowserPayload.new(
+        html: html,
+        configuration: configuration,
+        metadata: metadata
       )
+      payload.enabled = embed.enabled
+      success(payload)
     rescue StandardError => e
       failure(e)
     end
