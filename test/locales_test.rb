@@ -78,6 +78,25 @@ class LocalesTest < Minitest::Test
     end
   end
 
+  def test_unpublished_embed_copy_names_the_thing
+    I18n.with_locale(:en) do
+      assert_equal "Ready to share it on your site?", t("management.edit.unavailable_title")
+      assert_equal "item", t("management.edit.unavailable_thing")
+      assert_equal(
+        "Publish this page first, then you can add it to any website.",
+        t("management.edit.unavailable_description", thing: "page")
+      )
+      assert_equal(
+        "Publish this article first, then you can add it to any website.",
+        t("management.edit.unavailable_description", thing: "article")
+      )
+      assert_equal(
+        "Publish this item first, then you can add it to any website.",
+        t("management.edit.unavailable_description", thing: t("management.edit.unavailable_thing"))
+      )
+    end
+  end
+
   def test_install_help_describes_where_to_paste_the_code
     I18n.with_locale(:en) do
       embed_help = "Add this code to your website wherever you want this to appear, " \
