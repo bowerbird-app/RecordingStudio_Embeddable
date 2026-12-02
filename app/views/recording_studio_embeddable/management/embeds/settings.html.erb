@@ -1,5 +1,6 @@
 <% parent_recording = @embed.parent_recording %>
 <% recordable = parent_recording&.recordable %>
+<% recordable_kind = recordable&.class&.model_name&.human&.downcase.presence || t("recording_studio.embeddable.management.edit.unavailable_thing", default: "item") %>
 <% recordable_title = recordable.try(:title).presence || recordable.try(:name).presence || t("recording_studio.embeddable.common.embedded_recording", default: "Embedded recording") %>
 <% embed_options = RecordingStudioEmbeddable::Renderer.options_for(parent_recording) %>
 <% publishable_required = ActiveModel::Type::Boolean.new.cast(embed_options.fetch(:require_publishable, RecordingStudioEmbeddable.configuration.require_publishable)) %>
@@ -32,8 +33,12 @@
 
   <% if show_unpublished_warning %>
     <%= render FlatPack::EmptyState::Component.new(
-      title: t("recording_studio.embeddable.management.edit.unavailable_title", default: "Embeddable unavailable"),
-      description: t("recording_studio.embeddable.management.edit.unavailable_description", default: "You need to publish this page before you can enable embeddable.")
+      title: t("recording_studio.embeddable.management.edit.unavailable_title", default: "Ready to share it on your site?"),
+      description: t(
+        "recording_studio.embeddable.management.edit.unavailable_description",
+        thing: recordable_kind,
+        default: "Publish this %{thing} first, then you can add it to any website."
+      )
     ) do |empty| %>
       <% empty.item do %>
         <% if publish_page_url.present? %>

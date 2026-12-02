@@ -15,11 +15,11 @@ class EmbedManagementModalTest < ActionDispatch::IntegrationTest
     Current.actor = @user
 
     workspace = Workspace.create!(name: "Modal #{SecureRandom.hex(4)}")
-    root = RecordingStudio.create_root_recording!(workspace, actor: @user)
-    grant_embed_management!(actor: @user, recording: root)
-    @page = root.record(Page, actor: @user) { |record| record.title = "Modal page" }
+    @root = RecordingStudio.create_root_recording!(workspace, actor: @user)
+    grant_embed_management!(actor: @user, recording: @root)
+    @page = @root.record(Page, actor: @user) { |record| record.title = "Modal page" }
     @page_embed = @page.ensure_embed!(enabled: true, allowed_embedder_domains: ["example.com"])
-    @widget = root.record(Widget, actor: @user) { |widget| widget.title = "Modal chat" }
+    @widget = @root.record(Widget, actor: @user) { |widget| widget.title = "Modal chat" }
     @widget_embed = @widget.ensure_embed!(
       enabled: true,
       floating_enabled: true,
@@ -88,11 +88,32 @@ class EmbedManagementModalTest < ActionDispatch::IntegrationTest
     assert_select "a[data-turbo=false]", count: 0
     refute_includes response.body, "variant=modal"
 
-    assert_includes response.body, "You need to publish this page before you can enable embeddable."
+    assert_unpublished_embed_copy("page")
     assert_select ".fp-button-group-menu__row a", text: "Style", count: 0
     assert_select ".fp-button-group-menu__row button[disabled]", text: "Style", count: 1
     assert_select ".fp-button-group-menu__row button[disabled]", text: "Settings", count: 1
     assert_select ".fp-button-group-menu__row button[disabled]", text: "Stats", count: 1
+  end
+
+  test "unpublished settings and a second type use that type's name" do
+    get recording_studio_embeddable.settings_management_embed_path(@page_embed)
+
+    assert_response :success
+    assert_unpublished_embed_copy("page")
+
+    article = @root.record(Article, actor: @user) { |record| record.title = "Modal article" }
+    article_embed = article.ensure_embed!(enabled: true, allowed_embedder_domains: ["example.com"])
+
+    get recording_studio_embeddable.edit_management_embed_path(article_embed)
+
+    assert_response :success
+    assert_unpublished_embed_copy("article")
+    refute_includes response.body, "Publish this page first"
+
+    get recording_studio_embeddable.settings_management_embed_path(article_embed)
+
+    assert_response :success
+    assert_unpublished_embed_copy("article")
   end
 
   test "style color swatch reset targets are six-digit hex" do
@@ -315,6 +336,13 @@ class EmbedManagementModalTest < ActionDispatch::IntegrationTest
     assert_equal 1, nodes.size, "expected one section link #{text.inspect}"
     assert_nil nodes.first["aria-current"]
     refute_includes nodes.first["class"].to_s, "fp-button-current"
+  end
+
+  def assert_unpublished_embed_copy(kind)
+    assert_includes response.body, "Ready to share it on your site?"
+    assert_includes response.body, "Publish this #{kind} first, then you can add it to any website."
+    refute_includes response.body, "Embeddable unavailable"
+    refute_includes response.body, "You need to publish this page before you can enable embeddable."
   end
 
   def assert_modal_frame

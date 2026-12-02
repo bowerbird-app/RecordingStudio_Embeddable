@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-02
+
+### Changed
+- The embed management empty state, shown when something has to be published before it can be embedded, now says "Ready to share it on your site?" The body names that type: "Publish this page first, then you can add it to any website." With no recordable it says "item".
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.8.1`. No migration.
+- `recording_studio.embeddable.management.edit.unavailable_description` now interpolates `%{thing}` (the recordable's human type name, lowercased). Hosts that override that key should include `%{thing}`. The fallback word is `recording_studio.embeddable.management.edit.unavailable_thing` (`item`).
+
 ## [1.8.0] - 2026-11-30
 
 ### Added
