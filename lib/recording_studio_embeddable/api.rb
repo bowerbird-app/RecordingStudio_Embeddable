@@ -79,8 +79,8 @@ module RecordingStudioEmbeddable
         Registration.register!
       end
 
-      def override_openapi(type:, action:, title:, description: nil)
-        OpenapiOverrides.write(type: type, action: action, title: title, description: description)
+      def override_openapi(type:, action:, **overrides)
+        OpenapiOverrides.write(type: type, action: action, **overrides)
       end
 
       def openapi_for(type:, action:)

@@ -3,15 +3,13 @@
 module RecordingStudioEmbeddable
   module Api
     module OpenapiOverrides
+      OVERRIDE_FIELDS = %i[title description tag_suffix].freeze
+
       class << self
-        def write(type:, action:, title:, description:)
+        def write(type:, action:, **overrides)
           type_name = type_name!(type)
           action_name = action_name!(action)
-          raise ArgumentError, "title is required" if blank?(title)
-
-          entry = { title: title }
-          entry[:description] = description unless description.nil?
-          entries[[type_name, action_name]] = entry.freeze
+          entries[[type_name, action_name]] = overlay!(overrides)
           nil
         end
 
@@ -39,6 +37,23 @@ module RecordingStudioEmbeddable
 
         def entries
           @entries ||= {}
+        end
+
+        def overlay!(overrides)
+          fields = overrides.transform_keys(&:to_sym)
+          unknown = fields.keys - OVERRIDE_FIELDS
+          raise ArgumentError, "Unknown OpenAPI override #{unknown.first.inspect}" if unknown.any?
+
+          raise ArgumentError, "title is required" if fields.key?(:title) && blank?(fields[:title])
+          raise ArgumentError, "tag_suffix is required" if fields.key?(:tag_suffix) && fields[:tag_suffix].nil?
+
+          entry = {}
+          entry[:title] = fields[:title] if fields.key?(:title)
+          entry[:description] = fields[:description] unless fields[:description].nil?
+          entry[:tag_suffix] = fields[:tag_suffix] if fields.key?(:tag_suffix) && !fields[:tag_suffix].nil?
+          raise ArgumentError, "pass title, description, or tag_suffix" if entry.empty?
+
+          entry.freeze
         end
 
         def type_name!(type)
