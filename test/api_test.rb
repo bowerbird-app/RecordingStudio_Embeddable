@@ -237,14 +237,14 @@ class ApiTest < Minitest::Test
       type: press_center,
       action: :embed,
       title: "Embed press center",
-      tag_suffix: "Press Center Settings"
+      tag_suffix: "Settings"
     )
 
     press = RecordingStudioEmbeddable::Api.openapi_for(type: press_center, action: :embed)
     page = RecordingStudioEmbeddable::Api.openapi_for(type: "Page", action: :embed)
 
     assert_equal "Embed press center", press.fetch(:title)
-    assert_equal "Press Center Settings", press.fetch(:tag_suffix)
+    assert_equal "Settings", press.fetch(:tag_suffix)
     assert_equal RecordingStudioEmbeddable::Api::ACTION_DESCRIPTION, press.fetch(:description)
     refute page.key?(:tag_suffix)
     refute page.key?(:title)
@@ -254,13 +254,13 @@ class ApiTest < Minitest::Test
     RecordingStudioEmbeddable::Api.override_openapi(
       type: "Page",
       action: :embed,
-      tag_suffix: "Press Center Settings"
+      tag_suffix: "Settings"
     )
 
     page = RecordingStudioEmbeddable::Api.openapi_for(type: "Page", action: :embed)
 
     refute page.key?(:title)
-    assert_equal "Press Center Settings", page.fetch(:tag_suffix)
+    assert_equal "Settings", page.fetch(:tag_suffix)
     assert_equal RecordingStudioEmbeddable::Api::ACTION_SUMMARY, page.fetch(:summary)
     assert_equal RecordingStudioEmbeddable::Api::ACTION_DESCRIPTION, page.fetch(:description)
   end
@@ -346,7 +346,7 @@ class ApiTest < Minitest::Test
         type: press_center,
         action: :embed,
         title: "Embed press center",
-        tag_suffix: "Press Center Settings"
+        tag_suffix: "Settings"
       )
 
       registration = registration_named(api, :embed)
@@ -360,9 +360,9 @@ class ApiTest < Minitest::Test
       refute base.key?(:tag_suffix)
       assert_equal RecordingStudioEmbeddable::Api::ACTION_SUMMARY, base.fetch(:summary)
       assert_equal "Embed press center", press.fetch(:title)
-      assert_equal "Press Center Settings", press.fetch(:tag_suffix)
+      assert_equal "Settings", press.fetch(:tag_suffix)
       assert_equal "Embed press center", merged.fetch(:title)
-      assert_equal "Press Center Settings", merged.fetch(:tag_suffix)
+      assert_equal "Settings", merged.fetch(:tag_suffix)
       assert_equal RecordingStudioEmbeddable::Api::ACTION_DESCRIPTION, merged.fetch(:description)
       assert_equal base.fetch(:responses), merged.fetch(:responses)
       refute page.key?(:title)

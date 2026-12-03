@@ -337,19 +337,19 @@ RecordingStudioEmbeddable::Api.override_openapi(
   type: "RecordingStudioPressCenters::PressCenter",
   action: :embed,
   title: "Embed press center",
-  tag_suffix: "Press Center Settings"
+  tag_suffix: "Settings"
 )
 RecordingStudioEmbeddable::Api.override_openapi(
   type: "RecordingStudioPressCenters::PressCenter",
   action: :enable_embed,
   title: "Enable embed press center",
-  tag_suffix: "Press Center Settings"
+  tag_suffix: "Settings"
 )
 RecordingStudioEmbeddable::Api.override_openapi(
   type: "RecordingStudioPressCenters::PressCenter",
   action: :disable_embed,
   title: "Disable embed press center",
-  tag_suffix: "Press Center Settings"
+  tag_suffix: "Settings"
 )
 ```
 
