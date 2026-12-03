@@ -330,27 +330,30 @@ When `recording_studio_api` is loaded, the engine soft-registers three member ac
 
 OpenAPI summary, description, and response text for both actions live on the registration in `RecordingStudioEmbeddable::Api`.
 
-Set a per-type title so MCP can show an action-first name such as "Embed press center". The override replaces that title. Pass `description:` to replace the description for that type. The action, fields, auth, and responses stay the same. Call it from an initializer:
+Set a per-type title so MCP can show an action-first name such as "Embed press center". The override replaces that title. Pass `description:` to replace the description for that type. Pass `tag_suffix:` for the docs-sidebar group label. The action, fields, auth, and responses stay the same. Call it from an initializer:
 
 ```ruby
 RecordingStudioEmbeddable::Api.override_openapi(
   type: "RecordingStudioPressCenters::PressCenter",
   action: :embed,
-  title: "Embed press center"
+  title: "Embed press center",
+  tag_suffix: "Settings"
 )
 RecordingStudioEmbeddable::Api.override_openapi(
   type: "RecordingStudioPressCenters::PressCenter",
   action: :enable_embed,
-  title: "Enable embed press center"
+  title: "Enable embed press center",
+  tag_suffix: "Settings"
 )
 RecordingStudioEmbeddable::Api.override_openapi(
   type: "RecordingStudioPressCenters::PressCenter",
   action: :disable_embed,
-  title: "Disable embed press center"
+  title: "Disable embed press center",
+  tag_suffix: "Settings"
 )
 ```
 
-`type` is the recordable class or its name. `action` is `:embed`, `:enable_embed`, or `:disable_embed`. `title` is the OpenAPI and MCP title for that type. A type with no override keeps the default summary and description. An unknown action, a blank type, or a blank title raises `ArgumentError`. `RecordingStudioEmbeddable::Api.openapi_for(type:, action:)` returns that type's summary, description, and responses, and includes `title` when the type has an override. Per-type MCP tool names such as `embed_press_center`, `enable_embed_press_center`, and `disable_embed_press_center` belong in the Press Centers gem, not here.
+`type` is the recordable class or its name. `action` is `:embed`, `:enable_embed`, or `:disable_embed`. `title` is the OpenAPI and MCP title for that type. `tag_suffix` is optional; omit it and that type keeps the default docs group. A type with no override keeps the default summary and description. An unknown action, a blank type, a blank title, an unknown override key, or a call with none of title, description, or tag_suffix raises `ArgumentError`. `RecordingStudioEmbeddable::Api.openapi_for(type:, action:)` returns that type's summary, description, and responses, and includes `title` and `tag_suffix` when the type has those overrides. Per-type MCP tool names such as `embed_press_center`, `enable_embed_press_center`, and `disable_embed_press_center` belong in the host gem, not here.
 
 The dummy app mounts that public API at `/recording_studio_api` and allowlists `:embed`, `:enable_embed`, and `:disable_embed` on Page. That is the HTTP proof for WordPress Plugin Demo clients. Named-API enablement for FlatPack hosts remains a later step.
 

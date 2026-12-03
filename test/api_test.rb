@@ -223,9 +223,46 @@ class ApiTest < Minitest::Test
     assert_equal RecordingStudioEmbeddable::Api::ACTION_RESPONSE_DESCRIPTIONS.fetch("200"),
                  press.fetch(:responses).fetch("200").fetch(:description)
     refute page.key?(:title)
+    refute press.key?(:tag_suffix)
+    refute page.key?(:tag_suffix)
     assert_equal RecordingStudioEmbeddable::Api::ACTION_SUMMARY, page.fetch(:summary)
     assert_equal RecordingStudioEmbeddable::Api::ACTION_DESCRIPTION, page.fetch(:description)
     assert_equal press.fetch(:responses), page.fetch(:responses)
+  end
+
+  def test_override_openapi_stores_tag_suffix_for_openapi_for
+    press_center = "RecordingStudioPressCenters::PressCenter"
+
+    RecordingStudioEmbeddable::Api.override_openapi(
+      type: press_center,
+      action: :embed,
+      title: "Embed press center",
+      tag_suffix: "Settings"
+    )
+
+    press = RecordingStudioEmbeddable::Api.openapi_for(type: press_center, action: :embed)
+    page = RecordingStudioEmbeddable::Api.openapi_for(type: "Page", action: :embed)
+
+    assert_equal "Embed press center", press.fetch(:title)
+    assert_equal "Settings", press.fetch(:tag_suffix)
+    assert_equal RecordingStudioEmbeddable::Api::ACTION_DESCRIPTION, press.fetch(:description)
+    refute page.key?(:tag_suffix)
+    refute page.key?(:title)
+  end
+
+  def test_override_openapi_accepts_tag_suffix_without_title
+    RecordingStudioEmbeddable::Api.override_openapi(
+      type: "Page",
+      action: :embed,
+      tag_suffix: "Settings"
+    )
+
+    page = RecordingStudioEmbeddable::Api.openapi_for(type: "Page", action: :embed)
+
+    refute page.key?(:title)
+    assert_equal "Settings", page.fetch(:tag_suffix)
+    assert_equal RecordingStudioEmbeddable::Api::ACTION_SUMMARY, page.fetch(:summary)
+    assert_equal RecordingStudioEmbeddable::Api::ACTION_DESCRIPTION, page.fetch(:description)
   end
 
   def test_override_openapi_keeps_the_default_description_when_omitted
@@ -277,6 +314,18 @@ class ApiTest < Minitest::Test
       RecordingStudioEmbeddable::Api.override_openapi(type: "Page", action: :embed, title: nil)
     end
     assert_raises(ArgumentError) do
+      RecordingStudioEmbeddable::Api.override_openapi(type: "Page", action: :embed)
+    end
+    error = assert_raises(ArgumentError) do
+      RecordingStudioEmbeddable::Api.override_openapi(
+        type: "Page",
+        action: :embed,
+        title: "Embed page",
+        summary: "not allowed"
+      )
+    end
+    assert_match(/Unknown OpenAPI override :summary/, error.message)
+    assert_raises(ArgumentError) do
       RecordingStudioEmbeddable::Api.override_openapi(type: "  ", action: :embed, title: "Embed page")
     end
     assert_raises(ArgumentError) do
@@ -296,7 +345,8 @@ class ApiTest < Minitest::Test
       RecordingStudioEmbeddable::Api.override_openapi(
         type: press_center,
         action: :embed,
-        title: "Embed press center"
+        title: "Embed press center",
+        tag_suffix: "Settings"
       )
 
       registration = registration_named(api, :embed)
@@ -307,12 +357,16 @@ class ApiTest < Minitest::Test
       merged = base.merge(press)
 
       refute base.key?(:title)
+      refute base.key?(:tag_suffix)
       assert_equal RecordingStudioEmbeddable::Api::ACTION_SUMMARY, base.fetch(:summary)
       assert_equal "Embed press center", press.fetch(:title)
+      assert_equal "Settings", press.fetch(:tag_suffix)
       assert_equal "Embed press center", merged.fetch(:title)
+      assert_equal "Settings", merged.fetch(:tag_suffix)
       assert_equal RecordingStudioEmbeddable::Api::ACTION_DESCRIPTION, merged.fetch(:description)
       assert_equal base.fetch(:responses), merged.fetch(:responses)
       refute page.key?(:title)
+      refute page.key?(:tag_suffix)
       assert_equal RecordingStudioEmbeddable::Api.openapi_for(type: press_center, action: :embed), press
     end
   end

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.2] - 2026-12-03
+
+### Added
+- `RecordingStudioEmbeddable::Api.override_openapi` accepts `tag_suffix:`, the docs-sidebar group label. `Api.openapi_for` returns that key on the stored entry so Recording Studio MCP can group the tools. Title and description overrides are unchanged: omit `tag_suffix` and the document has no `tag_suffix` key. Unknown override keys raise `ArgumentError`.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.8.2`. No migration.
+- Pass `tag_suffix:` on the same `override_openapi` call you already use for a per-type title. You can also pass `tag_suffix:` without a title. A call with no title, description, or tag_suffix raises `ArgumentError` (`pass title, description, or tag_suffix`) instead of Ruby's missing-keyword error for `title:`.
+
 ## [1.8.1] - 2026-12-02
 
 ### Changed
