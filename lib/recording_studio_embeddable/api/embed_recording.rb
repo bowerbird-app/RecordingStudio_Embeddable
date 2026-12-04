@@ -14,10 +14,7 @@ module RecordingStudioEmbeddable
       def call
         authorize_view!
         embed = resolve_embed!
-        result = RenderPayload.call(recording: context.recording, embed: embed)
-        raise render_error(result) if result.failure?
-
-        result.value!.to_h
+        AdminEmbedWrite.payload_for(recording: context.recording, embed: embed)
       end
 
       private
@@ -39,15 +36,6 @@ module RecordingStudioEmbeddable
           "Embedding isn't set up for this recording yet. " \
           "Turn embedding on once with enable_embed, or open the Embed screen once."
         )
-      end
-
-      def render_error(result)
-        message = result.error.to_s
-        if defined?(RecordingStudioApi::InvalidActionInputError)
-          RecordingStudioApi::InvalidActionInputError.new(message, details: [message])
-        else
-          StandardError.new(message)
-        end
       end
 
       def not_found_error(message)

@@ -12,7 +12,7 @@ Two delivery modes ship in this gem:
 - Public embed routes for tokenized iframe recordings.
 - CDN publish through [`recording_studio_artifacts`](https://github.com/bowerbird-app/RecordingStudio_artifacts) (Cloudflare R2) when `config.artifacts_enabled` is true and `embed_url_strategy` is `:cdn`.
 - `RenderPayload` / `BrowserPayload` for API and SDK consumers (fragment + theme/sizing, no document chrome).
-- Soft `:embed`, `:enable_embed`, and `:disable_embed` capability-action registration when `recording_studio_api` is present (no hard dependency). `:enable_embed` and `:disable_embed` are public-API only.
+- Soft `:embed`, `:enable_embed`, and `:disable_embed` capability-action registration when `recording_studio_api` is present (no hard dependency). Those actions return `enabled` plus `embed_code`. `:enable_embed` and `:disable_embed` are public-API only.
 - A management UI for previewing, editing, styling, and reviewing stats for embeds.
 - An optional site-admin Embeds section for Recording Studio Admin (counts, views, hostnames, and enable/disable).
 - Host-side configuration for access control, cache policy, rate limiting, and logging.
@@ -322,11 +322,11 @@ hash = result.value!.to_h
 
 `html` is a fragment (`layout: false`), sanitized server-side (no `script` / `iframe` / `object` / `embed` / `link` / `meta`, no `on*` handlers, no `javascript:` URLs). `configuration.theme` is the allowlisted token map from `ResolveTheme`; `configuration.sizing` is the allowlisted sizing subset (`width`, `mode`, `max_width`, `min_height`, `height`).
 
-When `recording_studio_api` is loaded, the engine soft-registers three member actions on `RecordingStudioEmbeddable::Api`:
+When `recording_studio_api` is loaded, the engine soft-registers three member actions on `RecordingStudioEmbeddable::Api`. They return `{ "enabled" => true/false, "embed_code" => recording.embed_code }`, not the BrowserPayload above. `embed_code` is the short iframe tag (empty when CDN withhold applies).
 
-- `:embed` (`GET`, `required_role: :view`) on every named API. It returns the same `to_h` shape. The caller needs view access. The recording must already have embedding turned on. Turn embedding on once with `:enable_embed`, or open the Embed screen once. The action only reads and never creates an embed. A recording with no embed is 404.
-- `:enable_embed` (`POST`, `required_role: :admin`) on the public named API only (`api: :public`). It is not registered on operations or staff APIs. The handler calls `ensure_embed!(actor:)`, sets `enabled` to true, and saves with `persist_changes`. Repeat calls succeed and do not add a second embed or extra events. A recording that is not embeddable is 404. The handler returns the same RenderPayload hash as `:embed`.
-- `:disable_embed` (`POST`, `required_role: :admin`) on the public named API only (`api: :public`). It is not registered on operations or staff APIs. The handler sets `enabled` to false and saves with `persist_changes`, the same write the management settings form uses. Repeat calls succeed and write nothing new. A recording with no embed is 404 and does not create a row, because `RenderPayload` needs an embed. A recording that is not embeddable is 404. The handler returns the same RenderPayload hash as `:embed`.
+- `:embed` (`GET`, `required_role: :view`) on every named API. The caller needs view access. The recording must already have embedding turned on. Turn embedding on once with `:enable_embed`, or open the Embed screen once. The action only reads and never creates an embed. A recording with no embed is 404.
+- `:enable_embed` (`POST`, `required_role: :admin`) on the public named API only (`api: :public`). It is not registered on operations or staff APIs. The handler calls `ensure_embed!(actor:)`, sets `enabled` to true, and saves with `persist_changes`. Repeat calls succeed and do not add a second embed or extra events. A recording that is not embeddable is 404.
+- `:disable_embed` (`POST`, `required_role: :admin`) on the public named API only (`api: :public`). It is not registered on operations or staff APIs. The handler sets `enabled` to false and saves with `persist_changes`, the same write the management settings form uses. Repeat calls succeed and write nothing new. A recording with no embed is 404 and does not create a row. A recording that is not embeddable is 404.
 
 OpenAPI summary, description, and response text for both actions live on the registration in `RecordingStudioEmbeddable::Api`.
 

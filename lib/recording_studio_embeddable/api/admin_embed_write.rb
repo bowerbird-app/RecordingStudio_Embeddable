@@ -18,6 +18,13 @@ module RecordingStudioEmbeddable
         embed.persist_changes
       end
 
+      def self.payload_for(recording:, embed:)
+        {
+          "enabled" => embed.enabled?,
+          "embed_code" => recording.embed_code
+        }
+      end
+
       private
 
       attr_reader :context
@@ -45,10 +52,7 @@ module RecordingStudioEmbeddable
       end
 
       def payload_for(recording:, embed:)
-        result = RenderPayload.call(recording: recording, embed: embed)
-        raise render_error(result) if result.failure?
-
-        result.value!.to_h
+        self.class.payload_for(recording: recording, embed: embed)
       end
 
       def write_actor
@@ -58,15 +62,6 @@ module RecordingStudioEmbeddable
 
       def not_embeddable_message
         "This recording is not embeddable."
-      end
-
-      def render_error(result)
-        message = result.error.to_s
-        if defined?(RecordingStudioApi::InvalidActionInputError)
-          RecordingStudioApi::InvalidActionInputError.new(message, details: [message])
-        else
-          StandardError.new(message)
-        end
       end
 
       def unprocessable_error(message)
