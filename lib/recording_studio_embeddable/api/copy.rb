@@ -6,6 +6,7 @@ module RecordingStudioEmbeddable
     ACTION_DESCRIPTION =
       "An embed lets this recording be shown inside another web page. " \
       "This returns whether embedding is on, plus the short iframe snippet to paste. " \
+      "You need view access on the recording. " \
       "Run it on the recording itself, using that recording's id (the same id you use for " \
       "its other actions). This action only reads. The recording must already " \
       "have embedding turned on. Turn embedding on once with enable_embed, or " \
@@ -18,7 +19,7 @@ module RecordingStudioEmbeddable
       "so it can be empty until the CDN document is published."
     ACTION_RESPONSE_DESCRIPTIONS = {
       "200" => "Whether embedding is on, plus the short iframe snippet to paste.",
-      "403" => "The caller cannot get this embed.",
+      "403" => "The caller does not have view access on this recording.",
       "404" => "This recording was not found, or embedding is not set up yet. " \
                "Turn embedding on once with enable_embed, or open the Embed screen once."
     }.freeze

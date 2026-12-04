@@ -76,7 +76,8 @@ class EmbedMemberActionTest < ActionDispatch::IntegrationTest
     assert_match(/embed_code/, blob)
     assert_match(/iframe/, blob)
     assert_match(/read/, blob)
-    %w[role admin authorized accessible permission access authorization].each do |word|
+    assert_match(/\bview access\b/, blob)
+    %w[role admin authorized accessible permission].each do |word|
       refute_match(/\b#{Regexp.escape(word)}\b/, blob)
     end
     refute_includes blob, ":view"

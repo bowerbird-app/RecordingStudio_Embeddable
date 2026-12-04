@@ -10,14 +10,14 @@ require "recording_studio_embeddable/api/registration"
 
 module RecordingStudioEmbeddable
   module Api
-    ACTION_VERSION = "2.0.0"
+    ACTION_VERSION = "1.0.0"
     PUBLIC_API = :public
 
     DESCRIPTOR = {
       name: :embed,
       capability: :embeddable,
       version: ACTION_VERSION,
-      version_notes: ["Embeddable-owned embed on/off plus snippet action"],
+      version_notes: ["Embeddable-owned browser payload action"],
       http_verb: :get,
       scope: :member,
       required_role: :view,
