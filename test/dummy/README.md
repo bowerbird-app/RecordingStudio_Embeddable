@@ -125,8 +125,8 @@ remains a harmless optional override.
 - `/dummy/pages/new` - add-page form used to create embeddable test pages
 - `/up` - Rails health check
 - `POST /recording_studio_api/oauth/token` - OAuth2 `client_credentials` token for a provisioned API client
-- `GET /recording_studio_api/api/v1/pages/:id/actions/embed` - AccessGrant-scoped BrowserPayload (schema version 1)
-- `GET /recording_studio_api/api/v1/pages/:id/embed` - short alias for the same payload
+- `GET /recording_studio_api/api/v1/pages/:id/actions/embed` - AccessGrant-scoped embed reply (`enabled` plus `embed_code`)
+- `GET /recording_studio_api/api/v1/pages/:id/embed` - short alias for the same reply
 
 ## Why This App Exists
 

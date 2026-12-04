@@ -5,7 +5,7 @@ require "test_helper"
 class EmbedMemberActionTest < ActionDispatch::IntegrationTest
   TEST_PASSWORD = "EmbedProofPassword!2026"
 
-  def test_get_embed_actions_path_returns_schema_v1
+  def test_get_embed_actions_path_returns_snippet_payload
     page_recording, token = provision_view_client_and_page_embed!
     view_log_count = RecordingStudioEmbeddable::EmbeddableViewLog.count
 
@@ -13,18 +13,18 @@ class EmbedMemberActionTest < ActionDispatch::IntegrationTest
         headers: { "Authorization" => "Bearer #{token}" }
 
     assert_response :ok
-    assert_schema_v1(JSON.parse(response.body))
+    assert_snippet_payload(JSON.parse(response.body), enabled: true)
     assert_equal view_log_count, RecordingStudioEmbeddable::EmbeddableViewLog.count
   end
 
-  def test_get_embed_short_alias_returns_schema_v1
+  def test_get_embed_short_alias_returns_snippet_payload
     page_recording, token = provision_view_client_and_page_embed!
 
     get "/recording_studio_api/api/v1/pages/#{page_recording.id}/embed",
         headers: { "Authorization" => "Bearer #{token}" }
 
     assert_response :ok
-    assert_schema_v1(JSON.parse(response.body))
+    assert_snippet_payload(JSON.parse(response.body), enabled: true)
   end
 
   def test_get_embed_without_bearer_token_is_unauthorized
@@ -72,9 +72,11 @@ class EmbedMemberActionTest < ActionDispatch::IntegrationTest
       description,
       *responses.values.map { |entry| entry.fetch(:description) }
     ].join(" ").downcase
-    assert_match(/\bview access\b/, blob)
+    assert_match(/enabled/, blob)
+    assert_match(/embed_code/, blob)
+    assert_match(/iframe/, blob)
     assert_match(/read/, blob)
-    %w[role admin authorized accessible permission].each do |word|
+    %w[role admin authorized accessible permission access authorization].each do |word|
       refute_match(/\b#{Regexp.escape(word)}\b/, blob)
     end
     refute_includes blob, ":view"
@@ -88,7 +90,7 @@ class EmbedMemberActionTest < ActionDispatch::IntegrationTest
         headers: { "Authorization" => "Bearer #{token}" }
 
     assert_response :ok
-    assert_schema_v1(JSON.parse(response.body))
+    assert_snippet_payload(JSON.parse(response.body), enabled: true)
   end
 
   def test_recording_without_embed_is_not_found_and_does_not_create_one
@@ -128,6 +130,8 @@ class EmbedMemberActionTest < ActionDispatch::IntegrationTest
       description,
       *responses.values.map { |entry| entry.fetch(:description) }
     ].join(" ").downcase
+    assert_match(/enabled/, blob)
+    assert_match(/embed_code/, blob)
     %w[role admin authorized accessible permission access authorization].each do |word|
       refute_match(/\b#{Regexp.escape(word)}\b/, blob)
     end
@@ -161,7 +165,7 @@ class EmbedMemberActionTest < ActionDispatch::IntegrationTest
          headers: { "Authorization" => "Bearer #{token}" }
 
     assert_response :ok
-    assert_schema_v1(JSON.parse(response.body))
+    assert_snippet_payload(JSON.parse(response.body), enabled: true)
     embed = page_recording.reload.embed
     assert embed
     assert embed.enabled?
@@ -227,6 +231,8 @@ class EmbedMemberActionTest < ActionDispatch::IntegrationTest
       description,
       *responses.values.map { |entry| entry.fetch(:description) }
     ].join(" ").downcase
+    assert_match(/enabled/, blob)
+    assert_match(/embed_code/, blob)
     %w[role admin authorized accessible permission access authorization].each do |word|
       refute_match(/\b#{Regexp.escape(word)}\b/, blob)
     end
@@ -259,7 +265,7 @@ class EmbedMemberActionTest < ActionDispatch::IntegrationTest
          headers: { "Authorization" => "Bearer #{token}" }
 
     assert_response :ok
-    assert_schema_v1(JSON.parse(response.body))
+    assert_snippet_payload(JSON.parse(response.body), enabled: false)
     embed = page_recording.reload.embed
     assert embed
     refute embed.enabled?
@@ -347,12 +353,18 @@ class EmbedMemberActionTest < ActionDispatch::IntegrationTest
 
   private
 
-  def assert_schema_v1(body)
-    assert_equal 1, body.fetch("schema_version")
-    assert body.fetch("html").is_a?(String)
-    assert body.fetch("configuration").key?("theme")
-    assert body.fetch("configuration").key?("sizing")
-    assert_equal "0.3.0", body.fetch("sdk").fetch("minimum_version")
+  def assert_snippet_payload(body, enabled:)
+    assert_equal %w[embed_code enabled].sort, body.keys.sort
+    assert_equal enabled, body.fetch("enabled")
+    snippet = body.fetch("embed_code")
+    assert snippet.is_a?(String)
+    if snippet.empty?
+      return
+    end
+
+    assert_includes snippet, "<iframe"
+    refute_includes snippet.downcase, "<!doctype"
+    refute_includes snippet.downcase, "<html"
   end
 
   def events_for(recording, action)

@@ -2,26 +2,24 @@
 
 module RecordingStudioEmbeddable
   module Api
-    ACTION_SUMMARY = "Get the embed payload for this recording."
+    ACTION_SUMMARY = "Get whether embedding is on, plus the short iframe snippet."
     ACTION_DESCRIPTION =
       "An embed lets this recording be shown inside another web page. " \
-      "This returns the recording's embed as a browser payload: a cleaned HTML " \
-      "fragment plus its display settings, ready for the embed script to place " \
-      "on a page. You need view access on the recording. Run it on the " \
-      "recording itself, using that recording's id (the same id you use for " \
+      "This returns whether embedding is on, plus the short iframe snippet to paste. " \
+      "Run it on the recording itself, using that recording's id (the same id you use for " \
       "its other actions). This action only reads. The recording must already " \
       "have embedding turned on. Turn embedding on once with enable_embed, or " \
       "open the Embed screen once. This action never creates an embed. A " \
-      "recording that is not found, or one where embedding is not enabled " \
-      "yet, is rejected. If the embed can't be rendered, the call is " \
-      "rejected as invalid. Repeat calls change nothing and return the same " \
-      "payload while the embed is unchanged. Returns schema_version (1), html " \
-      "(the cleaned fragment), configuration (theme and sizing), and " \
-      "sdk.minimum_version (the oldest embed script version that can show it)."
+      "recording that is not found, or one where embedding is not set up " \
+      "yet, is rejected. Repeat calls change nothing and return the same " \
+      "reply while the embed is unchanged. Returns enabled (true when embedding " \
+      "is on, false when it is off) and embed_code (the short iframe tag). " \
+      "embed_code uses the same CDN withhold rules as the management snippet, " \
+      "so it can be empty until the CDN document is published."
     ACTION_RESPONSE_DESCRIPTIONS = {
-      "200" => "The embed payload for this recording.",
-      "403" => "The caller does not have view access on this recording.",
-      "404" => "This recording was not found, or embedding is not enabled yet. " \
+      "200" => "Whether embedding is on, plus the short iframe snippet to paste.",
+      "403" => "The caller cannot get this embed.",
+      "404" => "This recording was not found, or embedding is not set up yet. " \
                "Turn embedding on once with enable_embed, or open the Embed screen once."
     }.freeze
 
@@ -33,11 +31,12 @@ module RecordingStudioEmbeddable
       "Run it on the recording itself, using that recording's id (the same id you use for " \
       "its other actions). Send no body fields. A recording that is not found, or one that is " \
       "not embeddable, is rejected. If embedding is already on, the call succeeds and writes " \
-      "nothing new. It does not create a second embed. Returns schema_version (1), html " \
-      "(the cleaned fragment), configuration (theme and sizing), and sdk.minimum_version " \
-      "(the oldest embed script version that can show it)."
+      "nothing new. It does not create a second embed. Returns enabled (true when embedding " \
+      "is on, false when it is off) and embed_code (the short iframe tag to paste). " \
+      "embed_code uses the same CDN withhold rules as the management snippet, " \
+      "so it can be empty until the CDN document is published."
     ENABLE_EMBED_ACTION_RESPONSE_DESCRIPTIONS = {
-      "200" => "Embedding is on. The embed payload for this recording.",
+      "200" => "Embedding is on. Whether embedding is on, plus the short iframe snippet to paste.",
       "403" => "The caller cannot turn embedding on for this recording.",
       "404" => "This recording was not found, or it is not embeddable.",
       "422" => "Embedding could not be turned on for this recording."
@@ -52,10 +51,11 @@ module RecordingStudioEmbeddable
       "its other actions). Send no body fields. A recording that is not found, is not " \
       "embeddable, or has no embed yet, is rejected. This action never creates an embed. " \
       "If embedding is already off, the call succeeds and writes nothing new. Returns " \
-      "schema_version (1), html (the cleaned fragment), configuration (theme and sizing), " \
-      "and sdk.minimum_version (the oldest embed script version that can show it)."
+      "enabled (true when embedding is on, false when it is off) and embed_code (the short " \
+      "iframe tag to paste). embed_code uses the same CDN withhold rules as the management " \
+      "snippet, so it can be empty until the CDN document is published."
     DISABLE_EMBED_ACTION_RESPONSE_DESCRIPTIONS = {
-      "200" => "Embedding is off. The embed payload for this recording.",
+      "200" => "Embedding is off. Whether embedding is on, plus the short iframe snippet to paste.",
       "403" => "The caller cannot turn embedding off for this recording.",
       "404" => "This recording was not found, it is not embeddable, or embedding is not set up yet.",
       "422" => "Embedding could not be turned off for this recording."
