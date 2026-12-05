@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-04
+
+### Changed
+- `:embed`, `:enable_embed`, and `:disable_embed` now return whether embedding is on (`enabled`) plus the short iframe snippet (`embed_code` from `recording.embed_code`). They no longer return the BrowserPayload (`schema_version`, `html`, `configuration`, `sdk`). Public iframe HTML and `RenderPayload` / `BrowserPayload` for other callers are unchanged. CDN withhold still applies: `embed_code` can be empty until the CDN document is published.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.9.0`. No migration.
+- API and MCP callers of `:embed`, `:enable_embed`, and `:disable_embed` must read `enabled` and `embed_code` instead of `html` / `schema_version` / `configuration` / `sdk`. Call `RenderPayload` if you still need the full browser fragment.
+
 ## [1.8.2] - 2026-12-03
 
 ### Added
@@ -919,7 +928,11 @@ tracked. A warm snapshot skips provision and still fetches skills.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.8.2...v1.9.0
+[1.8.2]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.8.1...v1.8.2
+[1.8.1]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.8.0...v1.8.1
+[1.8.0]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.5.0...v1.6.0

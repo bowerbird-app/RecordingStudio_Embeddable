@@ -19,7 +19,11 @@ class ApiTest < Minitest::Test
     end
   end
 
-  FakeEmbed = Struct.new(:sizing, :appearance, :updated_at, keyword_init: true)
+  FakeEmbed = Struct.new(:sizing, :appearance, :updated_at, :enabled, keyword_init: true) do
+    def enabled?
+      enabled.nil? || !!enabled
+    end
+  end
 
   class MutableEmbed
     attr_accessor :enabled, :sizing, :appearance, :updated_at, :persist_calls
@@ -64,6 +68,18 @@ class ApiTest < Minitest::Test
     def ensure_embed_actors
       @ensure_embed_actors || []
     end
+
+    def embed_code(**)
+      @embed_code_calls ||= 0
+      @embed_code_calls += 1
+      defined?(@embed_code) ? @embed_code : "<iframe src=\"https://example.com/embed\"></iframe>"
+    end
+
+    def embed_code_calls
+      @embed_code_calls || 0
+    end
+
+    attr_writer :embed_code
   end
 
   class FakeRenderer
@@ -394,13 +410,46 @@ class ApiTest < Minitest::Test
         ActionContext.new(recording: recording, access_grant: access_grant, params: {})
       )
 
-      assert_equal 1, hash.fetch("schema_version")
-      assert_equal "<p>payload</p>", hash.fetch("html")
+      assert_equal true, hash.fetch("enabled")
+      assert_equal "<iframe src=\"https://example.com/embed\"></iframe>", hash.fetch("embed_code")
+      refute hash.key?("html")
+      refute hash.key?("schema_version")
+      refute hash.key?("configuration")
+      refute hash.key?("sdk")
+      assert_equal 1, recording.embed_code_calls
       assert_equal [[recording, :view]], access_grant.authorized_recordings
       refute called
     end
   ensure
     RecordingStudioEmbeddable::Services::CaptureView.define_singleton_method(:call, original) if original
+  end
+
+  def test_handler_returns_embed_code_when_cdn_withhold_leaves_it_empty
+    rendered = false
+    original = RecordingStudioEmbeddable::RenderPayload.method(:call)
+    RecordingStudioEmbeddable::RenderPayload.define_singleton_method(:call) do |**kwargs|
+      rendered = true
+      original.call(**kwargs)
+    end
+
+    recording = FakeRecording.new(
+      recordable: FakeRecordable.new,
+      updated_at: Time.at(1_700_000_000),
+      embed: FakeEmbed.new(enabled: true, sizing: {}, appearance: {}, updated_at: Time.at(1_700_000_000))
+    )
+    recording.embed_code = ""
+
+    with_fake_recording_studio_api do
+      hash = RecordingStudioEmbeddable::Api::EmbedRecording.call(
+        ActionContext.new(recording: recording, access_grant: AccessGrant.new, params: {})
+      )
+
+      assert_equal true, hash.fetch("enabled")
+      assert_equal "", hash.fetch("embed_code")
+      refute rendered
+    end
+  ensure
+    RecordingStudioEmbeddable::RenderPayload.define_singleton_method(:call, original) if original
   end
 
   def test_handler_rejects_missing_embed_without_creating_one
@@ -449,8 +498,9 @@ class ApiTest < Minitest::Test
       assert_equal 1, embed.persist_calls
       assert_equal [actor], recording.ensure_embed_actors
       assert_equal [[recording, :admin]], access_grant.authorized_recordings
-      assert_equal 1, hash.fetch("schema_version")
-      assert_equal "<p>payload</p>", hash.fetch("html")
+      assert_equal true, hash.fetch("enabled")
+      assert_equal "<iframe src=\"https://example.com/embed\"></iframe>", hash.fetch("embed_code")
+      refute hash.key?("html")
     end
   end
 
@@ -500,8 +550,9 @@ class ApiTest < Minitest::Test
       assert_equal 1, embed.persist_calls
       refute created
       assert_equal [[recording, :admin]], access_grant.authorized_recordings
-      assert_equal 1, hash.fetch("schema_version")
-      assert_equal "<p>payload</p>", hash.fetch("html")
+      assert_equal false, hash.fetch("enabled")
+      assert_equal "<iframe src=\"https://example.com/embed\"></iframe>", hash.fetch("embed_code")
+      refute hash.key?("html")
     end
   end
 
