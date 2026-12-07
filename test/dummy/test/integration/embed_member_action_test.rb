@@ -153,7 +153,7 @@ class EmbedMemberActionTest < ActionDispatch::IntegrationTest
 
     assert public_action
     assert_equal RecordingStudioEmbeddable::Api::EnableEmbedRecording, public_action.handler
-    assert_equal :admin, public_action.required_role
+    assert_equal :edit, public_action.required_role
     assert_nil operations_action
   end
 
@@ -192,14 +192,17 @@ class EmbedMemberActionTest < ActionDispatch::IntegrationTest
     assert_equal updated_before, events_for(child, "embeddable.embed.updated").size
   end
 
-  def test_editor_cannot_enable_embed
+  def test_editor_can_enable_embed
     page_recording, token = provision_role_client_and_page!(role: :edit)
 
     post "/recording_studio_api/api/v1/pages/#{page_recording.id}/actions/enable_embed",
          headers: { "Authorization" => "Bearer #{token}" }
 
-    refute_equal 200, response.status
-    assert_nil page_recording.reload.embed
+    assert_response :ok
+    assert_snippet_payload(JSON.parse(response.body), enabled: true)
+    embed = page_recording.reload.embed
+    assert embed
+    assert embed.enabled?
   end
 
   def test_viewer_cannot_enable_embed
@@ -208,7 +211,7 @@ class EmbedMemberActionTest < ActionDispatch::IntegrationTest
     post "/recording_studio_api/api/v1/pages/#{page_recording.id}/actions/enable_embed",
          headers: { "Authorization" => "Bearer #{token}" }
 
-    refute_equal 200, response.status
+    assert_response :forbidden
     assert_nil page_recording.reload.embed
   end
 
@@ -254,7 +257,7 @@ class EmbedMemberActionTest < ActionDispatch::IntegrationTest
 
     assert public_action
     assert_equal RecordingStudioEmbeddable::Api::DisableEmbedRecording, public_action.handler
-    assert_equal :admin, public_action.required_role
+    assert_equal :edit, public_action.required_role
     assert_nil operations_action
   end
 
@@ -292,15 +295,16 @@ class EmbedMemberActionTest < ActionDispatch::IntegrationTest
     assert_equal updated_before, events_for(child, "embeddable.embed.updated").size
   end
 
-  def test_editor_cannot_disable_embed
+  def test_editor_can_disable_embed
     page_recording, token = provision_role_client_and_page!(role: :edit)
     page_recording.ensure_embed!(enabled: true, actor: Current.actor)
 
     post "/recording_studio_api/api/v1/pages/#{page_recording.id}/actions/disable_embed",
          headers: { "Authorization" => "Bearer #{token}" }
 
-    refute_equal 200, response.status
-    assert page_recording.reload.embed.enabled?
+    assert_response :ok
+    assert_snippet_payload(JSON.parse(response.body), enabled: false)
+    refute page_recording.reload.embed.enabled?
   end
 
   def test_viewer_cannot_disable_embed
@@ -310,7 +314,7 @@ class EmbedMemberActionTest < ActionDispatch::IntegrationTest
     post "/recording_studio_api/api/v1/pages/#{page_recording.id}/actions/disable_embed",
          headers: { "Authorization" => "Bearer #{token}" }
 
-    refute_equal 200, response.status
+    assert_response :forbidden
     assert page_recording.reload.embed.enabled?
   end
 

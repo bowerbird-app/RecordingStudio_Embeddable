@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-07
+
+### Changed
+- `:enable_embed` and `:disable_embed` now use Accessible role `:edit` for `required_role` and `authorize!`. Editors can turn embedding on and off. Viewers still cannot. `:embed` stays `:view`. The reply is still `{ enabled, embed_code }`.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.9.1`. No migration.
+- Callers with edit access can use `:enable_embed` and `:disable_embed`. Admin access still satisfies edit. View-only callers still get 403.
+
 ## [1.9.0] - 2026-12-04
 
 ### Changed
@@ -928,7 +937,8 @@ tracked. A warm snapshot skips provision and still fetches skills.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.9.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.9.1...HEAD
+[1.9.1]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.8.2...v1.9.0
 [1.8.2]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.8.0...v1.8.1

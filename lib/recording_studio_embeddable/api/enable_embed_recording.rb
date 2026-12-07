@@ -4,7 +4,7 @@ module RecordingStudioEmbeddable
   module Api
     class EnableEmbedRecording < AdminEmbedWrite
       def call
-        authorize_admin!
+        authorize_edit!
         recording = require_embeddable_recording!
         embed = enable_embed!(recording)
         payload_for(recording: recording, embed: embed)

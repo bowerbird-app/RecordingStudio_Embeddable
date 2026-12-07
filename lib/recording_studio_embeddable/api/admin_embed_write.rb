@@ -29,10 +29,10 @@ module RecordingStudioEmbeddable
 
       attr_reader :context
 
-      def authorize_admin!
+      def authorize_edit!
         return unless context.respond_to?(:access_grant) && context.access_grant.respond_to?(:authorize!)
 
-        context.access_grant.authorize!(recording: context.recording, role: :admin)
+        context.access_grant.authorize!(recording: context.recording, role: :edit)
       end
 
       def require_embeddable_recording!
