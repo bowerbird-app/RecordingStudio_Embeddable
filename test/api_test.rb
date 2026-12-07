@@ -114,25 +114,25 @@ class ApiTest < Minitest::Test
     assert_equal "RecordingStudioEmbeddable::Api::EmbedRecording", descriptor[:handler]
   end
 
-  def test_enable_embed_descriptor_matches_admin_member_action
+  def test_enable_embed_descriptor_matches_edit_member_action
     descriptor = RecordingStudioEmbeddable::Api.enable_embed_descriptor
 
     assert_equal :enable_embed, descriptor[:name]
     assert_equal :embeddable, descriptor[:capability]
     assert_equal :post, descriptor[:http_verb]
     assert_equal :member, descriptor[:scope]
-    assert_equal :admin, descriptor[:required_role]
+    assert_equal :edit, descriptor[:required_role]
     assert_equal "RecordingStudioEmbeddable::Api::EnableEmbedRecording", descriptor[:handler]
   end
 
-  def test_disable_embed_descriptor_matches_admin_member_action
+  def test_disable_embed_descriptor_matches_edit_member_action
     descriptor = RecordingStudioEmbeddable::Api.disable_embed_descriptor
 
     assert_equal :disable_embed, descriptor[:name]
     assert_equal :embeddable, descriptor[:capability]
     assert_equal :post, descriptor[:http_verb]
     assert_equal :member, descriptor[:scope]
-    assert_equal :admin, descriptor[:required_role]
+    assert_equal :edit, descriptor[:required_role]
     assert_equal "RecordingStudioEmbeddable::Api::DisableEmbedRecording", descriptor[:handler]
   end
 
@@ -170,7 +170,7 @@ class ApiTest < Minitest::Test
       assert_equal :embeddable, registration.fetch(:capability)
       assert_equal :post, registration.fetch(:http_verb)
       assert_equal :member, registration.fetch(:scope)
-      assert_equal :admin, registration.fetch(:required_role)
+      assert_equal :edit, registration.fetch(:required_role)
       assert_equal RecordingStudioEmbeddable::Api::EnableEmbedRecording, registration.fetch(:handler)
       assert_equal RecordingStudioEmbeddable::Api::ENABLE_EMBED_ACTION_SUMMARY,
                    registration.fetch(:openapi).fetch(:summary)
@@ -187,7 +187,7 @@ class ApiTest < Minitest::Test
       assert_equal :embeddable, registration.fetch(:capability)
       assert_equal :post, registration.fetch(:http_verb)
       assert_equal :member, registration.fetch(:scope)
-      assert_equal :admin, registration.fetch(:required_role)
+      assert_equal :edit, registration.fetch(:required_role)
       assert_equal RecordingStudioEmbeddable::Api::DisableEmbedRecording, registration.fetch(:handler)
       assert_equal RecordingStudioEmbeddable::Api::DISABLE_EMBED_ACTION_SUMMARY,
                    registration.fetch(:openapi).fetch(:summary)
@@ -479,7 +479,7 @@ class ApiTest < Minitest::Test
     end
   end
 
-  def test_enable_embed_handler_authorizes_admin_and_returns_payload
+  def test_enable_embed_handler_authorizes_edit_and_returns_payload
     actor = Object.new
     access_grant = AccessGrant.new(actor: actor)
     embed = MutableEmbed.new(enabled: false)
@@ -497,7 +497,7 @@ class ApiTest < Minitest::Test
       assert_equal true, embed.enabled
       assert_equal 1, embed.persist_calls
       assert_equal [actor], recording.ensure_embed_actors
-      assert_equal [[recording, :admin]], access_grant.authorized_recordings
+      assert_equal [[recording, :edit]], access_grant.authorized_recordings
       assert_equal true, hash.fetch("enabled")
       assert_equal "<iframe src=\"https://example.com/embed\"></iframe>", hash.fetch("embed_code")
       refute hash.key?("html")
@@ -526,7 +526,7 @@ class ApiTest < Minitest::Test
     assert_equal 2, recording.ensure_embed_actors.size
   end
 
-  def test_disable_embed_handler_authorizes_admin_and_returns_payload
+  def test_disable_embed_handler_authorizes_edit_and_returns_payload
     actor = Object.new
     access_grant = AccessGrant.new(actor: actor)
     embed = MutableEmbed.new(enabled: true)
@@ -549,7 +549,7 @@ class ApiTest < Minitest::Test
       assert_equal false, embed.enabled
       assert_equal 1, embed.persist_calls
       refute created
-      assert_equal [[recording, :admin]], access_grant.authorized_recordings
+      assert_equal [[recording, :edit]], access_grant.authorized_recordings
       assert_equal false, hash.fetch("enabled")
       assert_equal "<iframe src=\"https://example.com/embed\"></iframe>", hash.fetch("embed_code")
       refute hash.key?("html")
