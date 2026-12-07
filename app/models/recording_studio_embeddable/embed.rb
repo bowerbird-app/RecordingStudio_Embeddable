@@ -85,15 +85,12 @@ module RecordingStudioEmbeddable
       "/recording_studio_embeddable/embeds/#{token}"
     end
 
-    # Partner-facing absolute URL. CDN strategy returns the Artifacts public URL only.
+    # Partner-facing URL. CDN strategy returns the Artifacts public URL only.
+    # Rails-mount uses an explicit host:, else PublicOrigin, else the relative path.
     def public_url(host: nil, protocol: nil)
       return artifact_public_url if cdn_url_strategy?
 
-      path = dedicated_public_path
-      return path if host.blank?
-
-      scheme = protocol || "https"
-      "#{scheme}://#{host}#{path}"
+      PublicOrigin.url_for(dedicated_public_path, host: host, protocol: protocol)
     end
 
     def artifact_id

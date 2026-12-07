@@ -39,8 +39,13 @@ With `artifacts_enabled = true`, set `config.embed_url_strategy = :cdn`
 | Helper | Dedicated / Artifacts off | CDN (Artifacts on + strategy cdn) |
 |--------|---------------------------|-----------------------------------|
 | `embed_public_path` | `/recording_studio_embeddable/embeds/:token` | `/recording_studio_artifacts/{uuid}` |
-| `embed_public_url` | host + dedicated path | Artifacts `public_url` |
+| `embed_public_url` | origin + dedicated path (or relative path) | Artifacts `public_url` |
 | `embed_code` | iframe at dedicated URL | iframe at Artifacts URL only |
+
+On the dedicated / Artifacts-off path, the origin is `config.public_url_host`, then
+`routes.default_url_options`, then `action_mailer.default_url_options`. With none
+of those, the URL stays `/recording_studio_embeddable/embeds/:token`. CDN URLs
+are already absolute and ignore that lookup.
 
 CDN helpers **never** paste the Rails mount into partner markup. The public URL
 comes from `RecordingStudioArtifacts.publish` / `.update` →

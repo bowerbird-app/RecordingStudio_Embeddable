@@ -85,9 +85,11 @@ Once the record is ready, create an embed and use the generated public URL or if
 
 ```ruby
 article.ensure_embed!(actor: current_user)
-article.embed_public_url(host: "example.com")
-article.embed_code(host: "example.com")
+article.embed_public_url
+article.embed_code
 ```
+
+On the Rails-mount strategy, omit `host:` and the iframe `src` is an absolute URL when the app has a public origin. You can still pass `host:` / `protocol:` to override that origin for one call.
 
 `ensure_embed!` creates the embed through `Recording#record` on the parent. Pass `actor:`, or set `RecordingStudio` `config.actor`. The embed recording gets a `created` event for that actor, and `before_record` / `after_record` hooks run. A second call returns the same embed.
 
@@ -322,7 +324,7 @@ hash = result.value!.to_h
 
 `html` is a fragment (`layout: false`), sanitized server-side (no `script` / `iframe` / `object` / `embed` / `link` / `meta`, no `on*` handlers, no `javascript:` URLs). `configuration.theme` is the allowlisted token map from `ResolveTheme`; `configuration.sizing` is the allowlisted sizing subset (`width`, `mode`, `max_width`, `min_height`, `height`).
 
-When `recording_studio_api` is loaded, the engine soft-registers three member actions on `RecordingStudioEmbeddable::Api`. They return `{ "enabled" => true/false, "embed_code" => recording.embed_code }`, not the BrowserPayload above. `embed_code` is the short iframe tag (empty when CDN withhold applies).
+When `recording_studio_api` is loaded, the engine soft-registers three member actions on `RecordingStudioEmbeddable::Api`. They return `{ "enabled" => true/false, "embed_code" => recording.embed_code }`, not the BrowserPayload above. `embed_code` is the short iframe tag (empty when CDN withhold applies). On the Rails mount, that tag uses an absolute `src` when `config.public_url_host` or Rails URL options are set.
 
 - `:embed` (`GET`, `required_role: :view`) on every named API. The caller needs view access. The recording must already have embedding turned on. Turn embedding on once with `:enable_embed`, or open the Embed screen once. The action only reads and never creates an embed. A recording with no embed is 404.
 - `:enable_embed` (`POST`, `required_role: :edit`) on the public named API only (`api: :public`). It is not registered on operations or staff APIs. The handler calls `ensure_embed!(actor:)`, sets `enabled` to true, and saves with `persist_changes`. Repeat calls succeed and do not add a second embed or extra events. A recording that is not embeddable is 404.
@@ -378,6 +380,7 @@ Common settings include:
 
 - `artifacts_enabled` (default `false`) — host-wide Artifacts/CDN switch
 - `embed_url_strategy` (`:dedicated` / `:cdn`) — used when Artifacts is enabled
+- `public_url_host` (default `nil`) — origin for Rails-mount `embed_code` / `embed_public_url` when the caller does not pass `host:`. A host (`featuredin.press`) or a full origin (`https://featuredin.press`) is fine. Protocol and non-default port are kept. Blank falls through to `Rails.application.routes.default_url_options`, then `Rails.application.config.action_mailer.default_url_options`. With none of those, the iframe `src` stays the relative `/recording_studio_embeddable/embeds/:token` path. CDN Artifacts URLs ignore this setting.
 - `allowed_embedder_domains` and `blocked_embedder_domains`
 - `require_domain_allowlist` and `allow_any_domain`
 - `require_publishable` and `fallback_to_publishable_renderer`

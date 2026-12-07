@@ -15,6 +15,11 @@ RecordingStudioEmbeddable.configure do |config|
   # Artifacts public URL only (never the Rails mount). Only used when
   # artifacts_enabled is true.
   config.embed_url_strategy = :dedicated
+  # Origin for Rails-mount embed_code when the caller does not pass host:.
+  # A host or a full origin works. Blank falls through to
+  # Rails.application.routes.default_url_options, then
+  # action_mailer.default_url_options.
+  config.public_url_host = nil
   config.allowed_embed_modes = %i[iframe oembed]
   config.default_embed_mode = :iframe
   config.allowed_embedder_domains = []

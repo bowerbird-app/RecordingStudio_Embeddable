@@ -53,7 +53,8 @@ module RecordingStudioEmbeddable
       :cdn_variant_retry_wait,
       :cdn_storage,
       :cdn_purger,
-      :floating_icon_hosts
+      :floating_icon_hosts,
+      :public_url_host
     )
     attr_reader :layout, :floating_defaults
 
@@ -136,6 +137,9 @@ module RecordingStudioEmbeddable
       # Hosts that may supply a launcher icon. Attachable direct URLs on the
       # parent recording are allowed as well. Anything else is rejected.
       @floating_icon_hosts = []
+      # Protocol + host for Rails-mount embed_code / embed_public_url when the
+      # caller does not pass host:. Blank falls through to Rails URL options.
+      @public_url_host = nil
       # App-wide launcher spacing, panel size, icon, and management label.
       # A type can override these with floating_options: on Embeddable.to.
       # Optional sandbox and allow on either hash set the popup iframe.
@@ -202,7 +206,8 @@ module RecordingStudioEmbeddable
         prune_views_after: prune_views_after,
         cdn_withhold_snippet_until_published: cdn_withhold_snippet_until_published,
         floating_icon_hosts: floating_icon_hosts,
-        floating_defaults: floating_defaults
+        floating_defaults: floating_defaults,
+        public_url_host: public_url_host
       }
     end
   end

@@ -54,6 +54,7 @@ module RecordingStudioEmbeddable
 
     # When the embed uses CDN strategy, returns the Artifacts public URL (never the Rails mount).
     # +host+ / +protocol+ are ignored for CDN strategy — the Artifacts public URL wins.
+    # On the Rails mount, omit host to use PublicOrigin (config host, then Rails URL options).
     def embed_public_url(host: nil, protocol: nil)
       return unless embed
 
