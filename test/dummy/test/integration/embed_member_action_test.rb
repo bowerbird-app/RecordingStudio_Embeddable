@@ -370,6 +370,10 @@ class EmbedMemberActionTest < ActionDispatch::IntegrationTest
     assert_includes snippet, "<iframe"
     refute_includes snippet.downcase, "<!doctype"
     refute_includes snippet.downcase, "<html"
+    assert_match(
+      %r{src="https://example.com/recording_studio_embeddable/embeds/[^"]+"},
+      snippet
+    )
   end
 
   def events_for(recording, action)

@@ -15,6 +15,8 @@ module RecordingStudioEmbeddable
       "yet, is rejected. Repeat calls change nothing and return the same " \
       "reply while the embed is unchanged. Returns enabled (true when embedding " \
       "is on, false when it is off) and embed_code (the short iframe tag). " \
+      "On the Rails mount, embed_code uses a full iframe URL when the host app " \
+      "has a public URL host or Rails URL options. " \
       "embed_code uses the same CDN withhold rules as the management snippet, " \
       "so it can be empty until the CDN document is published."
     ACTION_RESPONSE_DESCRIPTIONS = {
@@ -34,6 +36,8 @@ module RecordingStudioEmbeddable
       "not embeddable, is rejected. If embedding is already on, the call succeeds and writes " \
       "nothing new. It does not create a second embed. Returns enabled (true when embedding " \
       "is on, false when it is off) and embed_code (the short iframe tag to paste). " \
+      "On the Rails mount, embed_code uses a full iframe URL when the host app " \
+      "has a public URL host or Rails URL options. " \
       "embed_code uses the same CDN withhold rules as the management snippet, " \
       "so it can be empty until the CDN document is published."
     ENABLE_EMBED_ACTION_RESPONSE_DESCRIPTIONS = {
@@ -53,8 +57,10 @@ module RecordingStudioEmbeddable
       "embeddable, or has no embed yet, is rejected. This action never creates an embed. " \
       "If embedding is already off, the call succeeds and writes nothing new. Returns " \
       "enabled (true when embedding is on, false when it is off) and embed_code (the short " \
-      "iframe tag to paste). embed_code uses the same CDN withhold rules as the management " \
-      "snippet, so it can be empty until the CDN document is published."
+      "iframe tag to paste). On the Rails mount, embed_code uses a full iframe URL when the " \
+      "host app has a public URL host or Rails URL options. embed_code uses the same CDN " \
+      "withhold rules as the management snippet, so it can be empty until the CDN document " \
+      "is published."
     DISABLE_EMBED_ACTION_RESPONSE_DESCRIPTIONS = {
       "200" => "Embedding is off. Whether embedding is on, plus the short iframe snippet to paste.",
       "403" => "The caller cannot turn embedding off for this recording.",

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.2] - 2026-12-07
+
+### Changed
+- Rails-mount `embed_code` / `embed_public_url` now build an absolute iframe `src` (protocol + host) when the host app has a public URL host. Lookup: `config.public_url_host`, then `Rails.application.routes.default_url_options`, then `Rails.application.config.action_mailer.default_url_options`. Protocol and port from those sources are kept. With none of them set, the relative `/recording_studio_embeddable/embeds/:token` path is unchanged. CDN Artifacts URLs are unchanged. `:embed`, `:enable_embed`, and `:disable_embed` still return `{ enabled, embed_code }`.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.9.2`. No migration.
+- For absolute iframe URLs on the Rails-mount strategy, set `config.public_url_host` (a host or a full origin). Example: `config.public_url_host = "https://featuredin.press"`. If that is blank, Embeddable uses `routes.default_url_options`, then `action_mailer.default_url_options`. Featured In already assigns those Rails URL options from `AppUrlOptions.resolve` in production and staging, so bumping the gem is enough there. Set `public_url_host` when you want an embed-specific origin, or when those Rails options are unset (typical in development). CDN strategy is unchanged.
+
 ## [1.9.1] - 2026-12-07
 
 ### Changed
@@ -937,7 +946,8 @@ tracked. A warm snapshot skips provision and still fetches skills.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.9.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.9.2...HEAD
+[1.9.2]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.8.2...v1.9.0
 [1.8.2]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.8.1...v1.8.2

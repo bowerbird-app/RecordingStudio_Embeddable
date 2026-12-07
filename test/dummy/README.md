@@ -125,7 +125,7 @@ remains a harmless optional override.
 - `/dummy/pages/new` - add-page form used to create embeddable test pages
 - `/up` - Rails health check
 - `POST /recording_studio_api/oauth/token` - OAuth2 `client_credentials` token for a provisioned API client
-- `GET /recording_studio_api/api/v1/pages/:id/actions/embed` - AccessGrant-scoped embed reply (`enabled` plus `embed_code`)
+- `GET /recording_studio_api/api/v1/pages/:id/actions/embed` - AccessGrant-scoped embed reply (`enabled` plus `embed_code`). Dummy test env mailer URL options make the iframe `src` `https://example.com/recording_studio_embeddable/embeds/:token`.
 - `GET /recording_studio_api/api/v1/pages/:id/embed` - short alias for the same reply
 
 ## Why This App Exists
