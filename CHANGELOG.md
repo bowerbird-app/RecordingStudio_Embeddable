@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-08
+
+### Added
+- `config.tab_gate`, called as `call(screen:, controller:, recording:)` for the Stats (`:stats`) and Style (`:styling`) management screens. The default allows both. `true` or `nil` leaves a tab open. `false` keeps the tab in the nav with a lock icon and shows the default empty state ("Stats are on paid plans" or "Style is on paid plans"). A hash `{ message:, upgrade_url:, upgrade_label: }` uses your sentence and an Upgrade button. Any other return raises `ArgumentError`.
+- A locked Stats screen does not query view logs, including other formats and query strings on that route. A locked Style screen shows the empty state instead of the form, and `update_styling` responds 403 without writing. Public iframe HTML, CDN documents, theme inheritance, and view logging are unchanged.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.12.0`. No migration. Leave `tab_gate` unset and Stats and Style stay open.
+- To lock a tab behind a plan, assign the callable. The gem does not know what a plan is.
+
+```ruby
+config.tab_gate = lambda do |screen:, controller:, recording:|
+  false
+end
+```
+
+- Host copy and an upgrade link:
+
+```ruby
+config.tab_gate = lambda do |screen:, controller:, recording:|
+  {
+    message: "Stats are on paid plans.",
+    upgrade_url: "/billing",
+    upgrade_label: "Upgrade"
+  }
+end
+```
+
+- `message`, `upgrade_url`, and `upgrade_label` are optional strings. `upgrade_url` is a path or an `http`/`https` URL. A locked embed keeps its saved or resolved style. Keep recording public views. Do not expect the Stats screen to return counts while the gate is locked.
+
 ## [1.11.0] - 2026-12-08
 
 ### Added

@@ -63,6 +63,14 @@ en:
           styled_by: "Styled by the %{label}."
           change_in_source: "Change in %{label} style"
           source_fallback: "its source"
+        locked:
+          upgrade: "Upgrade"
+          stats:
+            title: "Stats are on paid plans"
+            description: "See who has been looking."
+          styling:
+            title: "Style is on paid plans"
+            description: "Colours and type stay as they are."
         stats:
           title: "Stats"
           views: "Views"

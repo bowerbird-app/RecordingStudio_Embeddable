@@ -47,6 +47,7 @@ module RecordingStudioEmbeddable
       :view_summary_enabled,
       :bot_detector,
       :management_authorizer,
+      :tab_gate,
       :token_bytes,
       :prune_views_after,
       :cdn_publish_queue,
@@ -133,6 +134,11 @@ module RecordingStudioEmbeddable
 
         RecordingStudioAccessible.authorized?(actor: actor, recording: recording, role: :edit)
       }
+      # Called as call(screen:, controller:, recording:) for :stats and :styling.
+      # true or nil leaves the tab open. false locks it with the default copy.
+      # A hash { message:, upgrade_url:, upgrade_label: } locks it with host copy
+      # and an Upgrade button. The gem does not know what a plan is.
+      @tab_gate = ->(**) { true }
       @token_bytes = 24
       @prune_views_after = 90.respond_to?(:days) ? 90.days : 90 * 24 * 60 * 60
       @cdn_publish_queue = :default

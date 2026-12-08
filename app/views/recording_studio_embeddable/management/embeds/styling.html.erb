@@ -1,6 +1,8 @@
 <% parent_recording = @embed.parent_recording %>
 <% recordable = parent_recording&.recordable %>
 <% recordable_title = recordable.try(:title).presence || recordable.try(:name).presence || t("recording_studio.embeddable.common.embedded_recording", default: "Embedded recording") %>
+<% styling_locked = @styling_tab&.locked? %>
+<% unless styling_locked %>
 <% color_definitions = @styling_definitions.select { |_key, definition| definition[:type] == :color } %>
 <% font_definition = @styling_definitions[:font_family] || @styling_definitions["font_family"] %>
 <% font_swatch_options_raw = @font_swatch_options.presence || RecordingStudioEmbeddable::Styling::Tokens::FONT_SWATCH_OPTIONS %>
@@ -43,6 +45,7 @@
 <% font_tooltip_raw = RecordingStudioEmbeddable::Styling::Tokens.font_swatch_label_for(font_source) %>
 <% font_tooltip = t("recording_studio.embeddable.management.fonts.#{font_tooltip_raw.to_s.downcase}", default: font_tooltip_raw) %>
 <% width_label = t("recording_studio.embeddable.management.styling.width", default: "Width") %>
+<% end %>
 
 <% content_for :title, t("recording_studio.embeddable.management.styling.title", default: "Style") %>
 <% content_for :subtitle, recordable_title %>
@@ -59,6 +62,9 @@
 
   <%= render "section_nav" %>
 
+  <% if styling_locked %>
+    <%= render "locked_tab", access: @styling_tab %>
+  <% else %>
   <%= render FlatPack::Grid::Component.new(cols: 2) do %>
     <div class="space-y-4">
       <% if @style_locked %>
@@ -260,8 +266,10 @@
       ></iframe>
     </div>
   <% end %>
+  <% end %>
 </div>
 
+<% unless styling_locked %>
 <script type="application/json" id="styling-preview-css-map">
   <%= raw(@styling_preview_css_map.to_json) %>
 </script>
@@ -469,3 +477,4 @@
   bootStylingControls();
 })();
 </script>
+<% end %>

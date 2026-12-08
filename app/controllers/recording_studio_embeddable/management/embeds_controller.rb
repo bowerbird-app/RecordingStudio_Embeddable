@@ -7,6 +7,7 @@ module RecordingStudioEmbeddable
 
       before_action :load_management_target
       before_action :authorize_management!
+      before_action :assign_tab_access
 
       layout :management_layout
 
@@ -34,6 +35,8 @@ module RecordingStudioEmbeddable
       def edit; end
 
       def styling
+        return render_locked_tab(:styling) if @styling_tab.locked?
+
         build_styling_state
       end
 
@@ -72,6 +75,8 @@ module RecordingStudioEmbeddable
       end
 
       def stats
+        return render_locked_tab(:stats) if @stats_tab.locked?
+
         build_stats_chart_state
       end
 
@@ -104,6 +109,11 @@ module RecordingStudioEmbeddable
       end
 
       def update_styling
+        if @styling_tab.locked?
+          render_locked_tab(:styling, status: :forbidden)
+          return
+        end
+
         build_styling_state
         submitted = appearance_keeping_saved_colours(styling_appearance_params.to_h.stringify_keys)
         validation_definitions = @styling_definitions.deep_dup
@@ -140,6 +150,24 @@ module RecordingStudioEmbeddable
         else
           recording_studio_resolved_layout
         end
+      end
+
+      def assign_tab_access
+        @stats_tab = RecordingStudioEmbeddable::TabGate.call(
+          screen: :stats,
+          controller: self,
+          recording: @recording
+        )
+        @styling_tab = RecordingStudioEmbeddable::TabGate.call(
+          screen: :styling,
+          controller: self,
+          recording: @recording
+        )
+      end
+
+      def render_locked_tab(screen, status: :ok)
+        template = screen == :styling ? :styling : :stats
+        render template, formats: [:html], status: status
       end
 
       def authorize_management!

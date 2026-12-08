@@ -451,6 +451,32 @@ end
 
 `:admin` satisfies `:edit`. `:view` does not. A host that resolves a different actor should read that actor in the lambda and still require `:edit` on `recording`. `ensure_embed!` records `current_user` on the embed recording's `created` event.
 
+### Lock Stats or Style
+
+`config.tab_gate` decides whether Stats and Style are open. The gem does not know what a plan is. You do.
+
+It is called as `call(screen:, controller:, recording:)` for `:stats` and `:styling`. That covers the Stats screen (every query string and format on that route) and both the Style screen and `update_styling`. Other management screens do not call it. The default is `->(**) { true }`, so both tabs stay open.
+
+| Return | Result |
+| --- | --- |
+| `true` or `nil` | The tab stays open. |
+| `false` | The tab stays in the nav with a lock icon. The screen shows the default empty state. |
+| `{ message:, upgrade_url:, upgrade_label: }` | Same lock, with your sentence and an Upgrade button. Each key is optional. |
+
+`upgrade_url` is a path (`/billing`) or an `http`/`https` URL. A different return value, a non-string, or an unknown key raises `ArgumentError`.
+
+```ruby
+config.tab_gate = lambda do |screen:, controller:, recording:|
+  false
+end
+```
+
+A locked Stats screen does not query view logs and does not include counts or countries. A locked Style screen shows the empty state instead of the form. `update_styling` responds 403 and does not write. The embed keeps its saved or resolved style. Public iframe HTML, CDN documents, and theme inheritance do not read the gate. Public view logging still runs.
+
+The default empty states are "Stats are on paid plans" and "Style is on paid plans". A hash `message` replaces that sentence. `upgrade_label` defaults to "Upgrade" when you pass `upgrade_url`.
+
+The dummy app locks both tabs when `RECORDING_STUDIO_EMBEDDABLE_LOCK_TABS` is true, or when the request includes `lock_tabs=1`. Leave both unset to see the open tabs.
+
 Studio and management screens use `recording_studio/default_layout` through `recording_studio_layout`. `config.layout` defaults to `nil`. `nil` uses `RecordingStudio.configuration.layout`, then `"recording_studio/default_layout"`. `false` renders no layout. A string is a layout name. A callable is invoked as `call(controller:)`. Do not wrap these screens in a second application shell. The core layout sets `data-theme="rounded"` on `<html>` and loads `flat_pack/variables`, `flat_pack/application`, and `flat_pack/rich_text` before Tailwind. The public iframe at `/recording_studio_embeddable/embeds/:token` stays on the chrome-free embed layout.
 
 Page headings are `content_for :title` and `content_for :subtitle`. Back and close are `flat_pack_page_nav(round: true, style: :default, back_href:, back_tooltip:, anchor_href:, anchor_tooltip:)`. Page actions, including the management sections, are `register_page_nav`. The management modal keeps its own layout, draws that button group, and reads the same title slots, without the back and close bar.

@@ -1,0 +1,28 @@
+<% access = local_assigns.fetch(:access) %>
+<% screen = access.screen %>
+<% host_message = access.message.to_s.strip.presence %>
+<% title = host_message || t(
+  "recording_studio.embeddable.management.locked.#{screen}.title",
+  default: (screen == :stats ? "Stats are on paid plans" : "Style is on paid plans")
+) %>
+<% description = if host_message
+  nil
+else
+  t(
+    "recording_studio.embeddable.management.locked.#{screen}.description",
+    default: (screen == :stats ? "See who has been looking." : "Colours and type stay as they are.")
+  )
+end %>
+<% empty_state = { title: title, icon: "lock" } %>
+<% empty_state[:description] = description if description.present? %>
+<%= render FlatPack::EmptyState::Component.new(**empty_state) do |empty| %>
+  <% if access.upgrade_url.present? %>
+    <% empty.item do %>
+      <%= render FlatPack::Button::Component.new(
+        text: access.upgrade_label.presence || t("recording_studio.embeddable.management.locked.upgrade", default: "Upgrade"),
+        style: :primary,
+        href: access.upgrade_url
+      ) %>
+    <% end %>
+  <% end %>
+<% end %>
