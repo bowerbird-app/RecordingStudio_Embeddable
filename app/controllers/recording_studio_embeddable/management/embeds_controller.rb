@@ -105,7 +105,7 @@ module RecordingStudioEmbeddable
 
       def update_styling
         build_styling_state
-        submitted = styling_appearance_params
+        submitted = appearance_keeping_saved_colours(styling_appearance_params.to_h.stringify_keys)
         validation_definitions = @styling_definitions.deep_dup
         if validation_definitions[:font_family]
           font_swatch_values = Styling::Tokens::FONT_SWATCH_OPTIONS.map { |_label, css| css }
@@ -119,7 +119,7 @@ module RecordingStudioEmbeddable
           return
         end
 
-        apply_style_sizing_params
+        apply_style_sizing_params if sizing_override_applies?
         persist_embed_overrides(validation.cleaned)
       end
 
@@ -283,6 +283,12 @@ module RecordingStudioEmbeddable
                       {}
                     end
         { "position" => permitted[:position].to_s.presence }.compact
+      end
+
+      def appearance_keeping_saved_colours(submitted)
+        return submitted.slice(Styling::StyleSource::KEY) if submitted[Styling::StyleSource::KEY] == "inherit"
+
+        submitted
       end
 
       def styling_appearance_params
@@ -451,15 +457,28 @@ module RecordingStudioEmbeddable
         resolved = Styling::ResolveTheme.call(recording: @recording, embed: @embed)
         @resolved_theme = resolved.tokens.stringify_keys
         @theme_sources = resolved.sources.stringify_keys
+        @style_mode = resolved.mode
+        @style_choosable = resolved.choosable
+        @style_locked = resolved.locked
+        @style_label = resolved.label
+        @style_url = resolved.url
+        @inherited_theme = resolved.inherited.stringify_keys
         @styling_editable = styling_editable?
         @styling_errors = {} if @styling_errors.nil?
         sizing = @embed.sizing.to_h.with_indifferent_access
-        @preview_width = sizing[:width].presence ||
-                         RecordingStudioEmbeddable.configuration.default_sizing["width"] ||
-                         "100%"
-        @width_mode = Styling::WidthMode.mode_for(@preview_width)
-        @custom_width_value = @width_mode == Styling::WidthMode::CUSTOM ? @preview_width.to_s : ""
+        @preview_width = Styling::WidthMode.applied_width(recording: @recording, embed: @embed)
+        @editor_width = sizing[:width].presence || @preview_width
+        @width_mode = Styling::WidthMode.mode_for(@editor_width)
+        @custom_width_value = @width_mode == Styling::WidthMode::CUSTOM ? @editor_width.to_s : ""
         @styling_preview_css_map = styling_preview_css_map
+      end
+
+      def sizing_override_applies?
+        source = Styling::StyleSource.for(recording: @embed.parent_recording, appearance: @embed.appearance)
+        return false if source.locked?
+        return true unless source.choosable?
+
+        params.dig(:embed, :appearance, :style_source).to_s == "custom"
       end
 
       def apply_style_sizing_params

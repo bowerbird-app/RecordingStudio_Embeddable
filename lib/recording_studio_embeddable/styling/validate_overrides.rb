@@ -29,6 +29,16 @@ module RecordingStudioEmbeddable
 
         values.to_h.each do |raw_key, raw_value|
           key = raw_key.to_s
+          if key == StyleSource::KEY
+            cleaned_value, error = validate_style_source(raw_value)
+            if error
+              errors[key] = error
+            else
+              cleaned[key] = cleaned_value
+            end
+            next
+          end
+
           definition = definitions[key.to_sym]
           unless definition
             errors[key] = "is not an editable style option"
@@ -49,6 +59,14 @@ module RecordingStudioEmbeddable
       private
 
       attr_reader :values, :definitions
+
+      def validate_style_source(raw_value)
+        value = raw_value.to_s.strip.downcase
+        return [nil, nil] if value.blank?
+        return [value, nil] if StyleSource::CHOICES.include?(value)
+
+        [nil, "must be inherit or custom"]
+      end
 
       def validate_value(raw_value, definition)
         value = raw_value.to_s.strip

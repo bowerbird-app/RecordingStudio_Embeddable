@@ -1,10 +1,11 @@
 # Embed Styling Reference
 
-Embed styling works in three layers:
+Embed styling works in layers:
 
 1. The host app's FlatPack theme provides the baseline.
 2. A recordable can declare `customizable_embed_styles` with code defaults.
-3. Per-embed overrides from the management UI apply last.
+3. When the type inherits, or someone chooses Match, `config.theme_resolver` tokens replace those defaults for the declared keys.
+4. Per-embed overrides from the management UI apply last, and only while the embed is on custom colours.
 
 ## Recordable Schema
 
@@ -95,6 +96,43 @@ The engine's helper converts common token values automatically:
 
 If a recordable does not declare a field default and an embed does not override it, the helper writes nothing for that field. That keeps the host app's FlatPack theme in control.
 
+## Matching another style
+
+`embed_style_source:` on the embeddable declaration chooses who picks the colours:
+
+- `:custom` (the default) is the colour editor. A host `theme_resolver` is not consulted.
+- `:choice` offers Match or Custom. With no stored choice, the embed matches the source.
+- `:inherit` always follows the resolver. People get no toggle. Saved colour overrides stay in `appearance` and are ignored until the declaration changes.
+
+```ruby
+include RecordingStudio::Capabilities::Embeddable.to(
+  embed_style_source: :inherit,
+  customizable_embed_styles: { ... }
+)
+```
+
+The host supplies the source once:
+
+```ruby
+RecordingStudioEmbeddable.configure do |config|
+  config.theme_resolver = lambda do |recording:, embed:|
+    {
+      tokens: { background_color: "#fff7ed", text_color: "#7c2d12" },
+      label: "Press center",
+      url: "/press-center/style"
+    }
+  end
+end
+```
+
+`tokens` may only use keys declared in `customizable_embed_styles`. `label` is the name on the Style tab ("Match Press center", "Styled by the press center."). `url` is kept for callers and is not shown on the Style tab. A relative path or an `http(s)` URL is kept. Anything else is dropped. Nil, `{}`, or `{ tokens: nil }` falls back to the recordable defaults.
+
+The stored choice is `appearance["style_source"]`, `"inherit"` or `"custom"`. Switching to Match does not delete the saved colours or the saved width. The width applies only while Custom is selected. Match and a locked embed use the default width.
+
+`recording.resolved_embed_theme` returns the same token map the iframe uses. It reads that recording's embed when one exists. Public iframe HTML, the management preview, the CDN document, and `RenderPayload` all go through that resolution. The public iframe etag includes the resolved theme. After the source style changes, call `recording.enqueue_embed_cdn_publish!` so a CDN copy updates.
+
+Width is sizing, not a colour. It is editable in Custom mode. Match and a locked embed ignore a saved width and use the default.
+
 ## Management UI
 
 ### Style
@@ -108,6 +146,7 @@ Style owns fonts, colours, and embed width (not domains).
 - A live embed preview iframe sits in the column beside the controls (management preview). There is no separate Preview button on this screen. The Preview tab is its own screen.
 - Width is a round FlatPack `Button` in that wrapping row. It opens a FlatPack `Popover` titled Width (heading in the popover content) with FlatPack `Tabs` (`variant: :underline`) for Auto (`100%` fill, no field) and Custom (one `TextInput` with help_text `% or px`). There is no Width field under the preview. Height is always `auto` (no height field). Style save posts `embed[sizing][width]` and `embed[sizing][height]=auto`. The snippet and live preview use `style="width:…"` with `max-width: 100%`.
 - Padding, radius, and other non-font fields are not shown on this screen.
+- When the type is `:choice`, a FlatPack `Select` labelled Style offers "Match {label}" and "Custom". A new embed matches the source. Match shows that dropdown and Save. Custom adds the font picker, colour swatches, and width control, then Save and Reset. The swatches are prefilled from the inherited colours when none are saved. The switch is client-side. Locked (`:inherit`) is one line, "Styled by the {label}." `:custom` is the font, swatches, width, Save, and Reset, with no dropdown.
 - Save and Reset are separate FlatPack Buttons in one row (Save primary).
 - Reset restores each ColorSwatch colour and the FontSwatch font to resolved/default values, resets width to Auto (`100%`), and refreshes the live preview.
 

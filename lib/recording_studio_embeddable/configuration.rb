@@ -8,6 +8,7 @@ module RecordingStudioEmbeddable
       :public_embeds_enabled,
       :renderer_resolver,
       :embed_renderer_resolver,
+      :theme_resolver,
       :require_publishable,
       :embed_url_strategy,
       :artifacts_enabled,
@@ -64,6 +65,11 @@ module RecordingStudioEmbeddable
       @public_embeds_enabled = true
       @renderer_resolver = nil
       @embed_renderer_resolver = nil
+      # Callable as call(recording:, embed:). Returns style tokens for the
+      # declared embed-style keys, plus an optional source label and URL:
+      # { tokens:, label:, url: }. Nil, or a blank return, leaves recordable
+      # defaults in place.
+      @theme_resolver = nil
       @require_publishable = true
       @embed_url_strategy = :dedicated
       # Host-wide Artifacts/CDN usage switch. The Artifacts gem stays installed;

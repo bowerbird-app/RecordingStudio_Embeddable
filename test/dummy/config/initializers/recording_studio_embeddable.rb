@@ -43,3 +43,9 @@ RecordingStudioEmbeddable.configure do |config|
     "label" => "Floating button"
   }
 end
+
+# Models are not loaded while this initializer runs. to_prepare sets the sample
+# resolver once the app can see DummyEmbedTheme.
+Rails.application.config.to_prepare do
+  RecordingStudioEmbeddable.configuration.theme_resolver = DummyEmbedTheme.method(:resolve)
+end

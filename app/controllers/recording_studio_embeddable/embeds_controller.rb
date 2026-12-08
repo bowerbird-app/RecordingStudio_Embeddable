@@ -156,6 +156,7 @@ module RecordingStudioEmbeddable
         @parent_recording,
         @parent_recordable,
         @options,
+        @embed_theme,
         RecordingStudioEmbeddable.configuration.cache_mode,
         RecordingStudioEmbeddable.configuration.public_embed_cache_control
       ]

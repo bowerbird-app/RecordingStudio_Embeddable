@@ -14,6 +14,7 @@ class Widget < ApplicationRecord
     embed_controller: "widgets",
     embed_action: :embed,
     require_publishable: false,
+    embed_style_source: :inherit,
     floating: true,
     floating_popup: { controller: "widget_popups", action: :show },
     floating_options: {

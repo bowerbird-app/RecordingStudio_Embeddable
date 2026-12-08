@@ -75,10 +75,16 @@ module RecordingStudioEmbeddable
                  {}
                end
       source = source.respond_to?(:to_h) ? source.to_h : {}
-      SIZING_KEYS.each_with_object({}) do |key, result|
+      result = SIZING_KEYS.each_with_object({}) do |key, listed|
         value = source[key] || source[key.to_sym]
-        result[key] = value unless value.nil?
+        listed[key] = value unless value.nil?
       end
+      appearance = embed_record.respond_to?(:appearance) ? embed_record.appearance : nil
+      source_mode = Styling::StyleSource.for(recording: recording, appearance: appearance)
+      unless source_mode.custom?
+        result["width"] = Styling::WidthMode.applied_width(recording: recording, embed: embed_record)
+      end
+      result
     end
 
     def last_modified_at

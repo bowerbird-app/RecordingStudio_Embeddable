@@ -29,6 +29,39 @@ module RecordingStudioEmbeddable
       def custom?(width)
         mode_for(width) == CUSTOM
       end
+
+      def applied_width(recording:, embed:)
+        source = StyleSource.for(recording: recording, appearance: appearance_for(embed))
+        return default_width unless source.custom?
+
+        sizing = sizing_hash(embed)
+        width = sizing["width"] || sizing[:width]
+        return width if width.present?
+
+        max_width = sizing["max_width"] || sizing[:max_width]
+        return max_width if max_width.present?
+
+        default_width
+      end
+
+      def default_width
+        RecordingStudioEmbeddable.configuration.default_sizing["width"].presence || AUTO_VALUE
+      end
+
+      def appearance_for(embed)
+        return unless embed.respond_to?(:appearance)
+
+        embed.appearance
+      end
+
+      def sizing_hash(embed)
+        return {} unless embed.respond_to?(:sizing)
+
+        sizing = embed.sizing
+        return {} unless sizing.respond_to?(:to_h)
+
+        sizing.to_h
+      end
     end
   end
 end

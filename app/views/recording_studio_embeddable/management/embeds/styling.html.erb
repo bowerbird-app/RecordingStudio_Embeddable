@@ -11,12 +11,35 @@
        css
      ]
    end %>
+<% style_mode = @style_mode.to_s %>
+<% custom_controls_hidden = @style_choosable && style_mode != "custom" %>
+<% colour_fields_named = @styling_editable && !@style_locked %>
+<% swatch_disabled = !@styling_editable %>
+<% inherited_theme = (@inherited_theme || {}).stringify_keys %>
+<% style_label = @style_label.to_s.strip %>
+<% source_name = style_label.downcase.presence || t("recording_studio.embeddable.management.styling.source_fallback", default: "its source") %>
+<% match_label = if style_label.present?
+     t("recording_studio.embeddable.management.styling.match_source", label: style_label, default: "Match %{label}")
+   else
+     t("recording_studio.embeddable.management.styling.match_this_style", default: "Match this style")
+   end %>
+<% custom_option_label = t("recording_studio.embeddable.management.styling.custom_option", default: "Custom") %>
 <% current_font_override = @styling_overrides["font_family"].to_s.strip %>
 <% resolved_font = @resolved_theme["font_family"].to_s.strip %>
+<% inherited_font = inherited_theme["font_family"].to_s.strip %>
 <% default_font = @recordable_style_defaults["font_family"].to_s.strip %>
-<% font_source = current_font_override.presence || resolved_font.presence || default_font.presence || "sans" %>
+<% font_source = if colour_fields_named
+     current_font_override.presence || inherited_font.presence || resolved_font.presence || default_font.presence || "sans"
+   else
+     inherited_font.presence || resolved_font.presence || default_font.presence || "sans"
+   end %>
 <% current_font_css = RecordingStudioEmbeddable::Styling::Tokens.font_swatch_css_for(font_source) %>
-<% reset_font_css = RecordingStudioEmbeddable::Styling::Tokens.font_swatch_css_for(resolved_font.presence || default_font.presence || "sans") %>
+<% reset_font = if colour_fields_named && current_font_override.present?
+     resolved_font.presence || inherited_font.presence || default_font.presence || "sans"
+   else
+     inherited_font.presence || default_font.presence || resolved_font.presence || "sans"
+   end %>
+<% reset_font_css = RecordingStudioEmbeddable::Styling::Tokens.font_swatch_css_for(reset_font) %>
 <% font_tooltip_raw = RecordingStudioEmbeddable::Styling::Tokens.font_swatch_label_for(font_source) %>
 <% font_tooltip = t("recording_studio.embeddable.management.fonts.#{font_tooltip_raw.to_s.downcase}", default: font_tooltip_raw) %>
 <% width_label = t("recording_studio.embeddable.management.styling.width", default: "Width") %>
@@ -38,6 +61,15 @@
 
   <%= render FlatPack::Grid::Component.new(cols: 2) do %>
     <div class="space-y-4">
+      <% if @style_locked %>
+        <%= render FlatPack::Text::Component.new(size: :sm) do %>
+          <%= t(
+            "recording_studio.embeddable.management.styling.styled_by",
+            label: source_name,
+            default: "Styled by the %{label}."
+          ) %>
+        <% end %>
+      <% else %>
       <% unless @styling_editable %>
         <%= render FlatPack::Notice::Component.new(
           description: t("recording_studio.embeddable.management.styling.disabled_notice", default: "Custom styling is currently disabled for this embed. You can still review the resolved values below."),
@@ -54,22 +86,47 @@
         ) %>
       <% end %>
 
-      <%= form_with model: @embed, url: recording_studio_embeddable_management_screen_path(@embed, :styling), method: :patch, class: "space-y-4", data: { styling_form: true }.merge(recording_studio_embeddable_management_form_data) do |_form| %>
+      <% form_data = { styling_form: true }.merge(recording_studio_embeddable_management_form_data) %>
+      <% if @style_choosable %>
+        <% form_data[:controller] = "recording-studio-embeddable--style-source" %>
+        <% form_data[:recording_studio_embeddable__style_source_editable_value] = @styling_editable %>
+      <% end %>
+      <%= form_with model: @embed, url: recording_studio_embeddable_management_screen_path(@embed, :styling), method: :patch, class: "space-y-4", data: form_data do |_form| %>
         <%= recording_studio_embeddable_management_variant_field %>
 
+        <% if @style_choosable %>
+          <%= render FlatPack::Select::Component.new(
+            name: "embed[appearance][#{RecordingStudioEmbeddable::Styling::StyleSource::KEY}]",
+            label: t("recording_studio.embeddable.management.styling.style_label", default: "Style"),
+            value: style_mode,
+            placeholder: nil,
+            disabled: !@styling_editable,
+            options: [
+              [match_label, "inherit"],
+              [custom_option_label, "custom"]
+            ],
+            data: {
+              recording_studio_embeddable__style_source_target: "choice",
+              action: "change->recording-studio-embeddable--style-source#toggle"
+            }
+          ) %>
+        <% end %>
+
+        <div class="space-y-4" <% if @style_choosable %>data-recording-studio-embeddable--style-source-target="customControls"<% end %> <%= "hidden" if custom_controls_hidden %>>
         <div class="flex flex-wrap items-start gap-[var(--stack-gap-md)]">
           <% if font_definition.present? && current_font_css.present? %>
             <%= render FlatPack::FontSwatch::Component.new(
               font: current_font_css,
               options: font_swatch_options,
-              name: "embed[appearance][font_family]",
+              name: (colour_fields_named ? "embed[appearance][font_family]" : nil),
               text: font_tooltip,
-              selected: current_font_override.present?,
+              selected: colour_fields_named && current_font_override.present?,
               size: :lg,
-              disabled: !@styling_editable,
+              disabled: swatch_disabled,
               id: "embed_appearance_font_family",
               data: {
                 default_font: reset_font_css,
+                inherited_font: current_font_css,
                 styling_field: "font_family"
               }
             ) %>
@@ -84,7 +141,7 @@
               type: "button",
               class: "rounded-full",
               id: "embed-width-trigger",
-              disabled: !@styling_editable,
+              disabled: swatch_disabled,
               aria: { label: width_label, expanded: false, haspopup: "dialog" },
               data: { role: "width-trigger" }
             ) %>
@@ -94,19 +151,30 @@
             <% field_name = key.to_s %>
             <% current_value = @styling_overrides[field_name].to_s.strip %>
             <% resolved_value = @resolved_theme[field_name].to_s.strip %>
+            <% inherited_value = inherited_theme[field_name].to_s.strip %>
             <% default_value = @recordable_style_defaults[field_name].to_s.strip %>
-            <% display_color = current_value.presence || resolved_value.presence || default_value.presence || "#000000" %>
-            <% reset_color = resolved_value.presence || default_value.presence || display_color %>
+            <% starting_color = inherited_value.presence || default_value.presence %>
+            <% display_color = if colour_fields_named
+                 current_value.presence || starting_color.presence || resolved_value.presence || "#000000"
+               else
+                 inherited_value.presence || resolved_value.presence || default_value.presence || "#000000"
+               end %>
+            <% reset_color = if current_value.present? && colour_fields_named
+                 resolved_value.presence || starting_color.presence || display_color
+               else
+                 starting_color.presence || resolved_value.presence || display_color
+               end %>
             <%= render FlatPack::ColorSwatch::Component.new(
               color: display_color,
               text: definition[:label],
-              name: "embed[appearance][#{field_name}]",
+              name: (colour_fields_named ? "embed[appearance][#{field_name}]" : nil),
               value: display_color,
-              selected: current_value.present?,
+              selected: colour_fields_named && current_value.present?,
               size: :lg,
-              disabled: !@styling_editable,
+              disabled: swatch_disabled,
               data: {
                 default_color: reset_color,
+                inherited_color: starting_color,
                 styling_field: field_name
               }
             ) %>
@@ -144,14 +212,16 @@
           <% end %>
         <% end %>
 
-        <input type="hidden" name="embed[sizing][height]" value="auto" id="embed_sizing_height">
+        <input type="hidden" name="embed[sizing][height]" value="auto" id="embed_sizing_height" <%= "disabled" if custom_controls_hidden %>>
         <input
           type="hidden"
           name="embed[sizing][width]"
           id="embed_sizing_width"
-          value="<%= @preview_width %>"
+          value="<%= @editor_width %>"
           data-default-width="100%"
+          <%= "disabled" if custom_controls_hidden %>
         >
+        </div>
 
         <div class="flex flex-wrap items-center gap-3">
           <%= render FlatPack::Button::Component.new(
@@ -161,15 +231,18 @@
             type: "submit",
             disabled: !@styling_editable
           ) %>
-          <%= render FlatPack::Button::Component.new(
-            text: t("recording_studio.embeddable.common.reset", default: "Reset"),
-            style: :secondary,
-            size: :md,
-            type: "button",
-            disabled: !@styling_editable,
-            data: { reset_styling_fields: true }
-          ) %>
+          <div <% if @style_choosable %>data-recording-studio-embeddable--style-source-target="customControls"<% end %> <%= "hidden" if custom_controls_hidden %>>
+            <%= render FlatPack::Button::Component.new(
+              text: t("recording_studio.embeddable.common.reset", default: "Reset"),
+              style: :secondary,
+              size: :md,
+              type: "button",
+              disabled: swatch_disabled,
+              data: { reset_styling_fields: true }
+            ) %>
+          </div>
         </div>
+      <% end %>
       <% end %>
     </div>
 
@@ -200,6 +273,15 @@
   const styleWidthHiddenInput = () => document.getElementById("embed_sizing_width");
   const styleCustomWidthInput = () => document.querySelector("[data-style-custom-width-input='true']");
   const styleWidthPopover = () => document.querySelector("[data-style-width-popover='true']");
+  const styleChoice = () => document.querySelector('select[name="embed[appearance][style_source]"]');
+  const usingCustomStyle = () => {
+    const choice = styleChoice();
+    return !choice || choice.value === "custom";
+  };
+  const previewWidth = () => {
+    if (!usingCustomStyle()) return AUTO_WIDTH;
+    return styleWidthHiddenInput()?.value || AUTO_WIDTH;
+  };
 
   const applyPreviewFrameWidth = (width) => {
     const iframe = document.getElementById("embed-styling-preview") ||
@@ -257,7 +339,7 @@
       selectStyleWidthMode("custom");
     });
 
-    applyPreviewFrameWidth(styleWidthHiddenInput()?.value || AUTO_WIDTH);
+    applyPreviewFrameWidth(previewWidth());
   };
 
   const initializeStylingReset = () => {
@@ -313,12 +395,17 @@
       const root = doc.documentElement;
       const body = doc.body;
 
+      const choice = form.querySelector('select[name="embed[appearance][style_source]"]');
+      const usingCustomColours = !choice || choice.value === "custom";
+
       Object.entries(map).forEach(([field, cssTarget]) => {
         if (!cssTarget) return;
 
         if (field === "font_family") {
           const fontInput = form.querySelector('[name="embed[appearance][font_family]"]');
-          const fontValue = (fontInput?.value || "").trim();
+          const fontRoot = fontInput?.closest("[data-inherited-font]");
+          const rawFont = usingCustomColours ? fontInput?.value : fontRoot?.dataset.inheritedFont;
+          const fontValue = (rawFont || "").trim();
           if (fontValue) {
             if (body) body.style.fontFamily = fontValue;
             root.style.setProperty("font-family", fontValue);
@@ -327,7 +414,9 @@
         }
 
         const colorInput = form.querySelector(`[name="embed[appearance][${field}]"]`);
-        const colorValue = (colorInput?.value || "").trim();
+        const colorRoot = colorInput?.closest("[data-inherited-color]");
+        const rawColor = usingCustomColours ? colorInput?.value : colorRoot?.dataset.inheritedColor;
+        const colorValue = (rawColor || "").trim();
         if (!colorValue) return;
 
         if (cssTarget.startsWith("--")) {
@@ -342,7 +431,7 @@
       iframe.addEventListener("load", apply);
     }
 
-    applyPreviewFrameWidth(styleWidthHiddenInput()?.value || "100%");
+    applyPreviewFrameWidth(previewWidth());
     apply();
   };
 

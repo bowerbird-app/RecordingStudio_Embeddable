@@ -68,6 +68,16 @@ module RecordingStudioEmbeddable
       config.to_prepare { RecordingStudioEmbeddable::LogsRegistration.register! }
     end
 
+    initializer "recording_studio_embeddable.assets" do |app|
+      app.config.assets.paths << root.join("app/javascript")
+    end
+
+    initializer "recording_studio_embeddable.importmap", before: "importmap" do |app|
+      next unless app.config.respond_to?(:importmap)
+
+      app.config.importmap.paths << root.join("config/importmap.rb")
+    end
+
     initializer "recording_studio_embeddable.admin" do
       config.to_prepare do
         next unless defined?(::RecordingStudioAdmin)

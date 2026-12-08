@@ -23,6 +23,9 @@ This Rails app exists to validate the Recording Studio addon template in a real 
   access recording is the Studio Workspace admin root, so site screens resolve
   for that root's admins. The import map pins Admin's Stimulus controllers.
   Seeded view logs use a few `referer_host` values.
+- Embed style inheritance. Page stays on its own colours. Article can match the
+  journal or use custom colours (`embed_style_source: :choice`). Widget is locked
+  to the press center (`:inherit`). `DummyEmbedTheme` supplies `theme_resolver`.
 
 ## Quick Start
 
