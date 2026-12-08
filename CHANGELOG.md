@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-08
+
+### Added
+- A recordable can declare `embed_style_source:` on `Embeddable.to`. `:custom` (the default) is the existing colour editor. `:choice` lets someone pick Match or Custom colours. `:inherit` locks the embed to the source and offers no choice.
+- `config.theme_resolver`, called as `call(recording:, embed:)`. Return `{ tokens:, label:, url: }`. `tokens` uses the declared embed-style keys. `label` and `url` are optional. Nil, or a blank return, leaves the recordable defaults in place.
+- `recording.resolved_embed_theme` returns the resolved style tokens, using that recording's embed when it has one.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.10.0`. No migration. Existing embeds stay on custom colours.
+- Declare the mode on the type:
+
+```ruby
+include RecordingStudio::Capabilities::Embeddable.to(
+  embed_style_source: :choice, # or :inherit to lock it
+  customizable_embed_styles: { ... }
+)
+```
+
+- Supply the source once for the host app:
+
+```ruby
+config.theme_resolver = lambda do |recording:, embed:|
+  {
+    tokens: { background_color: "#fff7ed", text_color: "#7c2d12" },
+    label: "Press center",
+    url: "/press-center/style"
+  }
+end
+```
+
+- Resolution order is recordable defaults, then resolver tokens when the mode is inherit (including a locked type), then saved `appearance` colours only when the mode is custom. A locked type ignores saved colour overrides. Switching to Match keeps those overrides so Custom can restore them. The stored choice is `appearance["style_source"]` (`"inherit"` or `"custom"`). That key is reserved.
+- When the source style changes, call `recording.enqueue_embed_cdn_publish!` so a CDN document picks up the new tokens. The public iframe etag includes the resolved theme.
+
 ## [1.9.2] - 2026-12-07
 
 ### Changed

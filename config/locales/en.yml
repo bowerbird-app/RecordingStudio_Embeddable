@@ -55,6 +55,12 @@ en:
           width_help: "% or px"
           preview_title: "Embed preview"
           font_fallback: "Font"
+          match_source: "Match %{label}"
+          match_this_style: "Match this style"
+          custom_colours: "Custom colours"
+          styled_by: "Styled by the %{label}."
+          change_in_source: "Change in %{label} style"
+          source_fallback: "its source"
         stats:
           title: "Stats"
           views: "Views"

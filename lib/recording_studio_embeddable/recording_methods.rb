@@ -6,6 +6,8 @@ module RecordingStudioEmbeddable
       embed_child_recording&.recordable
     end
 
+    def resolved_embed_theme = Renderer.embed_theme_for(self, embed: embed)
+
     def current_embed
       embed
     end

@@ -3,7 +3,17 @@
 module RecordingStudioEmbeddable
   module Styling
     class ResolveTheme
-      Result = Struct.new(:tokens, :sources, keyword_init: true)
+      Result = Struct.new(
+        :tokens,
+        :sources,
+        :mode,
+        :choosable,
+        :locked,
+        :label,
+        :url,
+        :inherited,
+        keyword_init: true
+      )
 
       def self.call(...)
         new(...).call
@@ -18,11 +28,26 @@ module RecordingStudioEmbeddable
       def call
         values = {}
         sources = {}
+        source = StyleSource.for(recording: recording, appearance: appearance_hash)
+        inherited_theme = inherited_from_host(source)
 
         apply_layer!(values, sources, recordable_theme, "recordable")
-        apply_layer!(values, sources, embed_theme, "embed")
+        if source.custom?
+          apply_layer!(values, sources, appearance_hash, "embed")
+        else
+          apply_layer!(values, sources, inherited_theme[:tokens], "inherited")
+        end
 
-        Result.new(tokens: values.symbolize_keys, sources: sources.symbolize_keys)
+        Result.new(
+          tokens: values.symbolize_keys,
+          sources: sources.symbolize_keys,
+          mode: source.effective,
+          choosable: source.choosable?,
+          locked: source.locked?,
+          label: inherited_theme[:label],
+          url: inherited_theme[:url],
+          inherited: inherited_theme[:tokens].slice(*definitions.keys).symbolize_keys
+        )
       end
 
       private
@@ -33,10 +58,16 @@ module RecordingStudioEmbeddable
         @recordable_theme ||= normalize(RecordableDefaults.call(recording: recording)[:defaults])
       end
 
-      def embed_theme
+      def appearance_hash
         return {} unless embed.respond_to?(:appearance)
 
         normalize(embed.appearance)
+      end
+
+      def inherited_from_host(source)
+        return { tokens: {}, label: nil, url: nil } if source.declared == :custom
+
+        InheritedTheme.call(recording: recording, embed: embed)
       end
 
       def apply_layer!(values, sources, layer, source)

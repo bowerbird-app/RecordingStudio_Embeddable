@@ -46,6 +46,10 @@ RecordingStudioEmbeddable.configure do |config|
   # Embed styling inherits your host app's FlatPack theme by default.
   # Declare per-recordable customizable styles with
   # `customizable_embed_styles:` on RecordingStudio::Capabilities::Embeddable.
+  # `embed_style_source:` is :custom (default), :choice, or :inherit.
+  # theme_resolver is call(recording:, embed:) and returns
+  # { tokens:, label:, url: } for :choice and :inherit. Nil leaves the defaults.
+  # config.theme_resolver = nil
   config.view_logging_enabled = true
   config.async_view_logging = true
   # 0 writes nothing. 1 writes every public view. 0.1 writes about one in ten.

@@ -18,7 +18,8 @@ class FloatingLauncherTest < ActionDispatch::IntegrationTest
       per_ip_rate_limit: RecordingStudioEmbeddable.configuration.per_ip_rate_limit,
       invalid_token_rate_limit: RecordingStudioEmbeddable.configuration.invalid_token_rate_limit,
       invalid_token_rate_limit_window: RecordingStudioEmbeddable.configuration.invalid_token_rate_limit_window,
-      floating_icon_hosts: RecordingStudioEmbeddable.configuration.floating_icon_hosts
+      floating_icon_hosts: RecordingStudioEmbeddable.configuration.floating_icon_hosts,
+      theme_resolver: RecordingStudioEmbeddable.configuration.theme_resolver
     }
     @previous_cache = Rails.cache
 
@@ -28,6 +29,7 @@ class FloatingLauncherTest < ActionDispatch::IntegrationTest
     RecordingStudioEmbeddable.configuration.require_domain_allowlist = true
     RecordingStudioEmbeddable.configuration.rate_limiting_enabled = false
     RecordingStudioEmbeddable.configuration.floating_icon_hosts = ["images.example.com"]
+    RecordingStudioEmbeddable.configuration.theme_resolver = DummyEmbedTheme.method(:resolve)
 
     @user = User.find_or_create_by!(email: "admin@admin.com") do |record|
       record.password = "Password"
@@ -81,7 +83,8 @@ class FloatingLauncherTest < ActionDispatch::IntegrationTest
     assert_equal 640, body.fetch("popup_height")
     assert_nil body.fetch("icon_url")
     refute @widget_embed.reload.floating.key?("edge_spacing")
-    assert_equal "#111827", body.dig("colors", "background")
+    assert_equal "#0f766e", body.dig("colors", "background")
+    assert_equal "#f0fdfa", body.dig("colors", "foreground")
     assert_equal "http://www.example.com/widgets/#{@widget_embed.token}", body.fetch("popup_url")
     refute body.key?("sandbox")
     refute body.key?("allow")

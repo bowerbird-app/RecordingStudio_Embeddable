@@ -105,7 +105,10 @@ module RecordingStudioEmbeddable
 
       def update_styling
         build_styling_state
-        submitted = styling_appearance_params
+        submitted = styling_appearance_params.to_h.stringify_keys
+        # Switching to inherit must not replace the saved colours. Custom reads them back.
+        inheriting = submitted[Styling::StyleSource::KEY] == "inherit"
+        submitted = submitted.slice(Styling::StyleSource::KEY) if inheriting
         validation_definitions = @styling_definitions.deep_dup
         if validation_definitions[:font_family]
           font_swatch_values = Styling::Tokens::FONT_SWATCH_OPTIONS.map { |_label, css| css }
@@ -451,6 +454,12 @@ module RecordingStudioEmbeddable
         resolved = Styling::ResolveTheme.call(recording: @recording, embed: @embed)
         @resolved_theme = resolved.tokens.stringify_keys
         @theme_sources = resolved.sources.stringify_keys
+        @style_mode = resolved.mode
+        @style_choosable = resolved.choosable
+        @style_locked = resolved.locked
+        @style_label = resolved.label
+        @style_url = resolved.url
+        @inherited_theme = resolved.inherited.stringify_keys
         @styling_editable = styling_editable?
         @styling_errors = {} if @styling_errors.nil?
         sizing = @embed.sizing.to_h.with_indifferent_access

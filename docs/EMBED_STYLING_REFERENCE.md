@@ -1,10 +1,11 @@
 # Embed Styling Reference
 
-Embed styling works in three layers:
+Embed styling works in layers:
 
 1. The host app's FlatPack theme provides the baseline.
 2. A recordable can declare `customizable_embed_styles` with code defaults.
-3. Per-embed overrides from the management UI apply last.
+3. When the type inherits, or someone chooses Match, `config.theme_resolver` tokens replace those defaults for the declared keys.
+4. Per-embed overrides from the management UI apply last, and only while the embed is on custom colours.
 
 ## Recordable Schema
 
@@ -95,6 +96,43 @@ The engine's helper converts common token values automatically:
 
 If a recordable does not declare a field default and an embed does not override it, the helper writes nothing for that field. That keeps the host app's FlatPack theme in control.
 
+## Matching another style
+
+`embed_style_source:` on the embeddable declaration chooses who picks the colours:
+
+- `:custom` (the default) is the colour editor. A host `theme_resolver` is not consulted.
+- `:choice` shows Match and Custom colours. With no stored choice, the embed stays custom, so existing colour overrides keep working.
+- `:inherit` always follows the resolver. People get no toggle. Saved colour overrides stay in `appearance` and are ignored until the declaration changes.
+
+```ruby
+include RecordingStudio::Capabilities::Embeddable.to(
+  embed_style_source: :inherit,
+  customizable_embed_styles: { ... }
+)
+```
+
+The host supplies the source once:
+
+```ruby
+RecordingStudioEmbeddable.configure do |config|
+  config.theme_resolver = lambda do |recording:, embed:|
+    {
+      tokens: { background_color: "#fff7ed", text_color: "#7c2d12" },
+      label: "Press center",
+      url: "/press-center/style"
+    }
+  end
+end
+```
+
+`tokens` may only use keys declared in `customizable_embed_styles`. `label` is the name on the Style tab ("Match Press center", "Styled by the Press center."). `url` is a link, "Change in press center style". A relative path or an `http(s)` URL is kept. Anything else is dropped. Nil, `{}`, or `{ tokens: nil }` falls back to the recordable defaults.
+
+The stored choice is `appearance["style_source"]`, `"inherit"` or `"custom"`. Switching to Match does not delete the saved colours.
+
+`recording.resolved_embed_theme` returns the same token map the iframe uses. It reads that recording's embed when one exists. Public iframe HTML, the management preview, the CDN document, and `RenderPayload` all go through that resolution. The public iframe etag includes the resolved theme. After the source style changes, call `recording.enqueue_embed_cdn_publish!` so a CDN copy updates.
+
+Width stays editable in every mode. It is sizing, not a colour.
+
 ## Management UI
 
 ### Style
@@ -108,6 +146,7 @@ Style owns fonts, colours, and embed width (not domains).
 - A live embed preview iframe sits in the column beside the controls (management preview). There is no separate Preview button on this screen. The Preview tab is its own screen.
 - Width is a round FlatPack `Button` in that wrapping row. It opens a FlatPack `Popover` titled Width (heading in the popover content) with FlatPack `Tabs` (`variant: :underline`) for Auto (`100%` fill, no field) and Custom (one `TextInput` with help_text `% or px`). There is no Width field under the preview. Height is always `auto` (no height field). Style save posts `embed[sizing][width]` and `embed[sizing][height]=auto`. The snippet and live preview use `style="width:…"` with `max-width: 100%`.
 - Padding, radius, and other non-font fields are not shown on this screen.
+- When the type is `:choice`, a FlatPack `RadioGroup` (`variant: :inline`) sits above the swatches: "Match {label}" and "Custom colours". Changing it saves. Inherit shows the inherited swatches read-only, and a link when the resolver gives a URL ("Change in press center style"). Locked (`:inherit`) has no toggle, only "Styled by the {label}." Custom shows the editable swatches. Empty custom swatches start from the inherited colours when the type offers a choice. Width stays editable in every mode.
 - Save and Reset are separate FlatPack Buttons in one row (Save primary).
 - Reset restores each ColorSwatch colour and the FontSwatch font to resolved/default values, resets width to Auto (`100%`), and refreshes the live preview.
 

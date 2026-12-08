@@ -43,3 +43,10 @@ RecordingStudioEmbeddable.configure do |config|
     "label" => "Floating button"
   }
 end
+
+# Models are not loaded while this initializer runs. to_prepare sets the sample
+# resolver once the app can see DummyEmbedTheme. Page stays custom. Article can
+# match the journal. Widget is locked to the press center.
+Rails.application.config.to_prepare do
+  RecordingStudioEmbeddable.configuration.theme_resolver = DummyEmbedTheme.method(:resolve)
+end

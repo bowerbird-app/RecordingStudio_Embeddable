@@ -106,7 +106,7 @@ A host template such as `articles/embed` receives the same variables on the publ
 - The recordable is also assigned under its model name, for example `@article`.
 - `@options` is the embeddable options for that recording.
 - `@embed` is the embed.
-- `@embed_theme` is the resolved style tokens.
+- `@embed_theme` is the resolved style tokens. A type can follow another style via `embed_style_source:` and `config.theme_resolver`. See [Embed styling](docs/EMBED_STYLING_REFERENCE.md). `recording.resolved_embed_theme` returns the same tokens.
 - `@recording` is the embed's own recording.
 
 Read the embedded recording from `@parent_recording`. The floating preview renders the launcher, not this template. That screen sets `@recording` to the embedded recording so the launcher can find the embed.

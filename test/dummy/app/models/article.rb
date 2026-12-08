@@ -13,6 +13,7 @@ class Article < ApplicationRecord
     embed_action: :embed,
     cache: { max_age: 600, stale_while_revalidate: 120 },
     require_publishable: true,
+    embed_style_source: :choice,
     customizable_embed_styles: {
       background_color: {
         label: "Background color",
