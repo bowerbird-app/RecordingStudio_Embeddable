@@ -78,6 +78,16 @@ class LocalesTest < Minitest::Test
     end
   end
 
+  def test_locked_tab_copy
+    I18n.with_locale(:en) do
+      assert_equal "Stats are on paid plans", t("management.locked.stats.title")
+      assert_equal "See who has been looking.", t("management.locked.stats.description")
+      assert_equal "Style is on paid plans", t("management.locked.styling.title")
+      assert_equal "Colours and type stay as they are.", t("management.locked.styling.description")
+      assert_equal "Upgrade", t("management.locked.upgrade")
+    end
+  end
+
   def test_unpublished_embed_copy_names_the_thing
     I18n.with_locale(:en) do
       assert_equal "Ready to share it on your site?", t("management.edit.unavailable_title")

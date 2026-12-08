@@ -23,6 +23,24 @@ RecordingStudioEmbeddable.configure do |config|
     RecordingStudioAccessible.authorized?(actor: actor, recording: recording, role: :edit)
   end
 
+  # Sample plan gate. The gem does not know what a plan is.
+  # RECORDING_STUDIO_EMBEDDABLE_LOCK_TABS=true locks Stats and Style.
+  # ?lock_tabs=1 does the same for one request, so both states can be opened
+  # without a restart.
+  config.tab_gate = lambda do |screen:, controller:, recording:|
+    next true if recording.blank?
+
+    env_locked = ActiveModel::Type::Boolean.new.cast(ENV.fetch("RECORDING_STUDIO_EMBEDDABLE_LOCK_TABS", "false"))
+    request_locked = controller.respond_to?(:params) && controller.params[:lock_tabs].to_s == "1"
+    next true unless env_locked || request_locked
+
+    {
+      message: (screen.to_sym == :stats ? "Stats are on paid plans." : "Style is on paid plans."),
+      upgrade_url: "/docs/config",
+      upgrade_label: "Upgrade"
+    }
+  end
+
   # Dummy keeps Artifacts off by default (Rails mount URLs). CDN tests flip
   # artifacts_enabled + embed_url_strategy. Screenshot / local runs may set
   # RECORDING_STUDIO_ARTIFACTS_ENABLED=true without changing the default.

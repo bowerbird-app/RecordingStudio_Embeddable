@@ -70,8 +70,8 @@ module RecordingStudioEmbeddable
     # Ghost sm matches the default layout's page_nav_button_group styles.
     # register_page_nav passes a component through unchanged, so current and
     # disabled have to be set here.
-    def recording_studio_embeddable_management_section_button(screen:, text:, disabled: false)
-      FlatPack::Button::Component.new(
+    def recording_studio_embeddable_management_section_button(screen:, text:, disabled: false, locked: false)
+      options = {
         text: text,
         href: (disabled ? nil : recording_studio_embeddable_management_screen_path(@embed, screen)),
         style: :ghost,
@@ -79,7 +79,9 @@ module RecordingStudioEmbeddable
         current: recording_studio_embeddable_management_tab_active?(screen),
         data: recording_studio_embeddable_management_tab_data,
         disabled: disabled
-      )
+      }
+      options[:icon] = "lock" if locked
+      FlatPack::Button::Component.new(**options)
     end
   end
 

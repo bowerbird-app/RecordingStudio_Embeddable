@@ -13,7 +13,8 @@
 <% sections << {
   screen: :styling,
   text: t("recording_studio.embeddable.management.styling.title", default: "Style"),
-  disabled: disable_management_actions
+  disabled: disable_management_actions,
+  locked: @styling_tab&.locked?
 } %>
 <% if @embed.parent_recording.respond_to?(:floating_capable?) && @embed.parent_recording.floating_capable? %>
   <% floating_label = recording_studio_floating_label(@embed.parent_recording) %>
@@ -31,7 +32,8 @@
 <% sections << {
   screen: :stats,
   text: t("recording_studio.embeddable.common.stats", default: "Stats"),
-  disabled: disable_management_actions
+  disabled: disable_management_actions,
+  locked: @stats_tab&.locked?
 } %>
 <% sections.each do |section| %>
   <% register_page_nav(
@@ -39,7 +41,8 @@
     component: recording_studio_embeddable_management_section_button(
       screen: section[:screen],
       text: section[:text],
-      disabled: section[:disabled]
+      disabled: section[:disabled],
+      locked: section[:locked]
     )
   ) %>
 <% end %>

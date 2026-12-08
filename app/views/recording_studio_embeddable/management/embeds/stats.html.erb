@@ -17,6 +17,9 @@
 
   <%= render "section_nav" %>
 
+  <% if @stats_tab&.locked? %>
+    <%= render "locked_tab", access: @stats_tab %>
+  <% else %>
   <%= render FlatPack::Chart::Component.new(
     title: t("recording_studio.embeddable.management.stats.views", default: "Views"),
     type: :line,
@@ -172,5 +175,6 @@
         ) %>
       <% end %>
     <% end %>
+  <% end %>
   <% end %>
 </div>
