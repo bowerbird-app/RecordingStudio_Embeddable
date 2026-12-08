@@ -2,7 +2,6 @@
 
 module RecordingStudioEmbeddable
   module Styling
-    # Host boundary for config.theme_resolver. Callers get tokens, a label, and a URL.
     class InheritedTheme
       def self.call(recording:, embed:)
         new(recording: recording, embed: embed).call

@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# Sample host resolver for the dummy app. Page stays on its own colours.
-# Article can match the journal. Widget is locked to the press center.
 class DummyEmbedTheme
   def self.resolve(recording:, embed:)
     return if recording.nil? && embed.nil?

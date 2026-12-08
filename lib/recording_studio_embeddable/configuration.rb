@@ -68,7 +68,7 @@ module RecordingStudioEmbeddable
       # Callable as call(recording:, embed:). Returns style tokens for the
       # declared embed-style keys, plus an optional source label and URL:
       # { tokens:, label:, url: }. Nil, or a blank return, leaves recordable
-      # defaults in place. Used when the type inherits, or the person chose Match.
+      # defaults in place.
       @theme_resolver = nil
       @require_publishable = true
       @embed_url_strategy = :dedicated

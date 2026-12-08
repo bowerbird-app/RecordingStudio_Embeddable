@@ -2,11 +2,6 @@
 
 module RecordingStudioEmbeddable
   module Styling
-    # How an embed gets its colours.
-    #
-    # The recordable declares one of three modes. The embed stores a choice
-    # only when that declaration is :choice. Saved colour keys stay in
-    # appearance either way, so switching back to custom restores them.
     class StyleSource
       KEY = "style_source"
       DECLARATIONS = %i[custom choice inherit].freeze

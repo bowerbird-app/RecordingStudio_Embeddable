@@ -105,10 +105,7 @@ module RecordingStudioEmbeddable
 
       def update_styling
         build_styling_state
-        submitted = styling_appearance_params.to_h.stringify_keys
-        # Switching to inherit must not replace the saved colours. Custom reads them back.
-        inheriting = submitted[Styling::StyleSource::KEY] == "inherit"
-        submitted = submitted.slice(Styling::StyleSource::KEY) if inheriting
+        submitted = appearance_keeping_saved_colours(styling_appearance_params.to_h.stringify_keys)
         validation_definitions = @styling_definitions.deep_dup
         if validation_definitions[:font_family]
           font_swatch_values = Styling::Tokens::FONT_SWATCH_OPTIONS.map { |_label, css| css }
@@ -286,6 +283,12 @@ module RecordingStudioEmbeddable
                       {}
                     end
         { "position" => permitted[:position].to_s.presence }.compact
+      end
+
+      def appearance_keeping_saved_colours(submitted)
+        return submitted.slice(Styling::StyleSource::KEY) if submitted[Styling::StyleSource::KEY] == "inherit"
+
+        submitted
       end
 
       def styling_appearance_params
