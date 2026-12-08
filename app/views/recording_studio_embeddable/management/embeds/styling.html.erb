@@ -12,7 +12,9 @@
      ]
    end %>
 <% style_mode = @style_mode.to_s %>
-<% colour_fields_named = @styling_editable && (@style_choosable || style_mode != "inherit") %>
+<% custom_controls_hidden = @style_choosable && style_mode != "custom" %>
+<% colour_fields_named = @styling_editable && !@style_locked %>
+<% swatch_disabled = !@styling_editable %>
 <% inherited_theme = (@inherited_theme || {}).stringify_keys %>
 <% style_label = @style_label.to_s.strip %>
 <% source_name = style_label.downcase.presence || t("recording_studio.embeddable.management.styling.source_fallback", default: "its source") %>
@@ -59,6 +61,15 @@
 
   <%= render FlatPack::Grid::Component.new(cols: 2) do %>
     <div class="space-y-4">
+      <% if @style_locked %>
+        <%= render FlatPack::Text::Component.new(size: :sm) do %>
+          <%= t(
+            "recording_studio.embeddable.management.styling.styled_by",
+            label: source_name,
+            default: "Styled by the %{label}."
+          ) %>
+        <% end %>
+      <% else %>
       <% unless @styling_editable %>
         <%= render FlatPack::Notice::Component.new(
           description: t("recording_studio.embeddable.management.styling.disabled_notice", default: "Custom styling is currently disabled for this embed. You can still review the resolved values below."),
@@ -76,7 +87,10 @@
       <% end %>
 
       <% form_data = { styling_form: true }.merge(recording_studio_embeddable_management_form_data) %>
-      <% form_data[:controller] = "recording-studio-embeddable--style-source" if @style_choosable %>
+      <% if @style_choosable %>
+        <% form_data[:controller] = "recording-studio-embeddable--style-source" %>
+        <% form_data[:recording_studio_embeddable__style_source_editable_value] = @styling_editable %>
+      <% end %>
       <%= form_with model: @embed, url: recording_studio_embeddable_management_screen_path(@embed, :styling), method: :patch, class: "space-y-4", data: form_data do |_form| %>
         <%= recording_studio_embeddable_management_variant_field %>
 
@@ -96,52 +110,11 @@
               action: "change->recording-studio-embeddable--style-source#toggle"
             }
           ) %>
-          <div <%= "hidden" if style_mode == "custom" %> data-recording-studio-embeddable--style-source-target="sourceNote">
-            <%= render FlatPack::Text::Component.new(size: :sm) do %>
-              <%= t(
-                "recording_studio.embeddable.management.styling.matching_source",
-                label: source_name,
-                default: "Matching the %{label}."
-              ) %>
-            <% end %>
-            <% if @style_url.present? %>
-              <%= render FlatPack::Button::Component.new(
-                text: t(
-                  "recording_studio.embeddable.management.styling.change_in_source",
-                  label: source_name,
-                  default: "Change in %{label} style"
-                ),
-                href: @style_url,
-                style: :secondary,
-                size: :md
-              ) %>
-            <% end %>
-          </div>
-        <% elsif @style_locked %>
-          <%= render FlatPack::Text::Component.new(size: :sm) do %>
-            <%= t(
-              "recording_studio.embeddable.management.styling.styled_by",
-              label: source_name,
-              default: "Styled by the %{label}."
-            ) %>
-          <% end %>
-          <% if @style_url.present? %>
-            <%= render FlatPack::Button::Component.new(
-              text: t(
-                "recording_studio.embeddable.management.styling.change_in_source",
-                label: source_name,
-                default: "Change in %{label} style"
-              ),
-              href: @style_url,
-              style: :secondary,
-              size: :md
-            ) %>
-          <% end %>
         <% end %>
 
+        <div class="space-y-4" <% if @style_choosable %>data-recording-studio-embeddable--style-source-target="customControls"<% end %> <%= "hidden" if custom_controls_hidden %>>
         <div class="flex flex-wrap items-start gap-[var(--stack-gap-md)]">
-          <% if !@style_locked && font_definition.present? && current_font_css.present? %>
-            <div class="contents" <% if @style_choosable %>data-recording-studio-embeddable--style-source-target="colours"<% end %> <%= "hidden" if @style_choosable && style_mode != "custom" %>>
+          <% if font_definition.present? && current_font_css.present? %>
             <%= render FlatPack::FontSwatch::Component.new(
               font: current_font_css,
               options: font_swatch_options,
@@ -149,7 +122,7 @@
               text: font_tooltip,
               selected: colour_fields_named && current_font_override.present?,
               size: :lg,
-              disabled: !colour_fields_named,
+              disabled: swatch_disabled,
               id: "embed_appearance_font_family",
               data: {
                 default_font: reset_font_css,
@@ -157,7 +130,6 @@
                 styling_field: "font_family"
               }
             ) %>
-            </div>
           <% end %>
 
           <%= render FlatPack::Tooltip::Component.new(text: width_label, placement: :top) do %>
@@ -169,17 +141,13 @@
               type: "button",
               class: "rounded-full",
               id: "embed-width-trigger",
-              disabled: !@styling_editable,
+              disabled: swatch_disabled,
               aria: { label: width_label, expanded: false, haspopup: "dialog" },
               data: { role: "width-trigger" }
             ) %>
           <% end %>
 
-          <% if color_definitions.any? && !@style_locked %>
-            <div class="contents" <% if @style_choosable %>data-recording-studio-embeddable--style-source-target="colours"<% end %> <%= "hidden" if @style_choosable && style_mode != "custom" %>>
-          <% end %>
           <% color_definitions.each do |key, definition| %>
-            <% next if @style_locked %>
             <% field_name = key.to_s %>
             <% current_value = @styling_overrides[field_name].to_s.strip %>
             <% resolved_value = @resolved_theme[field_name].to_s.strip %>
@@ -203,16 +171,13 @@
               value: display_color,
               selected: colour_fields_named && current_value.present?,
               size: :lg,
-              disabled: !colour_fields_named,
+              disabled: swatch_disabled,
               data: {
                 default_color: reset_color,
                 inherited_color: starting_color,
                 styling_field: field_name
               }
             ) %>
-          <% end %>
-          <% if color_definitions.any? && !@style_locked %>
-            </div>
           <% end %>
         </div>
 
@@ -247,14 +212,16 @@
           <% end %>
         <% end %>
 
-        <input type="hidden" name="embed[sizing][height]" value="auto" id="embed_sizing_height">
+        <input type="hidden" name="embed[sizing][height]" value="auto" id="embed_sizing_height" <%= "disabled" if custom_controls_hidden %>>
         <input
           type="hidden"
           name="embed[sizing][width]"
           id="embed_sizing_width"
-          value="<%= @preview_width %>"
+          value="<%= @editor_width %>"
           data-default-width="100%"
+          <%= "disabled" if custom_controls_hidden %>
         >
+        </div>
 
         <div class="flex flex-wrap items-center gap-3">
           <%= render FlatPack::Button::Component.new(
@@ -264,15 +231,18 @@
             type: "submit",
             disabled: !@styling_editable
           ) %>
-          <%= render FlatPack::Button::Component.new(
-            text: t("recording_studio.embeddable.common.reset", default: "Reset"),
-            style: :secondary,
-            size: :md,
-            type: "button",
-            disabled: !@styling_editable,
-            data: { reset_styling_fields: true }
-          ) %>
+          <div <% if @style_choosable %>data-recording-studio-embeddable--style-source-target="customControls"<% end %> <%= "hidden" if custom_controls_hidden %>>
+            <%= render FlatPack::Button::Component.new(
+              text: t("recording_studio.embeddable.common.reset", default: "Reset"),
+              style: :secondary,
+              size: :md,
+              type: "button",
+              disabled: swatch_disabled,
+              data: { reset_styling_fields: true }
+            ) %>
+          </div>
         </div>
+      <% end %>
       <% end %>
     </div>
 
@@ -303,6 +273,15 @@
   const styleWidthHiddenInput = () => document.getElementById("embed_sizing_width");
   const styleCustomWidthInput = () => document.querySelector("[data-style-custom-width-input='true']");
   const styleWidthPopover = () => document.querySelector("[data-style-width-popover='true']");
+  const styleChoice = () => document.querySelector('select[name="embed[appearance][style_source]"]');
+  const usingCustomStyle = () => {
+    const choice = styleChoice();
+    return !choice || choice.value === "custom";
+  };
+  const previewWidth = () => {
+    if (!usingCustomStyle()) return AUTO_WIDTH;
+    return styleWidthHiddenInput()?.value || AUTO_WIDTH;
+  };
 
   const applyPreviewFrameWidth = (width) => {
     const iframe = document.getElementById("embed-styling-preview") ||
@@ -360,7 +339,7 @@
       selectStyleWidthMode("custom");
     });
 
-    applyPreviewFrameWidth(styleWidthHiddenInput()?.value || AUTO_WIDTH);
+    applyPreviewFrameWidth(previewWidth());
   };
 
   const initializeStylingReset = () => {
@@ -452,7 +431,7 @@
       iframe.addEventListener("load", apply);
     }
 
-    applyPreviewFrameWidth(styleWidthHiddenInput()?.value || "100%");
+    applyPreviewFrameWidth(previewWidth());
     apply();
   };
 

@@ -1,7 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["choice", "colours", "sourceNote"]
+  static targets = ["choice", "customControls"]
+  static values = { editable: true }
 
   connect() {
     this.toggle()
@@ -9,8 +10,14 @@ export default class extends Controller {
 
   toggle() {
     const custom = this.choiceValue() === "custom"
-    this.coloursTargets.forEach((element) => { element.hidden = !custom })
-    if (this.hasSourceNoteTarget) this.sourceNoteTarget.hidden = custom
+    this.customControlsTargets.forEach((element) => {
+      element.hidden = !custom
+      if (!this.editableValue) return
+
+      element.querySelectorAll("input, select, textarea, button").forEach((field) => {
+        field.disabled = !custom
+      })
+    })
   }
 
   choiceValue() {

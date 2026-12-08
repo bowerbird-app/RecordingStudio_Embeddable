@@ -119,7 +119,7 @@ module RecordingStudioEmbeddable
           return
         end
 
-        apply_style_sizing_params
+        apply_style_sizing_params if sizing_override_applies?
         persist_embed_overrides(validation.cleaned)
       end
 
@@ -466,12 +466,19 @@ module RecordingStudioEmbeddable
         @styling_editable = styling_editable?
         @styling_errors = {} if @styling_errors.nil?
         sizing = @embed.sizing.to_h.with_indifferent_access
-        @preview_width = sizing[:width].presence ||
-                         RecordingStudioEmbeddable.configuration.default_sizing["width"] ||
-                         "100%"
-        @width_mode = Styling::WidthMode.mode_for(@preview_width)
-        @custom_width_value = @width_mode == Styling::WidthMode::CUSTOM ? @preview_width.to_s : ""
+        @preview_width = Styling::WidthMode.applied_width(recording: @recording, embed: @embed)
+        @editor_width = sizing[:width].presence || @preview_width
+        @width_mode = Styling::WidthMode.mode_for(@editor_width)
+        @custom_width_value = @width_mode == Styling::WidthMode::CUSTOM ? @editor_width.to_s : ""
         @styling_preview_css_map = styling_preview_css_map
+      end
+
+      def sizing_override_applies?
+        source = Styling::StyleSource.for(recording: @embed.parent_recording, appearance: @embed.appearance)
+        return false if source.locked?
+        return true unless source.choosable?
+
+        params.dig(:embed, :appearance, :style_source).to_s == "custom"
       end
 
       def apply_style_sizing_params

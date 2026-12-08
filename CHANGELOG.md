@@ -37,9 +37,9 @@ config.theme_resolver = lambda do |recording:, embed:|
 end
 ```
 
-- Resolution order is recordable defaults, then resolver tokens when the mode is inherit (including a locked type), then saved `appearance` colours only when the mode is custom. A locked type ignores saved colour overrides. Switching to Match keeps those overrides so Custom can restore them. The stored choice is `appearance["style_source"]` (`"inherit"` or `"custom"`). That key is reserved.
+- Resolution order is recordable defaults, then resolver tokens when the mode is inherit (including a locked type), then saved `appearance` colours only when the mode is custom. A locked type ignores saved colour overrides. Switching to Match keeps those overrides so Custom can restore them. A saved width is kept the same way, and it applies only in Custom mode. Match and a locked embed use the default width. The stored choice is `appearance["style_source"]` (`"inherit"` or `"custom"`). That key is reserved.
 - When the source style changes, call `recording.enqueue_embed_cdn_publish!` so a CDN document picks up the new tokens. The public iframe etag includes the resolved theme.
-- The Style dropdown shows and hides the colour controls without a reload. Eager-load the engine Stimulus controllers next to Flatpack:
+- On the Style tab, Match is the Style dropdown and Save. Custom adds the font, colours, width, and Reset, toggled without a reload. A locked type shows one line, "Styled by the {label}." Eager-load the engine Stimulus controllers next to Flatpack:
 
 ```javascript
 eagerLoadControllersFrom("controllers/recording_studio_embeddable", application)

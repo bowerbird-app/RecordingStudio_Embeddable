@@ -182,6 +182,22 @@ class StyleSourceTest < Minitest::Test
     assert_equal "must be inherit or custom", result.errors["style_source"]
   end
 
+  def test_width_override_applies_only_while_custom
+    embed = Struct.new(:appearance, :sizing).new(
+      { "style_source" => "inherit" },
+      { "width" => "40rem", "height" => "auto" }
+    )
+    choice = Struct.new(:recordable).new(build_recordable(:choice))
+    locked = Struct.new(:recordable).new(build_recordable(:inherit))
+    custom = Struct.new(:recordable).new(build_recordable(:custom))
+
+    assert_equal "100%", RecordingStudioEmbeddable::Styling::WidthMode.applied_width(recording: choice, embed: embed)
+    embed.appearance["style_source"] = "custom"
+    assert_equal "40rem", RecordingStudioEmbeddable::Styling::WidthMode.applied_width(recording: choice, embed: embed)
+    assert_equal "100%", RecordingStudioEmbeddable::Styling::WidthMode.applied_width(recording: locked, embed: embed)
+    assert_equal "40rem", RecordingStudioEmbeddable::Styling::WidthMode.applied_width(recording: custom, embed: embed)
+  end
+
   def test_unknown_declaration_stays_custom
     result = resolve(source: :locked, appearance: {})
 

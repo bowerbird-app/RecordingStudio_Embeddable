@@ -72,8 +72,8 @@ module RecordingStudioEmbeddable
       title = ERB::Util.html_escape(html_options[:title] || "Embedded recording")
       src = ERB::Util.html_escape(public_url)
       sizing = embed&.sizing || {}
-      iframe_width = html_options[:width].presence || sizing[:width].presence || sizing["width"].presence ||
-                     sizing[:max_width].presence || sizing["max_width"].presence || "100%"
+      iframe_width = html_options[:width].presence ||
+                     Styling::WidthMode.applied_width(recording: self, embed: embed)
       iframe_height = html_options[:height].presence || sizing[:height].presence || sizing["height"].presence ||
                       sizing[:min_height].presence || sizing["min_height"].presence || "auto"
       [

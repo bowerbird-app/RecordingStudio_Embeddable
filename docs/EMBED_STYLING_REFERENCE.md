@@ -125,13 +125,13 @@ RecordingStudioEmbeddable.configure do |config|
 end
 ```
 
-`tokens` may only use keys declared in `customizable_embed_styles`. `label` is the name on the Style tab ("Match Press center", "Styled by the press center."). `url` is a link, "Change in press center style". A relative path or an `http(s)` URL is kept. Anything else is dropped. Nil, `{}`, or `{ tokens: nil }` falls back to the recordable defaults.
+`tokens` may only use keys declared in `customizable_embed_styles`. `label` is the name on the Style tab ("Match Press center", "Styled by the press center."). `url` is kept for callers and is not shown on the Style tab. A relative path or an `http(s)` URL is kept. Anything else is dropped. Nil, `{}`, or `{ tokens: nil }` falls back to the recordable defaults.
 
-The stored choice is `appearance["style_source"]`, `"inherit"` or `"custom"`. Switching to Match does not delete the saved colours.
+The stored choice is `appearance["style_source"]`, `"inherit"` or `"custom"`. Switching to Match does not delete the saved colours or the saved width. The width applies only while Custom is selected. Match and a locked embed use the default width.
 
 `recording.resolved_embed_theme` returns the same token map the iframe uses. It reads that recording's embed when one exists. Public iframe HTML, the management preview, the CDN document, and `RenderPayload` all go through that resolution. The public iframe etag includes the resolved theme. After the source style changes, call `recording.enqueue_embed_cdn_publish!` so a CDN copy updates.
 
-Width stays editable in every mode. It is sizing, not a colour.
+Width is sizing, not a colour. It is editable in Custom mode. Match and a locked embed ignore a saved width and use the default.
 
 ## Management UI
 
@@ -146,7 +146,7 @@ Style owns fonts, colours, and embed width (not domains).
 - A live embed preview iframe sits in the column beside the controls (management preview). There is no separate Preview button on this screen. The Preview tab is its own screen.
 - Width is a round FlatPack `Button` in that wrapping row. It opens a FlatPack `Popover` titled Width (heading in the popover content) with FlatPack `Tabs` (`variant: :underline`) for Auto (`100%` fill, no field) and Custom (one `TextInput` with help_text `% or px`). There is no Width field under the preview. Height is always `auto` (no height field). Style save posts `embed[sizing][width]` and `embed[sizing][height]=auto`. The snippet and live preview use `style="width:…"` with `max-width: 100%`.
 - Padding, radius, and other non-font fields are not shown on this screen.
-- When the type is `:choice`, a FlatPack `Select` labelled Style offers "Match {label}" and "Custom". A new embed matches the source. Match hides the font picker and colour swatches and shows one line plus a link when the resolver gives a URL ("Change in press center style"). Custom shows the editable swatches, prefilled from the inherited colours when none are saved. The switch is client-side. Locked (`:inherit`) has no select and no swatches, only "Styled by the {label}." Width stays editable in every mode.
+- When the type is `:choice`, a FlatPack `Select` labelled Style offers "Match {label}" and "Custom". A new embed matches the source. Match shows that dropdown and Save. Custom adds the font picker, colour swatches, and width control, then Save and Reset. The swatches are prefilled from the inherited colours when none are saved. The switch is client-side. Locked (`:inherit`) is one line, "Styled by the {label}." `:custom` is the font, swatches, width, Save, and Reset, with no dropdown.
 - Save and Reset are separate FlatPack Buttons in one row (Save primary).
 - Reset restores each ColorSwatch colour and the FontSwatch font to resolved/default values, resets width to Auto (`100%`), and refreshes the live preview.
 

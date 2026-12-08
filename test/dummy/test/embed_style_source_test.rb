@@ -48,20 +48,25 @@ class EmbedStyleSourceTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Styled by the"
     refute_includes response.body, "Match Journal"
     assert_select "input[name='embed[appearance][text_color]']"
-    assert_select "input[name='embed[sizing][width]']"
+    assert_select "input[name='embed[sizing][width]']:not([disabled])"
+    assert_select "#embed-width-trigger"
+    assert_select "button[type=submit]", text: "Save"
+    assert_select "button", text: "Reset"
 
     get recording_studio_embeddable.styling_management_embed_path(@article_embed)
 
     assert_response :success
     assert_select "select[name='embed[appearance][style_source]'] option[value=inherit][selected]"
-    assert_select "[data-recording-studio-embeddable--style-source-target=colours][hidden]"
+    assert_select "[data-recording-studio-embeddable--style-source-target=customControls][hidden]"
     assert_select "select[name='embed[appearance][style_source]'] option[value=inherit]", text: "Match Journal"
     assert_select "select[name='embed[appearance][style_source]'] option[value=custom]", text: "Custom"
-    assert_includes response.body, "Matching the journal."
-    assert_includes response.body, "Change in journal style"
-    assert_select "a[href='/journal/style']"
+    refute_includes response.body, "Matching the"
+    refute_includes response.body, "Change in"
+    assert_select "a[href='/journal/style']", count: 0
     assert_select "input[name='embed[appearance][text_color]'][value='#7c2d12']"
-    assert_select "input[name='embed[sizing][width]']"
+    assert_select "input[name='embed[sizing][width]'][disabled]"
+    assert_select "button[type=submit]", text: "Save"
+    assert_select "[data-recording-studio-embeddable--style-source-target=customControls][hidden] button", text: "Reset"
 
     @article_embed.appearance = { "style_source" => "custom", "text_color" => "#112233" }
     @article_embed.persist_changes!
@@ -70,21 +75,25 @@ class EmbedStyleSourceTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "select[name='embed[appearance][style_source]'] option[value=custom][selected]"
-    assert_select "[data-recording-studio-embeddable--style-source-target=colours]"
-    assert_select "[data-recording-studio-embeddable--style-source-target=colours][hidden]", count: 0
-    assert_select "[data-recording-studio-embeddable--style-source-target=sourceNote][hidden]"
+    assert_select "[data-recording-studio-embeddable--style-source-target=customControls]"
+    assert_select "[data-recording-studio-embeddable--style-source-target=customControls][hidden]", count: 0
     assert_select "input[name='embed[appearance][text_color]'][value='#112233']"
-    assert_select "input[name='embed[sizing][width]']"
+    assert_select "input[name='embed[sizing][width]']:not([disabled])"
+    assert_select "#embed-width-trigger"
+    assert_select "button", text: "Reset"
 
     get recording_studio_embeddable.styling_management_embed_path(@widget_embed)
 
     assert_response :success
     assert_select "select[name='embed[appearance][style_source]']", count: 0
     assert_includes response.body, "Styled by the press center."
-    assert_includes response.body, "Change in press center style"
-    assert_select "a[href='/press-center/style']"
+    refute_includes response.body, "Change in"
+    assert_select "a[href='/press-center/style']", count: 0
     assert_select "input[name='embed[appearance][accent_color]']", count: 0
-    assert_select "input[name='embed[sizing][width]']"
+    assert_select "input[name='embed[sizing][width]']", count: 0
+    assert_select "#embed-width-trigger", count: 0
+    assert_select "button[type=submit]", count: 0
+    assert_select "button", text: "Reset", count: 0
   end
 
   test "choice custom prefills empty swatches from the inherited colours" do
@@ -104,6 +113,7 @@ class EmbedStyleSourceTest < ActionDispatch::IntegrationTest
       "text_color" => "#112233",
       "background_color" => "#abcdef"
     }
+    @article_embed.sizing = { "width" => "60%", "height" => "auto" }
     @article_embed.persist_changes!
 
     patch recording_studio_embeddable.styling_management_embed_path(@article_embed),
@@ -119,7 +129,8 @@ class EmbedStyleSourceTest < ActionDispatch::IntegrationTest
     assert_equal "inherit", @article_embed.appearance["style_source"]
     assert_equal "#112233", @article_embed.appearance["text_color"]
     assert_equal "#abcdef", @article_embed.appearance["background_color"]
-    assert_equal "80%", @article_embed.sizing["width"]
+    assert_equal "60%", @article_embed.sizing["width"]
+    assert_equal "100%", RecordingStudioEmbeddable::Styling::WidthMode.applied_width(recording: @article, embed: @article_embed)
     assert_equal "#7c2d12", @article.resolved_embed_theme[:text_color]
 
     patch recording_studio_embeddable.styling_management_embed_path(@article_embed),
@@ -135,6 +146,8 @@ class EmbedStyleSourceTest < ActionDispatch::IntegrationTest
     assert_equal "custom", @article_embed.appearance["style_source"]
     assert_equal "#112233", @article_embed.appearance["text_color"]
     assert_equal "#abcdef", @article_embed.appearance["background_color"]
+    assert_equal "80%", @article_embed.sizing["width"]
+    assert_equal "80%", RecordingStudioEmbeddable::Styling::WidthMode.applied_width(recording: @article, embed: @article_embed)
     assert_equal "#112233", @article.resolved_embed_theme[:text_color]
   end
 
