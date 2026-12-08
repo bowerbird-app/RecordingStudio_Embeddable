@@ -117,7 +117,7 @@ class EmbedManagementModalTest < ActionDispatch::IntegrationTest
   end
 
   test "style color swatch reset targets are six-digit hex" do
-    get recording_studio_embeddable.styling_management_embed_path(@widget_embed)
+    get recording_studio_embeddable.styling_management_embed_path(@page_embed)
 
     assert_response :success
     swatches = css_select("[data-default-color]")
