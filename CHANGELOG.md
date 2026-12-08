@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-08
+
+### Added
+- OpenAPI for `:embed`, `:enable_embed`, and `:disable_embed` includes a 200 JSON schema. `enabled` is a boolean. `embed_code` is a string. The schema includes an example. Recording Studio MCP reads that schema for the tool output example. A per-type `override_openapi` title, description, or `tag_suffix` still merges on top, and the 200 schema stays.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.11.0`. No migration.
+- The HTTP reply is still `{ enabled, embed_code }`. The 200 response now has `content["application/json"].schema` for those two fields.
+
 ## [1.10.0] - 2026-12-08
 
 ### Added
