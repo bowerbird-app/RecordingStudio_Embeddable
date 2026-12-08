@@ -23,10 +23,6 @@ RecordingStudioEmbeddable.configure do |config|
     RecordingStudioAccessible.authorized?(actor: actor, recording: recording, role: :edit)
   end
 
-  # Sample plan gate. The gem does not know what a plan is.
-  # RECORDING_STUDIO_EMBEDDABLE_LOCK_TABS=true locks Stats and Style.
-  # ?lock_tabs=1 does the same for one request, so both states can be opened
-  # without a restart.
   config.tab_gate = lambda do |screen:, controller:, recording:|
     next true if recording.blank?
 

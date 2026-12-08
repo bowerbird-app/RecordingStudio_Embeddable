@@ -467,7 +467,6 @@ It is called as `call(screen:, controller:, recording:)` for `:stats` and `:styl
 
 ```ruby
 config.tab_gate = lambda do |screen:, controller:, recording:|
-  # Replace this with your plan check. true or nil opens the tab.
   false
 end
 ```
