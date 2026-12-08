@@ -4,6 +4,29 @@ module RecordingStudioEmbeddable
   module Api
     module OpenapiOverrides
       OVERRIDE_FIELDS = %i[title description tag_suffix].freeze
+      SUCCESS_PROPERTIES = {
+        enabled: {
+          type: "boolean",
+          description: "True when embedding is on, false when it is off."
+        }.freeze,
+        embed_code: {
+          type: "string",
+          description: "The short iframe tag to paste. Empty until the CDN document is published."
+        }.freeze
+      }.freeze
+      EMBED_CODE_EXAMPLE = [
+        %(<iframe src="https://example.com/recording_studio_embeddable/embeds/example-token"),
+        %(title="Embedded recording" loading="lazy"),
+        %(referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin"),
+        %(style="border:0;width:100%;height:auto;max-width:100%"></iframe>)
+      ].join(" ").freeze
+      ENABLED_EXAMPLE = { "enabled" => true, "embed_code" => EMBED_CODE_EXAMPLE }.freeze
+      DISABLED_EXAMPLE = { "enabled" => false, "embed_code" => EMBED_CODE_EXAMPLE }.freeze
+      SUCCESS_EXAMPLES = {
+        embed: ENABLED_EXAMPLE,
+        enable_embed: ENABLED_EXAMPLE,
+        disable_embed: DISABLED_EXAMPLE
+      }.freeze
 
       class << self
         def write(type:, action:, **overrides)
@@ -25,7 +48,7 @@ module RecordingStudioEmbeddable
           {
             summary: Api.summary_for(action_name),
             description: Api.description_for(action_name),
-            responses: Api.response_descriptions_for(action_name).transform_values { |text| { description: text } }
+            responses: documented_responses(action_name)
           }
         end
 
@@ -34,6 +57,28 @@ module RecordingStudioEmbeddable
         end
 
         private
+
+        def documented_responses(action_name)
+          responses = Api.response_descriptions_for(action_name).transform_values { |text| { description: text } }
+          example = SUCCESS_EXAMPLES.fetch(action_name)
+          responses.fetch("200")[:content] = {
+            "application/json" => {
+              schema: success_schema(example),
+              example: example
+            }
+          }
+          responses
+        end
+
+        def success_schema(example)
+          {
+            type: "object",
+            properties: SUCCESS_PROPERTIES,
+            required: %w[enabled embed_code],
+            additionalProperties: false,
+            example: example
+          }.freeze
+        end
 
         def entries
           @entries ||= {}

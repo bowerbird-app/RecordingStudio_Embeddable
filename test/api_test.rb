@@ -387,6 +387,65 @@ class ApiTest < Minitest::Test
     end
   end
 
+  def test_success_response_schema_documents_enabled_and_embed_code
+    expected_enabled = { embed: true, enable_embed: true, disable_embed: false }
+
+    %i[embed enable_embed disable_embed].each do |action|
+      document = RecordingStudioEmbeddable::Api.openapi_for(type: "Page", action: action)
+      schema = success_schema(document)
+      example = schema.fetch(:example)
+
+      assert_equal "object", schema.fetch(:type)
+      assert_equal "boolean", schema.dig(:properties, :enabled, :type)
+      assert_equal "string", schema.dig(:properties, :embed_code, :type)
+      assert_equal %w[enabled embed_code], schema.fetch(:required)
+      assert_equal false, schema.fetch(:additionalProperties)
+      assert_equal expected_enabled.fetch(action), example.fetch("enabled")
+      assert_match(
+        %r{\A<iframe src="https://example.com/recording_studio_embeddable/embeds/example-token"},
+        example.fetch("embed_code")
+      )
+      assert_includes example.fetch("embed_code"), 'title="Embedded recording"'
+      assert_equal example, success_example(document)
+      assert_equal RecordingStudioEmbeddable::Api.response_descriptions_for(action).fetch("200"),
+                   document.dig(:responses, "200", :description)
+      refute document.dig(:responses, "403").key?(:content)
+    end
+  end
+
+  def test_override_openapi_keeps_the_success_response_schema
+    press_center = "RecordingStudioPressCenters::PressCenter"
+
+    %i[embed enable_embed disable_embed].each do |action|
+      RecordingStudioEmbeddable::Api.override_openapi(
+        type: press_center,
+        action: action,
+        title: "#{action} press center"
+      )
+    end
+
+    with_fake_recording_studio_api do |api|
+      RecordingStudioEmbeddable::Api.register_capability_action!
+
+      %i[embed enable_embed disable_embed].each do |action|
+        page = RecordingStudioEmbeddable::Api.openapi_for(type: "Page", action: action)
+        press = RecordingStudioEmbeddable::Api.openapi_for(type: press_center, action: action)
+        registration = registration_named(api, action)
+        registered = registration.fetch(:openapi)
+        typed = registration.fetch(:openapi_for).call(type: press_center, action: action)
+
+        assert_equal "#{action} press center", press.fetch(:title)
+        assert_equal "#{action} press center", typed.fetch(:title)
+        refute page.key?(:title)
+        refute registered.key?(:title)
+        assert_equal success_schema(page), success_schema(press)
+        assert_equal success_schema(page), success_schema(registered)
+        assert_equal success_schema(page), success_schema(registered.merge(typed))
+        assert_equal success_example(page), success_example(press)
+      end
+    end
+  end
+
   def test_handler_returns_payload_hash_without_capture_view
     called = false
     original = RecordingStudioEmbeddable::Services::CaptureView.method(:call)
@@ -628,6 +687,14 @@ class ApiTest < Minitest::Test
   end
 
   private
+
+  def success_schema(document)
+    document.dig(:responses, "200", :content, "application/json", :schema)
+  end
+
+  def success_example(document)
+    document.dig(:responses, "200", :content, "application/json", :example)
+  end
 
   def registration_named(api, name)
     api.registrations.find { |registration| registration[:name] == name }
