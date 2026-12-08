@@ -12,26 +12,27 @@
      ]
    end %>
 <% style_mode = @style_mode.to_s %>
-<% colours_editable = @styling_editable && style_mode != "inherit" %>
+<% colour_fields_named = @styling_editable && (@style_choosable || style_mode != "inherit") %>
 <% inherited_theme = (@inherited_theme || {}).stringify_keys %>
 <% style_label = @style_label.to_s.strip %>
+<% source_name = style_label.downcase.presence || t("recording_studio.embeddable.management.styling.source_fallback", default: "its source") %>
 <% match_label = if style_label.present?
      t("recording_studio.embeddable.management.styling.match_source", label: style_label, default: "Match %{label}")
    else
      t("recording_studio.embeddable.management.styling.match_this_style", default: "Match this style")
    end %>
-<% custom_colours_label = t("recording_studio.embeddable.management.styling.custom_colours", default: "Custom colours") %>
+<% custom_option_label = t("recording_studio.embeddable.management.styling.custom_option", default: "Custom") %>
 <% current_font_override = @styling_overrides["font_family"].to_s.strip %>
 <% resolved_font = @resolved_theme["font_family"].to_s.strip %>
 <% inherited_font = inherited_theme["font_family"].to_s.strip %>
 <% default_font = @recordable_style_defaults["font_family"].to_s.strip %>
-<% font_source = if colours_editable
+<% font_source = if colour_fields_named
      current_font_override.presence || inherited_font.presence || resolved_font.presence || default_font.presence || "sans"
    else
      inherited_font.presence || resolved_font.presence || default_font.presence || "sans"
    end %>
 <% current_font_css = RecordingStudioEmbeddable::Styling::Tokens.font_swatch_css_for(font_source) %>
-<% reset_font = if colours_editable && current_font_override.present?
+<% reset_font = if colour_fields_named && current_font_override.present?
      resolved_font.presence || inherited_font.presence || default_font.presence || "sans"
    else
      inherited_font.presence || default_font.presence || resolved_font.presence || "sans"
@@ -74,59 +75,89 @@
         ) %>
       <% end %>
 
-      <%= form_with model: @embed, url: recording_studio_embeddable_management_screen_path(@embed, :styling), method: :patch, class: "space-y-4", data: { styling_form: true }.merge(recording_studio_embeddable_management_form_data) do |_form| %>
+      <% form_data = { styling_form: true }.merge(recording_studio_embeddable_management_form_data) %>
+      <% form_data[:controller] = "recording-studio-embeddable--style-source" if @style_choosable %>
+      <%= form_with model: @embed, url: recording_studio_embeddable_management_screen_path(@embed, :styling), method: :patch, class: "space-y-4", data: form_data do |_form| %>
         <%= recording_studio_embeddable_management_variant_field %>
 
         <% if @style_choosable %>
-          <%= render FlatPack::RadioGroup::Component.new(
+          <%= render FlatPack::Select::Component.new(
             name: "embed[appearance][#{RecordingStudioEmbeddable::Styling::StyleSource::KEY}]",
-            variant: :inline,
+            label: t("recording_studio.embeddable.management.styling.style_label", default: "Style"),
             value: style_mode,
+            placeholder: nil,
             disabled: !@styling_editable,
             options: [
               [match_label, "inherit"],
-              [custom_colours_label, "custom"]
-            ]
+              [custom_option_label, "custom"]
+            ],
+            data: {
+              recording_studio_embeddable__style_source_target: "choice",
+              action: "change->recording-studio-embeddable--style-source#toggle"
+            }
           ) %>
+          <div <%= "hidden" if style_mode == "custom" %> data-recording-studio-embeddable--style-source-target="sourceNote">
+            <%= render FlatPack::Text::Component.new(size: :sm) do %>
+              <%= t(
+                "recording_studio.embeddable.management.styling.matching_source",
+                label: source_name,
+                default: "Matching the %{label}."
+              ) %>
+            <% end %>
+            <% if @style_url.present? %>
+              <%= render FlatPack::Button::Component.new(
+                text: t(
+                  "recording_studio.embeddable.management.styling.change_in_source",
+                  label: source_name,
+                  default: "Change in %{label} style"
+                ),
+                href: @style_url,
+                style: :secondary,
+                size: :md
+              ) %>
+            <% end %>
+          </div>
         <% elsif @style_locked %>
           <%= render FlatPack::Text::Component.new(size: :sm) do %>
             <%= t(
               "recording_studio.embeddable.management.styling.styled_by",
-              label: style_label.presence || t("recording_studio.embeddable.management.styling.source_fallback", default: "its source"),
+              label: source_name,
               default: "Styled by the %{label}."
+            ) %>
+          <% end %>
+          <% if @style_url.present? %>
+            <%= render FlatPack::Button::Component.new(
+              text: t(
+                "recording_studio.embeddable.management.styling.change_in_source",
+                label: source_name,
+                default: "Change in %{label} style"
+              ),
+              href: @style_url,
+              style: :secondary,
+              size: :md
             ) %>
           <% end %>
         <% end %>
 
-        <% if style_mode == "inherit" && @style_url.present? %>
-          <%= render FlatPack::Button::Component.new(
-            text: t(
-              "recording_studio.embeddable.management.styling.change_in_source",
-              label: style_label.downcase.presence || t("recording_studio.embeddable.management.styling.source_fallback", default: "its source"),
-              default: "Change in %{label} style"
-            ),
-            href: @style_url,
-            style: :secondary,
-            size: :md
-          ) %>
-        <% end %>
-
         <div class="flex flex-wrap items-start gap-[var(--stack-gap-md)]">
-          <% if font_definition.present? && current_font_css.present? %>
+          <% if !@style_locked && font_definition.present? && current_font_css.present? %>
+            <div class="contents" <% if @style_choosable %>data-recording-studio-embeddable--style-source-target="colours"<% end %> <%= "hidden" if @style_choosable && style_mode != "custom" %>>
             <%= render FlatPack::FontSwatch::Component.new(
               font: current_font_css,
               options: font_swatch_options,
-              name: (colours_editable ? "embed[appearance][font_family]" : nil),
+              name: (colour_fields_named ? "embed[appearance][font_family]" : nil),
               text: font_tooltip,
-              selected: colours_editable && current_font_override.present?,
+              selected: colour_fields_named && current_font_override.present?,
               size: :lg,
-              disabled: !colours_editable,
+              disabled: !colour_fields_named,
               id: "embed_appearance_font_family",
               data: {
                 default_font: reset_font_css,
+                inherited_font: current_font_css,
                 styling_field: "font_family"
               }
             ) %>
+            </div>
           <% end %>
 
           <%= render FlatPack::Tooltip::Component.new(text: width_label, placement: :top) do %>
@@ -144,19 +175,23 @@
             ) %>
           <% end %>
 
+          <% if color_definitions.any? && !@style_locked %>
+            <div class="contents" <% if @style_choosable %>data-recording-studio-embeddable--style-source-target="colours"<% end %> <%= "hidden" if @style_choosable && style_mode != "custom" %>>
+          <% end %>
           <% color_definitions.each do |key, definition| %>
+            <% next if @style_locked %>
             <% field_name = key.to_s %>
             <% current_value = @styling_overrides[field_name].to_s.strip %>
             <% resolved_value = @resolved_theme[field_name].to_s.strip %>
             <% inherited_value = inherited_theme[field_name].to_s.strip %>
             <% default_value = @recordable_style_defaults[field_name].to_s.strip %>
             <% starting_color = inherited_value.presence || default_value.presence %>
-            <% display_color = if colours_editable
+            <% display_color = if colour_fields_named
                  current_value.presence || starting_color.presence || resolved_value.presence || "#000000"
                else
                  inherited_value.presence || resolved_value.presence || default_value.presence || "#000000"
                end %>
-            <% reset_color = if current_value.present? && colours_editable
+            <% reset_color = if current_value.present? && colour_fields_named
                  resolved_value.presence || starting_color.presence || display_color
                else
                  starting_color.presence || resolved_value.presence || display_color
@@ -164,16 +199,20 @@
             <%= render FlatPack::ColorSwatch::Component.new(
               color: display_color,
               text: definition[:label],
-              name: (colours_editable ? "embed[appearance][#{field_name}]" : nil),
+              name: (colour_fields_named ? "embed[appearance][#{field_name}]" : nil),
               value: display_color,
-              selected: colours_editable && current_value.present?,
+              selected: colour_fields_named && current_value.present?,
               size: :lg,
-              disabled: !colours_editable,
+              disabled: !colour_fields_named,
               data: {
                 default_color: reset_color,
+                inherited_color: starting_color,
                 styling_field: field_name
               }
             ) %>
+          <% end %>
+          <% if color_definitions.any? && !@style_locked %>
+            </div>
           <% end %>
         </div>
 
@@ -377,12 +416,17 @@
       const root = doc.documentElement;
       const body = doc.body;
 
+      const choice = form.querySelector('select[name="embed[appearance][style_source]"]');
+      const usingCustomColours = !choice || choice.value === "custom";
+
       Object.entries(map).forEach(([field, cssTarget]) => {
         if (!cssTarget) return;
 
         if (field === "font_family") {
           const fontInput = form.querySelector('[name="embed[appearance][font_family]"]');
-          const fontValue = (fontInput?.value || "").trim();
+          const fontRoot = fontInput?.closest("[data-inherited-font]");
+          const rawFont = usingCustomColours ? fontInput?.value : fontRoot?.dataset.inheritedFont;
+          const fontValue = (rawFont || "").trim();
           if (fontValue) {
             if (body) body.style.fontFamily = fontValue;
             root.style.setProperty("font-family", fontValue);
@@ -391,7 +435,9 @@
         }
 
         const colorInput = form.querySelector(`[name="embed[appearance][${field}]"]`);
-        const colorValue = (colorInput?.value || "").trim();
+        const colorRoot = colorInput?.closest("[data-inherited-color]");
+        const rawColor = usingCustomColours ? colorInput?.value : colorRoot?.dataset.inheritedColor;
+        const colorValue = (rawColor || "").trim();
         if (!colorValue) return;
 
         if (cssTarget.startsWith("--")) {
@@ -428,17 +474,6 @@
     initializeStylingReset();
     initializeStyleWidthControls();
     initializeStylingLivePreview();
-    initializeStyleSource();
-  };
-
-  const initializeStyleSource = () => {
-    const form = document.querySelector("[data-styling-form='true']");
-    if (!form || form.dataset.styleSourceBound === "true") return;
-
-    form.dataset.styleSourceBound = "true";
-    form.querySelectorAll('input[name="embed[appearance][style_source]"]').forEach((input) => {
-      input.addEventListener("change", () => form.requestSubmit());
-    });
   };
 
   if (!window.recordingStudioEmbeddableStylingBoot) {

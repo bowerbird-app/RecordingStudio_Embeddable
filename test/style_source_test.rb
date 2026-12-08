@@ -38,7 +38,7 @@ class StyleSourceTest < Minitest::Test
     assert_equal "recordable", result.sources[:background_color]
   end
 
-  def test_choice_defaults_to_custom_and_keeps_resolver_tokens_for_prefill_only
+  def test_choice_defaults_to_inherit_and_ignores_saved_colours_until_custom
     seen = nil
     RecordingStudioEmbeddable.configuration.theme_resolver = lambda do |recording:, embed:|
       seen = { recording: recording, embed: embed }
@@ -53,12 +53,12 @@ class StyleSourceTest < Minitest::Test
 
     assert_same @recording, seen[:recording]
     assert_same @embed, seen[:embed]
-    assert_equal :custom, result.mode
+    assert_equal :inherit, result.mode
     assert result.choosable
-    assert_equal "#111827", result.tokens[:text_color]
-    assert_equal "#abcdef", result.tokens[:background_color]
-    assert_equal "recordable", result.sources[:text_color]
-    assert_equal "embed", result.sources[:background_color]
+    assert_equal "#123456", result.tokens[:text_color]
+    assert_equal "#ffffff", result.tokens[:background_color]
+    assert_equal "inherited", result.sources[:text_color]
+    assert_equal "recordable", result.sources[:background_color]
     assert_equal "#123456", result.inherited[:text_color]
     refute result.inherited.key?(:unknown_color)
     assert_equal "Journal", result.label

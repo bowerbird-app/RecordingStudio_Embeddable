@@ -988,7 +988,9 @@ class RecordingStudioEmbeddableTest < Minitest::Test
     refute_includes styling, "WidthPresets"
     refute_includes styling, "width_preset"
     refute_includes styling, 'title: "Styling"'
-    refute_includes styling, "FlatPack::Select::Component"
+    assert_includes styling, "FlatPack::Select::Component"
+    assert_includes styling, "recording-studio-embeddable--style-source"
+    refute_includes styling, "RadioGroup"
     refute_includes styling, "SegmentedButtons"
     refute_includes styling, "overflow-x-auto"
     refute_includes styling, "data-styling-color-swatch"

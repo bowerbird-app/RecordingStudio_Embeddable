@@ -21,7 +21,7 @@ module RecordingStudioEmbeddable
       def effective
         case declared
         when :inherit then :inherit
-        when :choice then stored == "inherit" ? :inherit : :custom
+        when :choice then stored == "custom" ? :custom : :inherit
         else :custom
         end
       end

@@ -44,27 +44,24 @@ class EmbedStyleSourceTest < ActionDispatch::IntegrationTest
     get recording_studio_embeddable.styling_management_embed_path(@page_embed)
 
     assert_response :success
-    assert_select "input[name='embed[appearance][style_source]']", count: 0
+    assert_select "select[name='embed[appearance][style_source]']", count: 0
     refute_includes response.body, "Styled by the"
-    refute_includes response.body, "Custom colours"
+    refute_includes response.body, "Match Journal"
     assert_select "input[name='embed[appearance][text_color]']"
     assert_select "input[name='embed[sizing][width]']"
-
-    @article_embed.appearance = { "style_source" => "inherit", "text_color" => "#112233" }
-    @article_embed.persist_changes!
 
     get recording_studio_embeddable.styling_management_embed_path(@article_embed)
 
     assert_response :success
-    assert_select "input[name='embed[appearance][style_source]'][value=inherit][checked]"
-    assert_select "input[name='embed[appearance][style_source]'][value=custom]"
-    assert_includes response.body, "Match Journal"
-    assert_includes response.body, "Custom colours"
+    assert_select "select[name='embed[appearance][style_source]'] option[value=inherit][selected]"
+    assert_select "[data-recording-studio-embeddable--style-source-target=colours][hidden]"
+    assert_select "select[name='embed[appearance][style_source]'] option[value=inherit]", text: "Match Journal"
+    assert_select "select[name='embed[appearance][style_source]'] option[value=custom]", text: "Custom"
+    assert_includes response.body, "Matching the journal."
     assert_includes response.body, "Change in journal style"
     assert_select "a[href='/journal/style']"
-    assert_select "input[name='embed[appearance][text_color]']", count: 0
+    assert_select "input[name='embed[appearance][text_color]'][value='#7c2d12']"
     assert_select "input[name='embed[sizing][width]']"
-    assert_includes response.body, "#7c2d12"
 
     @article_embed.appearance = { "style_source" => "custom", "text_color" => "#112233" }
     @article_embed.persist_changes!
@@ -72,21 +69,22 @@ class EmbedStyleSourceTest < ActionDispatch::IntegrationTest
     get recording_studio_embeddable.styling_management_embed_path(@article_embed)
 
     assert_response :success
-    assert_select "input[name='embed[appearance][style_source]'][value=custom][checked]"
+    assert_select "select[name='embed[appearance][style_source]'] option[value=custom][selected]"
+    assert_select "[data-recording-studio-embeddable--style-source-target=colours]"
+    assert_select "[data-recording-studio-embeddable--style-source-target=colours][hidden]", count: 0
+    assert_select "[data-recording-studio-embeddable--style-source-target=sourceNote][hidden]"
     assert_select "input[name='embed[appearance][text_color]'][value='#112233']"
     assert_select "input[name='embed[sizing][width]']"
-    refute_includes response.body, "Change in journal style"
 
     get recording_studio_embeddable.styling_management_embed_path(@widget_embed)
 
     assert_response :success
-    assert_select "input[name='embed[appearance][style_source]']", count: 0
-    assert_includes response.body, "Styled by the Press center."
+    assert_select "select[name='embed[appearance][style_source]']", count: 0
+    assert_includes response.body, "Styled by the press center."
     assert_includes response.body, "Change in press center style"
     assert_select "a[href='/press-center/style']"
     assert_select "input[name='embed[appearance][accent_color]']", count: 0
     assert_select "input[name='embed[sizing][width]']"
-    assert_includes response.body, "#0f766e"
   end
 
   test "choice custom prefills empty swatches from the inherited colours" do
