@@ -4,6 +4,7 @@ require "test_helper"
 
 class EmbeddableViewLogLogsTest < ActiveSupport::TestCase
   setup do
+    @previous_configuration = RecordingStudioEmbeddable.configuration
     RecordingStudioEmbeddable.reset_configuration!
     RecordingStudioEmbeddable::LogsRegistration.register!
     RecordingStudioEmbeddable::EmbeddableViewLog.delete_all
@@ -11,7 +12,7 @@ class EmbeddableViewLogLogsTest < ActiveSupport::TestCase
   end
 
   teardown do
-    RecordingStudioEmbeddable.reset_configuration!
+    RecordingStudioEmbeddable.instance_variable_set(:@configuration, @previous_configuration)
   end
 
   test "raw view log table stays unpartitioned with a uuid primary key" do
