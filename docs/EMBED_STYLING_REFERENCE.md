@@ -154,7 +154,7 @@ Style owns fonts, colours, and embed width (not domains).
 
 Settings owns allowed/blocked domains and Save. Width and height are not edited on Settings.
 
-`enable_embed` can set those same Style and Settings values in one API call. The body fields are `style_source`, `font`, `colours`, `width`, `allowed_embedder_domains`, and `blocked_embedder_domains`. Colours and fonts go through `ValidateOverrides`. Width goes through `WidthMode.stored_width`. Domains use the same host cleanup as Settings, then `DomainPolicy.valid_domain?`. An empty body only turns embedding on. A rejected field saves nothing.
+`enable_embed` can set those same Style and Settings values in one API call. The body fields are `style_source`, `font`, `colours`, `width`, `allowed_embedder_domains`, and `blocked_embedder_domains`. Colours and fonts go through `ValidateOverrides`. Width goes through `WidthMode.stored_width`. Domains use the same host cleanup as Settings, then `DomainPolicy.valid_domain?`. An empty body only turns embedding on. A rejected field saves nothing. With `recording_studio_api` 1.29.0 or newer, the published contract includes `style_source` only when the type declares `embed_style_source: :choice`, `font` only when `font_family` is declared, and `colours` with exactly the declared colour keys. `width` and both domain lists are included for every embeddable type.
 
 Require FlatPack `~> 0.1.198` (GitHub tag `v0.1.198`) for `FlatPack::ColorSwatch::Component`, `FlatPack::FontSwatch::Component`, `FlatPack::Button::Component`, and `FlatPack::Popover::Component`.
 

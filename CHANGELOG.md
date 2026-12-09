@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-09
+
+### Changed
+- `enable_embed` publishes a per-type input contract when `recording_studio_api` is 1.29.0 or newer. The contract is built from that type's embed declarations. `style_source` is included only for `embed_style_source: :choice`. `font` is included only when `font_family` is declared. `colours` lists exactly the declared colour keys. `width`, `allowed_embedder_domains`, and `blocked_embedder_domains` are included for every embeddable type. Unknown types and types that are not embeddable keep the static contract.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.14.0`. No migration.
+- Hosts that load `recording_studio_api` need `>= 1.29.0` (git tag `v1.29.0`) for the per-type contract. This repository's Gemfile and dummy Gemfile pin `~> 1.29` at that tag. The gemspec does not gain a dependency.
+- An older loaded API does not accept `input_contract_for`. The engine skips that keyword and keeps the static contract, which lists every field for every type.
+- A call with no body still only turns embedding on. Authorization, frame ancestors, CORS, the HTML sanitizer, floating, and `popup_url` are unchanged.
+- API 1.26 requires `root_type` on every API. See Recording Studio API's upgrade notes when moving a host from 1.21.
+
 ## [1.13.0] - 2026-12-09
 
 ### Added

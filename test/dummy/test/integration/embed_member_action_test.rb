@@ -347,6 +347,112 @@ class EmbedMemberActionTest < ActionDispatch::IntegrationTest
     RecordingStudioEmbeddable::Renderer.define_singleton_method(:options_for, original) if original
   end
 
+  def test_enable_embed_lookup_contract_follows_each_recordable
+    looked = RecordingStudioApi.lookup(action: :enable_embed, api: :public)
+    page = looked.input_contract_for("Page")
+    article = looked.input_contract_for("Article")
+    widget = looked.input_contract_for("Widget")
+
+    assert_nil looked.input_contract_for("Document")
+    assert_nil looked.input_contract_for("Folder")
+    assert_nil looked.input_contract_for("Missing::Recordable")
+
+    refute_includes contract_field_names(page), :style_source
+    assert_includes contract_field_names(page), :font
+    assert_equal page_colour_names, colour_property_names(page)
+
+    assert_includes contract_field_names(article), :style_source
+    assert_includes contract_field_names(article), :font
+    assert_equal %w[accent_color background_color text_color], colour_property_names(article)
+    refute_includes colour_property_names(article), "font_family"
+    refute_includes colour_property_names(article), "max_width"
+    refute_includes colour_property_names(article), "padding_scale"
+
+    refute_includes contract_field_names(widget), :style_source
+    refute_includes contract_field_names(widget), :font
+    assert_equal %w[accent_color accent_text_color background_color text_color], colour_property_names(widget)
+
+    %i[width allowed_embedder_domains blocked_embedder_domains].each do |name|
+      assert_includes contract_field_names(page), name
+      assert_includes contract_field_names(article), name
+      assert_includes contract_field_names(widget), name
+    end
+  end
+
+  def test_enable_embed_catalog_publishes_page_fields_and_keeps_the_success_schema
+    catalog = RecordingStudioApi::Services::DocumentationCatalog.call
+    endpoint = catalog_action_endpoint(catalog, resource: "pages", action: "enable_embed")
+    properties = request_properties(endpoint)
+    fields = endpoint.dig(:input_contract, :fields) || endpoint.dig("input_contract", "fields")
+
+    refute_includes properties.keys.map(&:to_s), "style_source"
+    assert_includes properties.keys.map(&:to_s), "font"
+    assert_includes properties.keys.map(&:to_s), "colours"
+    assert_includes properties.keys.map(&:to_s), "width"
+    assert_equal page_colour_names, colour_property_names(fields)
+    assert_includes success_required(endpoint), "enabled"
+    assert_includes success_required(endpoint), "embed_code"
+  end
+
+  def test_enable_embed_rejects_style_source_for_page
+    page_recording, token = provision_role_client_and_page!(role: :admin)
+
+    post enable_embed_path(page_recording),
+         params: { style_source: "inherit" },
+         as: :json,
+         headers: { "Authorization" => "Bearer #{token}" }
+
+    assert_response :unprocessable_entity
+    assert_match(/style_source/, response.body)
+    assert_nil page_recording.reload.embed
+    assert_equal 0, embed_count(page_recording)
+  end
+
+  def test_enable_embed_rejects_an_undeclared_colour_and_a_wildcard_domain
+    page_recording, token = provision_role_client_and_page!(role: :admin)
+
+    post enable_embed_path(page_recording),
+         params: { colours: { not_a_colour: "#ffffff" } },
+         as: :json,
+         headers: { "Authorization" => "Bearer #{token}" }
+
+    assert_response :unprocessable_entity
+    assert_match(/not_a_colour/, response.body)
+    assert_nil page_recording.reload.embed
+
+    post enable_embed_path(page_recording),
+         params: { allowed_embedder_domains: ["*"] },
+         as: :json,
+         headers: { "Authorization" => "Bearer #{token}" }
+
+    assert_response :unprocessable_entity
+    assert_match(/Invalid embedder domain/, response.body)
+    assert_nil page_recording.reload.embed
+    assert_equal 0, embed_count(page_recording)
+  end
+
+  def test_enable_embed_saves_width_and_domains_for_page
+    page_recording, token = provision_role_client_and_page!(role: :admin)
+
+    post enable_embed_path(page_recording),
+         params: {
+           width: "80%",
+           allowed_embedder_domains: ["news.example.com"],
+           blocked_embedder_domains: ["spam.example"]
+         },
+         as: :json,
+         headers: { "Authorization" => "Bearer #{token}" }
+
+    assert_response :ok
+    embed = page_recording.reload.embed
+    assert embed.enabled?
+    assert_equal "80%", embed.sizing["width"]
+    assert_equal "auto", embed.sizing["height"]
+    assert_equal ["news.example.com"], embed.allowed_domains
+    assert_equal ["spam.example"], embed.blocked_domains
+    assert_equal 1, embed_count(page_recording)
+  end
+
   def test_iframe_embed_route_still_mounted
     recognized = Rails.application.routes.recognize_path(
       "/recording_studio_embeddable/embeds/example-token"
@@ -457,6 +563,62 @@ class EmbedMemberActionTest < ActionDispatch::IntegrationTest
     root_recording.record(Page, actor: Current.actor) do |page|
       page.title = title
     end
+  end
+
+  def enable_embed_path(recording)
+    "/recording_studio_api/api/v1/pages/#{recording.id}/actions/enable_embed"
+  end
+
+  def contract_field_names(fields)
+    fields.keys.map { |key| key.to_sym }
+  end
+
+  def colour_property_names(fields)
+    colours = fields[:colours] || fields["colours"] || {}
+    properties = colours[:properties] || colours["properties"] || {}
+    properties.keys.map(&:to_s).sort
+  end
+
+  def page_colour_names
+    %w[
+      accent_color
+      accent_hover_color
+      accent_text_color
+      background_color
+      border_color
+      border_hover_color
+      muted_background_color
+      muted_text_color
+      page_background_color
+      text_color
+    ]
+  end
+
+  def catalog_action_endpoint(catalog, resource:, action:)
+    sections = catalog[:resources] || catalog["resources"]
+    section = sections.find { |entry| (entry[:resource] || entry["resource"]).to_s == resource }
+    endpoints = section[:endpoints] || section["endpoints"]
+    endpoints.find do |entry|
+      path = (entry[:path] || entry["path"]).to_s
+      path.end_with?("/actions/#{action}")
+    end
+  end
+
+  def request_properties(endpoint)
+    openapi = endpoint[:openapi] || endpoint["openapi"]
+    body = openapi[:request_body] || openapi[:requestBody] || openapi["request_body"] || openapi["requestBody"]
+    content = body[:content] || body["content"]
+    schema = content["application/json"][:schema] || content["application/json"]["schema"]
+    schema[:properties] || schema["properties"]
+  end
+
+  def success_required(endpoint)
+    openapi = endpoint[:openapi] || endpoint["openapi"]
+    responses = openapi[:responses] || openapi["responses"]
+    response = responses["200"] || responses[200]
+    content = response[:content] || response["content"]
+    schema = content["application/json"][:schema] || content["application/json"]["schema"]
+    Array(schema[:required] || schema["required"])
   end
 
   def embed_count(recording)

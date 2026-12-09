@@ -40,6 +40,10 @@ module RecordingStudioEmbeddable
           EnableEmbedSchema.contract
         end
 
+        def contract_for(type:)
+          EnableEmbedSchema.contract_for(type: type)
+        end
+
         def parse(recording:, params:)
           new(recording: recording, params: params).parse
         end
@@ -55,7 +59,7 @@ module RecordingStudioEmbeddable
       end
 
       def parse
-        errors = unknown_parameter_errors
+        errors = parameter_errors
         style = read_style(errors)
         domains = EmbedDomainInput.call(params: params, embed: current_embed)
         errors.concat(style&.errors || [])
@@ -86,11 +90,14 @@ module RecordingStudioEmbeddable
         hash.respond_to?(:deep_symbolize_keys) ? hash.deep_symbolize_keys : hash
       end
 
-      def unknown_parameter_errors
-        unknown = params.keys.map(&:to_sym) - FIELDS
-        return [] if unknown.empty?
+      def parameter_errors
+        names = params.keys.map(&:to_sym) - allowed_fields
+        names.empty? ? [] : ["Unknown parameters: #{names.sort.join(', ')}"]
+      end
 
-        ["Unknown parameters: #{unknown.sort.join(', ')}"]
+      def allowed_fields
+        recordable = recording.recordable if recording.respond_to?(:recordable)
+        self.class.contract_for(type: recordable&.class)&.dig(:fields)&.keys || FIELDS
       end
 
       def read_style(errors)

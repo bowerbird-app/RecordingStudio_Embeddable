@@ -10,10 +10,9 @@ gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.0"
 gem "recording_studio", "~> 7.8", github: "bowerbird-app/RecordingStudio", tag: "v7.8.0"
 gem "recording_studio_accessible", "~> 0.58",
     github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.58.0"
-# Attachable 0.34 depends on API >= 1.1. API depends on Moveable, which depends on Icons.
-# None of those gems are on RubyGems.
-gem "recording_studio_api", "~> 1.21",
-    github: "bowerbird-app/RecordingStudio_api", tag: "v1.21.2"
+# Per-type enable_embed contracts need API >= 1.29. Moveable and Icons are not on RubyGems.
+gem "recording_studio_api", "~> 1.29",
+    github: "bowerbird-app/RecordingStudio_api", tag: "v1.29.0"
 # Artifacts 0.4.7 requires recording_studio < 7. 0.6.0 is the current pin.
 gem "recording_studio_artifacts", "~> 0.6",
     github: "bowerbird-app/RecordingStudio_artifacts", tag: "v0.6.0"

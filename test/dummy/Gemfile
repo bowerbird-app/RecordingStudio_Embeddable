@@ -18,8 +18,8 @@ gem "recording_studio_logs", "~> 0.9",
     github: "bowerbird-app/RecordingStudio_logs", tag: "v0.9.0"
 gem "recording_studio_publishable", "~> 1.5",
     github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.5.0"
-gem "recording_studio_api", "~> 1.21",
-    github: "bowerbird-app/RecordingStudio_api", tag: "v1.21.2"
+gem "recording_studio_api", "~> 1.29",
+    github: "bowerbird-app/RecordingStudio_api", tag: "v1.29.0"
 # API depends on moveable. Moveable depends on icons. Neither gem is on RubyGems.
 gem "recording_studio_moveable", "~> 6.1",
     github: "bowerbird-app/RecordingStudio_moveable", tag: "v6.1.0"

@@ -1,5 +1,16 @@
 # Migration notes
 
+## 1.14.0 — per-type enable_embed contract
+
+No schema change. `enable_embed` still accepts an optional body. When `recording_studio_api` is 1.29.0 or newer, the published contract, catalog, and OpenAPI request body list only the fields that recordable type declares.
+
+1. Pin `recording_studio_embeddable` `1.14.0`.
+2. If the host loads `recording_studio_api`, pin `>= 1.29.0` (git tag `v1.29.0`). This repository's Gemfile and dummy Gemfile use `~> 1.29` and that tag. The gemspec stays a soft dependency. The engine still registers when the API is absent.
+3. An API older than 1.29.0 rejects the `input_contract_for` keyword. The engine detects that and keeps the static contract, which lists `style_source`, `font`, `colours`, `width`, and both domain lists for every type.
+4. On 1.29.0 or newer, an embeddable type publishes `width`, `allowed_embedder_domains`, and `blocked_embedder_domains`. It publishes `style_source` only for `embed_style_source: :choice`, `font` only when `font_family` is declared, and `colours` with exactly the declared colour keys. A type this gem cannot resolve, and a type that is not embeddable, keep the static contract.
+5. API 1.26 requires `root_type` on every named API, including public. The dummy public API uses `Workspace`. Follow Recording Studio API's own upgrade notes when moving a host from 1.21.
+6. There is no migration. Authorization, frame ancestors, CORS, the HTML sanitizer, floating, and `popup_url` are unchanged. A call with no body still only turns embedding on.
+
 ## 0.13.1 — Recording Studio 6.3 sibling pins
 
 No schema change. Hosts pick up new git tags through the `0.13.1` gemspec floors.

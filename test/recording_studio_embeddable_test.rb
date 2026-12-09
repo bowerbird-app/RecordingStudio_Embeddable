@@ -129,7 +129,7 @@ class RecordingStudioEmbeddableTest < Minitest::Test
   end
 
   def test_version_and_engine_are_renamed
-    assert_equal "1.13.0", RecordingStudioEmbeddable::VERSION
+    assert_equal "1.14.0", RecordingStudioEmbeddable::VERSION
     assert_equal RecordingStudioEmbeddable, RecordingStudioEmbeddable::Engine.railtie_namespace
   end
 
@@ -144,7 +144,7 @@ class RecordingStudioEmbeddableTest < Minitest::Test
     assert_equal "0.9.0", Gem.loaded_specs.fetch("recording_studio_logs").version.to_s
     assert_equal "1.5.0", Gem.loaded_specs.fetch("recording_studio_publishable").version.to_s
     assert_equal "1.3.0", Gem.loaded_specs.fetch("recording_studio_trashable").version.to_s
-    assert_equal "1.21.2", Gem.loaded_specs.fetch("recording_studio_api").version.to_s
+    assert_equal "1.29.0", Gem.loaded_specs.fetch("recording_studio_api").version.to_s
     assert_equal "6.1.0", Gem.loaded_specs.fetch("recording_studio_moveable").version.to_s
     assert_equal "0.5.0", Gem.loaded_specs.fetch("recording_studio_icons").version.to_s
     refute File.exist?(File.expand_path("support/widen_recording_studio_requirement.rb", __dir__))

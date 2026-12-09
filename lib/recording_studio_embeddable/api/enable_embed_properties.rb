@@ -2,41 +2,49 @@
 
 module RecordingStudioEmbeddable
   module Api
-    class EnableEmbedProperties
+    class EnableEmbedContract
       def self.for(type)
         new(type).to_h
       end
 
+      def self.open_fields_for(type)
+        new(type).open_fields
+      end
+
       def initialize(type)
         @options = declared_options(type)
-        @known = !@options.nil?
       end
 
       def to_h
+        return nil if options.nil?
+
+        { reject_unknown: true, fields: declared_fields }
+      end
+
+      def open_fields
         {
-          type: "object",
-          additionalProperties: false,
-          properties: {
-            style_source: (include_style_source? ? style_source_property : nil),
-            font: (include_font? ? font_property : nil),
-            colours: colours_property,
-            width: width_property,
-            allowed_embedder_domains: domain_property("Domains that may embed this recording."),
-            blocked_embedder_domains: domain_property("Domains that may not embed this recording.")
-          }.compact
-        }
+          style_source: EnableEmbedField.style_source,
+          font: EnableEmbedField.font,
+          colours: EnableEmbedField.open_colours
+        }.merge(always_fields)
       end
 
       private
 
-      attr_reader :options, :known
+      attr_reader :options
 
-      def include_style_source?
-        !known || choice_type?
+      def declared_fields
+        fields = {}
+        fields[:style_source] = EnableEmbedField.style_source if choice_type?
+        fields[:font] = EnableEmbedField.font if font_declared?
+        colours = colour_definitions
+        fields[:colours] = EnableEmbedField.colours(colours) if colours.any?
+        fields.merge!(always_fields)
+        fields
       end
 
-      def include_font?
-        !known || font_declared?
+      def always_fields
+        EnableEmbedField.always
       end
 
       def declared_options(type)
@@ -45,7 +53,7 @@ module RecordingStudioEmbeddable
         klass = type.is_a?(Class) ? type : safe_class(type)
         return nil unless klass.respond_to?(:recording_studio_embeddable_options)
 
-        klass.recording_studio_embeddable_options || {}
+        klass.recording_studio_embeddable_options
       end
 
       def safe_class(type)
@@ -67,59 +75,117 @@ module RecordingStudioEmbeddable
         options[:customizable_embed_styles] || options["customizable_embed_styles"] || {}
       end
 
-      def style_source_property
+      def colour_definitions
+        Styling::Definitions.normalize(style_hash).select { |_key, definition| definition[:type] == :color }
+      end
+    end
+
+    class EnableEmbedField
+      def self.style_source
         {
-          type: "string",
+          type: :string,
+          required: false,
           enum: Styling::StyleSource::CHOICES,
           description: "custom or inherit. Accepted only when the type declares embed_style_source choice."
         }
       end
 
-      def font_property
+      def self.font
         {
-          type: "string",
+          type: :string,
+          required: false,
           description: "Font for the declared font_family. A font swatch value, or sans, serif, or mono."
         }
       end
 
-      def width_property
+      def self.always
         {
-          type: "string",
+          width: width,
+          allowed_embedder_domains: domain("Domains that may embed this recording."),
+          blocked_embedder_domains: domain("Domains that may not embed this recording.")
+        }
+      end
+
+      def self.colours(colours)
+        {
+          type: :hash,
+          required: false,
+          description: "Colour overrides. Only declared colour keys are accepted.",
+          properties: colours.transform_values { |definition| colour(definition) }
+        }
+      end
+
+      def self.open_colours
+        {
+          type: :hash,
+          required: false,
+          description: "Colour overrides for keys in customizable_embed_styles. Undeclared keys are rejected.",
+          additional_properties: { type: :string }
+        }
+      end
+
+      def self.width
+        {
+          type: :string,
+          required: false,
           description: "auto, a percent such as 80%, or pixels such as 640px. Height stays auto."
         }
       end
 
-      def domain_property(sentence)
+      def self.domain(sentence)
         {
-          type: "array",
-          items: { type: "string" },
+          type: :array,
+          required: false,
+          items: { type: :string },
           description: "#{sentence} One host per entry. * is rejected."
         }
       end
 
-      def colours_property
-        return open_colours_property unless known
+      def self.colour(definition)
+        label = definition[:label].to_s.strip
+        { type: :string, description: label.empty? ? "Hex colour." : "#{label}. Hex colour." }
+      end
+    end
 
-        colours = Styling::Definitions.normalize(style_hash).select { |_key, definition| definition[:type] == :color }
+    class EnableEmbedProperties
+      OPENAPI_TYPES = { string: "string", hash: "object", array: "array" }.freeze
+
+      def self.for(type)
+        new(type).to_h
+      end
+
+      def self.contract_for(type)
+        EnableEmbedContract.for(type)
+      end
+
+      def initialize(type)
+        @type = type
+      end
+
+      def to_h
+        contract = EnableEmbedContract.for(@type)
+        fields = contract ? contract.fetch(:fields) : EnableEmbedContract.open_fields_for(@type)
         {
           type: "object",
           additionalProperties: false,
-          description: "Colour overrides. Only declared colour keys are accepted.",
-          properties: colours.transform_values { |definition| colour_property(definition) }
+          properties: fields.transform_values { |rules| property(rules) }
         }
       end
 
-      def open_colours_property
-        {
-          type: "object",
-          additionalProperties: { type: "string" },
-          description: "Colour overrides for keys in customizable_embed_styles. Undeclared keys are rejected."
-        }
-      end
+      private
 
-      def colour_property(definition)
-        label = definition[:label].to_s.strip
-        { type: "string", description: label.empty? ? "Hex colour." : "#{label}. Hex colour." }
+      def property(rules)
+        schema = { type: OPENAPI_TYPES.fetch(rules.fetch(:type).to_sym) }
+        schema[:enum] = rules[:enum] if rules[:enum]
+        schema[:description] = rules[:description] if rules[:description]
+        if rules[:properties]
+          schema[:properties] = rules[:properties].transform_values { |child| property(child) }
+          schema[:additionalProperties] = false
+        elsif rules[:additional_properties]
+          schema[:additionalProperties] = property(rules[:additional_properties])
+        end
+        schema[:items] = property(rules[:items]) if rules[:items]
+        schema
       end
     end
   end

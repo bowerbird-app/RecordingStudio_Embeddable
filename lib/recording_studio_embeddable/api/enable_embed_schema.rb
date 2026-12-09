@@ -22,6 +22,10 @@ module RecordingStudioEmbeddable
           }
         end
 
+        def contract_for(type:)
+          EnableEmbedProperties.contract_for(type)
+        end
+
         def request_body(type: nil)
           {
             required: false,

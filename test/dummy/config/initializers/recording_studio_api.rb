@@ -2,10 +2,11 @@
 
 RecordingStudioApi.configure do |config|
   config.openapi_title = "WordPress Plugin Demo"
+  # Public keys belong to Workspace roots. API 1.26 requires root_type.
+  config.root_type = "Workspace"
   config.rate_limit_api_pre_auth_enabled = false
   config.rate_limit_api_enabled = false
   config.rate_limit_oauth_enabled = false
-  config.api_management_authorization_required = false
 end
 
 # API 0.5.5 still reads the old Access integer-enum map. Accessible 0.11 stores
