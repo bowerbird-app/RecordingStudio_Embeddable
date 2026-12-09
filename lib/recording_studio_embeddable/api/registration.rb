@@ -94,8 +94,19 @@ module RecordingStudioEmbeddable
             openapi: OpenapiOverrides.default_openapi(action: descriptor[:name]),
             openapi_for: ->(type:, action:) { Api.openapi_for(type: type, action: action) }
           }.tap do |options|
-            options[:input_contract] = EmbedConfiguration.contract if descriptor[:name] == :enable_embed
+            next unless descriptor[:name] == :enable_embed
+
+            options[:input_contract] = EmbedConfiguration.contract
+            next unless per_type_input_contract_supported?
+
+            options[:input_contract_for] = ->(type:) { EmbedConfiguration.contract_for(type: type) }
           end
+        end
+
+        def per_type_input_contract_supported?
+          return true unless RecordingStudioApi.const_defined?(:ActionRegistration, false)
+
+          RecordingStudioApi::ActionRegistration.method_defined?(:input_contract_for)
         end
 
         def api_available?

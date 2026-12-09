@@ -752,13 +752,49 @@ class ApiTest < Minitest::Test
     with_fake_recording_studio_api do |api|
       RecordingStudioEmbeddable::Api.register_capability_action!
 
-      contract = registration_named(api, :enable_embed).fetch(:input_contract)
+      registration = registration_named(api, :enable_embed)
+      contract = registration.fetch(:input_contract)
 
       assert_equal true, contract.fetch(:reject_unknown)
       assert_equal RecordingStudioEmbeddable::Api::EmbedConfiguration::FIELDS.sort, contract.fetch(:fields).keys.sort
       refute_includes contract.fetch(:fields).keys, :height
       refute registration_named(api, :embed).key?(:input_contract)
       refute registration_named(api, :disable_embed).key?(:input_contract)
+      refute registration_named(api, :embed).key?(:input_contract_for)
+      refute registration_named(api, :disable_embed).key?(:input_contract_for)
+
+      assert registration.fetch(:input_contract_for).respond_to?(:call)
+    end
+  end
+
+  def test_enable_embed_input_contract_follows_the_recordable
+    with_fake_recording_studio_api do |api|
+      RecordingStudioEmbeddable::Api.register_capability_action!
+
+      resolver = registration_named(api, :enable_embed).fetch(:input_contract_for)
+      plain = resolver.call(type: FakeRecordable)
+      choice = resolver.call(type: ChoicePage)
+
+      assert_equal %i[width allowed_embedder_domains blocked_embedder_domains], plain.fetch(:fields).keys
+      assert_equal true, plain.fetch(:reject_unknown)
+      refute plain.fetch(:fields).key?(:colours)
+      assert_equal %w[custom inherit], choice.dig(:fields, :style_source, :enum)
+      assert_equal %i[background_color text_color], choice.dig(:fields, :colours, :properties).keys
+      assert_equal choice.fetch(:fields).keys, resolver.call(type: "ApiTest::ChoicePage").fetch(:fields).keys
+      assert_nil resolver.call(type: "Missing::Recordable")
+      assert_nil resolver.call(type: String)
+    end
+  end
+
+  def test_enable_embed_omits_the_per_type_contract_on_an_older_api
+    with_fake_recording_studio_api do |api|
+      api.const_set(:ActionRegistration, Class.new)
+      RecordingStudioEmbeddable::Api.register_capability_action!
+
+      registration = registration_named(api, :enable_embed)
+
+      assert registration.key?(:input_contract)
+      refute registration.key?(:input_contract_for)
     end
   end
 
@@ -783,16 +819,31 @@ class ApiTest < Minitest::Test
     refute properties.key?(:height)
     assert_equal "boolean", success.dig(:properties, :enabled, :type)
     assert_equal %w[enabled embed_code], success.fetch(:required)
+    assert_equal(
+      RecordingStudioEmbeddable::Api::EmbedConfiguration.contract_for(type: ChoicePage).fetch(:fields).keys,
+      properties.keys
+    )
 
     custom = RecordingStudioEmbeddable::Api.openapi_for(type: CustomPage, action: :enable_embed)
     custom_properties = custom.dig(:request_body, :content, "application/json", :schema, :properties)
 
     refute custom_properties.key?(:style_source)
+    refute custom_properties.key?(:font)
     assert custom_properties.key?(:colours)
+    assert_equal %i[background_color], custom_properties.dig(:colours, :properties).keys
+
+    plain = RecordingStudioEmbeddable::Api.openapi_for(type: FakeRecordable, action: :enable_embed)
+    plain_properties = plain.dig(:request_body, :content, "application/json", :schema, :properties)
+
+    assert_equal %i[width allowed_embedder_domains blocked_embedder_domains], plain_properties.keys
+    assert_equal %w[enabled embed_code], success_schema(plain).fetch(:required)
 
     generic = RecordingStudioEmbeddable::Api.openapi_for(type: "Missing::Recordable", action: :enable_embed)
-    generic_colours = generic.dig(:request_body, :content, "application/json", :schema, :properties, :colours)
+    generic_properties = generic.dig(:request_body, :content, "application/json", :schema, :properties)
+    generic_colours = generic_properties.fetch(:colours)
 
+    assert generic_properties.key?(:style_source)
+    assert generic_properties.key?(:font)
     assert_equal "string", generic_colours.dig(:additionalProperties, :type)
   end
 
@@ -905,6 +956,45 @@ class ApiTest < Minitest::Test
     assert_equal false, embed.enabled
     assert_equal 0, embed.persist_calls
     assert_empty recording.ensure_embed_actors
+  end
+
+  def test_enable_embed_rejects_undeclared_style_fields_for_a_type_with_no_style_declarations
+    embed = ConfigurableEmbed.new(enabled: false)
+    recording = styled_recording(recordable: FakeRecordable.new, embed: embed)
+
+    error = rejected_enable(
+      recording,
+      style_source: "custom",
+      font: "sans",
+      colours: { background_color: "#ffffff" }
+    )
+
+    assert_includes error.details, "Unknown parameters: colours, font, style_source"
+    assert_includes error.details, RecordingStudioEmbeddable::Api::EmbedConfiguration::STYLE_SOURCE_ERROR
+    assert_equal false, embed.enabled
+    assert_equal 0, embed.persist_calls
+    assert_empty recording.ensure_embed_actors
+  end
+
+  def test_enable_embed_saves_width_and_domains_for_a_type_with_no_style_declarations
+    embed = ConfigurableEmbed.new(enabled: false, sizing: { "height" => "auto" })
+    recording = styled_recording(recordable: FakeRecordable.new, embed: embed)
+
+    hash = enable_configured_embed(
+      recording,
+      width: "640px",
+      allowed_embedder_domains: ["press.example"],
+      blocked_embedder_domains: ["spam.example"]
+    )
+
+    assert_equal true, hash.fetch("enabled")
+    assert_equal "640px", embed.sizing["width"]
+    assert_equal "auto", embed.sizing["height"]
+    assert_equal ["press.example"], embed.allowed_embedder_domains
+    assert_equal ["spam.example"], embed.blocked_embedder_domains
+    assert_equal 1, embed.persist_calls
+    assert_nil embed.popup_url
+    refute embed.floating_enabled
   end
 
   def test_enable_embed_rejects_style_source_unless_the_type_offers_a_choice
