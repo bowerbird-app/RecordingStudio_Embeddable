@@ -32,9 +32,14 @@ module RecordingStudioEmbeddable
       "This turns embedding on so the recording can be embedded publicly on other sites. " \
       "The recording must already exist, be published, and be embeddable. " \
       "Run it on the recording itself, using that recording's id (the same id you use for " \
-      "its other actions). Send no body fields. A recording that is not found, or one that is " \
-      "not embeddable, is rejected. If embedding is already on, the call succeeds and writes " \
-      "nothing new. It does not create a second embed. Returns enabled (true when embedding " \
+      "its other actions). Every body field is optional. With no fields, this only turns " \
+      "embedding on. style_source is custom or inherit, and only when the type offers that " \
+      "choice. font sets the declared font. colours sets declared colour keys. width is auto, " \
+      "a percent, or pixels, and height stays auto. allowed_embedder_domains and " \
+      "blocked_embedder_domains are domain lists. A rejected field saves nothing. A recording " \
+      "that is not found, or one that is not embeddable, is rejected. If embedding is already " \
+      "on and the call sends no fields, the call succeeds and writes nothing new. It does not " \
+      "create a second embed. Returns enabled (true when embedding " \
       "is on, false when it is off) and embed_code (the short iframe tag to paste). " \
       "On the Rails mount, embed_code uses a full iframe URL when the host app " \
       "has a public URL host or Rails URL options. " \
@@ -44,7 +49,7 @@ module RecordingStudioEmbeddable
       "200" => "Embedding is on. Whether embedding is on, plus the short iframe snippet to paste.",
       "403" => "The caller cannot turn embedding on for this recording.",
       "404" => "This recording was not found, or it is not embeddable.",
-      "422" => "Embedding could not be turned on for this recording."
+      "422" => "The body was rejected, or embedding could not be turned on for this recording."
     }.freeze
 
     DISABLE_EMBED_ACTION_SUMMARY = "Turn embedding off for this recording."

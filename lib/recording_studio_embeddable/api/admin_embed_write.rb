@@ -64,9 +64,10 @@ module RecordingStudioEmbeddable
         "This recording is not embeddable."
       end
 
-      def unprocessable_error(message)
+      def unprocessable_error(message, details: nil)
+        detail_list = Array(details.presence || message)
         if defined?(RecordingStudioApi::InvalidActionInputError)
-          RecordingStudioApi::InvalidActionInputError.new(message, details: [message])
+          RecordingStudioApi::InvalidActionInputError.new(message, details: detail_list)
         else
           StandardError.new(message)
         end

@@ -18,6 +18,18 @@ module RecordingStudioEmbeddable
         new(...).call
       end
 
+      def self.merge(existing_values, incoming_values)
+        merged = existing_values.to_h.stringify_keys
+        incoming_values.each do |key, value|
+          if value.nil?
+            merged.delete(key.to_s)
+          else
+            merged[key.to_s] = value
+          end
+        end
+        merged
+      end
+
       def initialize(values:, definitions: {})
         @values = values || {}
         @definitions = definitions

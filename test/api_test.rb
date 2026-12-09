@@ -54,6 +54,68 @@ class ApiTest < Minitest::Test
     def self.model_name = ActiveModel::Name.new(self, nil, "FakePage")
   end
 
+  class ChoicePage < FakeRecordable
+    def self.model_name = ActiveModel::Name.new(self, nil, "ChoicePage")
+
+    def self.recording_studio_embeddable_options
+      {
+        embed_style_source: :choice,
+        customizable_embed_styles: {
+          font_family: { label: "Font", input: :font_select },
+          background_color: { label: "Background", input: :color, default: "#ffffff" },
+          text_color: { label: "Text", input: :color, default: "#111827" },
+          max_width: {
+            label: "Max width",
+            input: :select,
+            choices: [%w[Wide 1200px]],
+            default: "1200px"
+          }
+        }
+      }
+    end
+  end
+
+  class CustomPage < FakeRecordable
+    def self.model_name = ActiveModel::Name.new(self, nil, "CustomPage")
+
+    def self.recording_studio_embeddable_options
+      {
+        embed_style_source: :custom,
+        customizable_embed_styles: {
+          background_color: { label: "Background", input: :color, default: "#ffffff" }
+        }
+      }
+    end
+  end
+
+  class ConfigurableEmbed < MutableEmbed
+    attr_reader :allowed_embedder_domains, :blocked_embedder_domains, :popup_url, :floating_enabled
+
+    def initialize(...)
+      super
+      @allowed_embedder_domains = []
+      @blocked_embedder_domains = []
+      @popup_url = nil
+      @floating_enabled = false
+    end
+
+    def allowed_domains
+      allowed_embedder_domains
+    end
+
+    def blocked_domains
+      blocked_embedder_domains
+    end
+
+    def allowed_embedder_domains=(value)
+      @allowed_embedder_domains = Array(value)
+    end
+
+    def blocked_embedder_domains=(value)
+      @blocked_embedder_domains = Array(value)
+    end
+  end
+
   FakeRecording = Struct.new(:recordable, :updated_at, :embed, :embeddable, keyword_init: true) do
     def embeddable?
       embeddable.nil? || embeddable
@@ -686,7 +748,249 @@ class ApiTest < Minitest::Test
     end
   end
 
+  def test_enable_embed_registers_an_input_contract
+    with_fake_recording_studio_api do |api|
+      RecordingStudioEmbeddable::Api.register_capability_action!
+
+      contract = registration_named(api, :enable_embed).fetch(:input_contract)
+
+      assert_equal true, contract.fetch(:reject_unknown)
+      assert_equal RecordingStudioEmbeddable::Api::EmbedConfiguration::FIELDS.sort, contract.fetch(:fields).keys.sort
+      refute_includes contract.fetch(:fields).keys, :height
+      refute registration_named(api, :embed).key?(:input_contract)
+      refute registration_named(api, :disable_embed).key?(:input_contract)
+    end
+  end
+
+  def test_enable_embed_request_schema_follows_the_recordable_and_keeps_the_success_schema
+    RecordingStudioEmbeddable::Api.override_openapi(
+      type: ChoicePage,
+      action: :enable_embed,
+      title: "Update embedded page"
+    )
+
+    document = RecordingStudioEmbeddable::Api.openapi_for(type: ChoicePage, action: :enable_embed)
+    schema = document.dig(:request_body, :content, "application/json", :schema)
+    properties = schema.fetch(:properties)
+    success = success_schema(document)
+
+    assert_equal "Update embedded page", document.fetch(:title)
+    assert_equal false, schema.fetch(:additionalProperties)
+    assert_equal %w[custom inherit], properties.dig(:style_source, :enum)
+    assert_equal "string", properties.dig(:colours, :properties, :background_color, :type)
+    refute properties.dig(:colours, :properties).key?(:max_width)
+    assert_equal false, properties.dig(:colours, :additionalProperties)
+    refute properties.key?(:height)
+    assert_equal "boolean", success.dig(:properties, :enabled, :type)
+    assert_equal %w[enabled embed_code], success.fetch(:required)
+
+    custom = RecordingStudioEmbeddable::Api.openapi_for(type: CustomPage, action: :enable_embed)
+    custom_properties = custom.dig(:request_body, :content, "application/json", :schema, :properties)
+
+    refute custom_properties.key?(:style_source)
+    assert custom_properties.key?(:colours)
+
+    generic = RecordingStudioEmbeddable::Api.openapi_for(type: "Missing::Recordable", action: :enable_embed)
+    generic_colours = generic.dig(:request_body, :content, "application/json", :schema, :properties, :colours)
+
+    assert_equal "string", generic_colours.dig(:additionalProperties, :type)
+  end
+
+  def test_enable_embed_saves_style_width_and_domains_in_one_write
+    embed = ConfigurableEmbed.new(enabled: false, sizing: { "max_width" => "720px" }, appearance: {})
+    recording = styled_recording(embed: embed)
+
+    hash = enable_configured_embed(
+      recording,
+      style_source: "custom",
+      font: "sans",
+      colours: { background_color: "#abc", text_color: "#111111" },
+      width: "80%",
+      allowed_embedder_domains: ["https://News.Example.com/path", "*.partner.example"],
+      blocked_embedder_domains: ["spam.example"]
+    )
+
+    assert_equal true, hash.fetch("enabled")
+    assert_equal true, embed.enabled
+    assert_equal 1, embed.persist_calls
+    assert_equal "custom", embed.appearance["style_source"]
+    assert_equal "sans", embed.appearance["font_family"]
+    assert_equal "#aabbcc", embed.appearance["background_color"]
+    assert_equal "#111111", embed.appearance["text_color"]
+    assert_equal "80%", embed.sizing["width"]
+    assert_equal "auto", embed.sizing["height"]
+    assert_equal "720px", embed.sizing["max_width"]
+    assert_equal ["news.example.com", "*.partner.example"], embed.allowed_embedder_domains
+    assert_equal ["spam.example"], embed.blocked_embedder_domains
+    assert_nil embed.popup_url
+    refute embed.floating_enabled
+  end
+
+  def test_enable_embed_with_no_inputs_leaves_style_and_domains_unchanged
+    embed = ConfigurableEmbed.new(
+      enabled: true,
+      appearance: { "background_color" => "#112233", "style_source" => "custom" },
+      sizing: { "width" => "50%", "height" => "auto" }
+    )
+    embed.allowed_embedder_domains = ["kept.example"]
+    recording = styled_recording(embed: embed)
+
+    enable_configured_embed(recording)
+
+    assert_equal "#112233", embed.appearance["background_color"]
+    assert_equal "50%", embed.sizing["width"]
+    assert_equal ["kept.example"], embed.allowed_embedder_domains
+    assert_equal 0, embed.persist_calls
+  end
+
+  def test_enable_embed_rejects_wildcard_all_and_invalid_domains_without_saving
+    embed = ConfigurableEmbed.new(enabled: false, appearance: { "text_color" => "#111111" })
+    recording = styled_recording(embed: embed)
+
+    error = rejected_enable(recording, allowed_embedder_domains: ["*", "not a domain"])
+
+    assert_includes error.details, "Invalid embedder domain: *"
+    assert_includes error.details, "Invalid embedder domain: not a domain"
+    assert_equal false, embed.enabled
+    assert_equal "#111111", embed.appearance["text_color"]
+    assert_equal 0, embed.persist_calls
+    assert_empty recording.ensure_embed_actors
+  end
+
+  def test_enable_embed_rejects_an_unauthorized_caller_without_saving
+    embed = ConfigurableEmbed.new(enabled: false)
+    recording = styled_recording(embed: embed)
+
+    with_fake_recording_studio_api do
+      grant = AccessGrant.new
+      grant.define_singleton_method(:authorize!) { |**| raise RecordingStudioApi::InvalidActionInputError, "nope" }
+
+      assert_raises(RecordingStudioApi::InvalidActionInputError) do
+        RecordingStudioEmbeddable::Api::EnableEmbedRecording.call(
+          ActionContext.new(
+            recording: recording,
+            access_grant: grant,
+            params: { allowed_embedder_domains: ["news.example.com"] }
+          )
+        )
+      end
+    end
+
+    assert_equal false, embed.enabled
+    assert_equal 0, embed.persist_calls
+    assert_empty recording.ensure_embed_actors
+  end
+
+  def test_enable_embed_rejects_an_undeclared_colour_without_saving
+    embed = ConfigurableEmbed.new(enabled: false)
+    recording = styled_recording(embed: embed)
+
+    error = rejected_enable(recording, style_source: "custom", colours: { not_a_colour: "#fff" })
+
+    assert_includes error.details, "not_a_colour is not an editable style option"
+    assert_equal false, embed.enabled
+    assert_equal 0, embed.persist_calls
+    assert_empty recording.ensure_embed_actors
+  end
+
+  def test_enable_embed_rejects_a_bad_width_and_height_without_saving
+    embed = ConfigurableEmbed.new(enabled: false)
+    recording = styled_recording(embed: embed)
+
+    width_error = rejected_enable(recording, style_source: "custom", width: "40rem")
+    height_error = rejected_enable(recording, height: "20px", popup_url: "https://example.com")
+
+    assert_includes width_error.details, "width must be auto, a percent, or pixels"
+    assert_includes height_error.details, "Unknown parameters: height, popup_url"
+    assert_equal false, embed.enabled
+    assert_equal 0, embed.persist_calls
+    assert_empty recording.ensure_embed_actors
+  end
+
+  def test_enable_embed_rejects_style_source_unless_the_type_offers_a_choice
+    embed = ConfigurableEmbed.new(enabled: false)
+    recording = styled_recording(recordable: CustomPage.new, embed: embed)
+
+    error = rejected_enable(recording, style_source: "inherit", colours: { background_color: "#ffffff" })
+
+    assert_includes error.details, RecordingStudioEmbeddable::Api::EmbedConfiguration::STYLE_SOURCE_ERROR
+    assert_equal 0, embed.persist_calls
+    assert_empty recording.ensure_embed_actors
+  end
+
+  def test_enable_embed_rejects_colours_while_the_style_is_inherit
+    embed = ConfigurableEmbed.new(
+      enabled: false,
+      appearance: { "style_source" => "inherit", "text_color" => "#111111" }
+    )
+    recording = styled_recording(embed: embed)
+
+    error = rejected_enable(recording, colours: { text_color: "#abcdef" }, width: "80%")
+
+    assert_includes error.details, RecordingStudioEmbeddable::Api::EmbedConfiguration::CUSTOM_STYLE_ERROR
+    assert_equal "inherit", embed.appearance["style_source"]
+    assert_equal "#111111", embed.appearance["text_color"]
+    assert_equal 0, embed.persist_calls
+  end
+
+  def test_enable_embed_stores_auto_width_as_100_percent
+    embed = ConfigurableEmbed.new(enabled: true, appearance: { "style_source" => "custom" })
+    recording = styled_recording(embed: embed)
+
+    enable_configured_embed(recording, width: "auto")
+
+    assert_equal "100%", embed.sizing["width"]
+    assert_equal "auto", embed.sizing["height"]
+    assert_equal 1, embed.persist_calls
+  end
+
+  def test_enable_embed_still_saves_domains_when_custom_styling_is_disabled
+    RecordingStudioEmbeddable.configuration.allow_custom_styling = false
+    embed = ConfigurableEmbed.new(enabled: false)
+    recording = styled_recording(embed: embed)
+
+    style_error = rejected_enable(recording, colours: { background_color: "#ffffff" })
+
+    assert_includes style_error.details, RecordingStudioEmbeddable::Api::EmbedConfiguration::STYLING_DISABLED_ERROR
+    assert_equal 0, embed.persist_calls
+
+    enable_configured_embed(recording, allowed_embedder_domains: ["press.example"])
+
+    assert_equal true, embed.enabled
+    assert_equal ["press.example"], embed.allowed_embedder_domains
+    assert_equal 1, embed.persist_calls
+  end
+
   private
+
+  def styled_recording(recordable: ChoicePage.new, embed: ConfigurableEmbed.new(enabled: false), embeddable: true)
+    FakeRecording.new(
+      recordable: recordable,
+      updated_at: Time.at(1_700_000_000),
+      embed: embed,
+      embeddable: embeddable
+    )
+  end
+
+  def enable_configured_embed(recording, params = {})
+    with_fake_recording_studio_api do
+      call_enable(recording, params)
+    end
+  end
+
+  def rejected_enable(recording, params = {})
+    with_fake_recording_studio_api do
+      assert_raises(RecordingStudioApi::InvalidActionInputError) do
+        call_enable(recording, params)
+      end
+    end
+  end
+
+  def call_enable(recording, params = {})
+    RecordingStudioEmbeddable::Api::EnableEmbedRecording.call(
+      ActionContext.new(recording: recording, access_grant: AccessGrant.new, params: params)
+    )
+  end
 
   def success_schema(document)
     document.dig(:responses, "200", :content, "application/json", :schema)

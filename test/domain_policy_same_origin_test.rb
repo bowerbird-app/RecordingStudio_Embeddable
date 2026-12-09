@@ -19,6 +19,19 @@ class DomainPolicySameOriginTest < Minitest::Test
     RecordingStudioEmbeddable.reset_configuration!
   end
 
+  def test_normalize_entries_keeps_a_url_host_and_rejects_wildcard_all
+    list = RecordingStudioEmbeddable::Security::DomainList
+    policy = RecordingStudioEmbeddable::Security::DomainPolicy
+
+    assert_equal ["news.example.com"], list.normalize_lines("https://News.Example.com/path\n")
+    assert_equal ["news.example.com"], list.normalize_entries(["https://News.Example.com/path"])
+    assert_equal ["*"], list.normalize_entries(["*"])
+    refute policy.valid_domain?("*")
+    refute policy.valid_domain?("*.com")
+    assert policy.valid_domain?("*.partner.example")
+    assert policy.valid_domain?("news.example.com")
+  end
+
   def test_same_origin_referer_is_allowed_even_when_not_on_partner_allowlist
     embed = FakeEmbed.new(allowed_domains: ["partner.example"])
     policy = RecordingStudioEmbeddable::Security::DomainPolicy.new(
