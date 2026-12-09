@@ -23,9 +23,7 @@ module RecordingStudioEmbeddable
       ENABLED_EXAMPLE = { "enabled" => true, "embed_code" => EMBED_CODE_EXAMPLE }.freeze
       DISABLED_EXAMPLE = { "enabled" => false, "embed_code" => EMBED_CODE_EXAMPLE }.freeze
       SUCCESS_EXAMPLES = {
-        embed: ENABLED_EXAMPLE,
-        enable_embed: ENABLED_EXAMPLE,
-        disable_embed: DISABLED_EXAMPLE
+        embed: ENABLED_EXAMPLE, enable_embed: ENABLED_EXAMPLE, disable_embed: DISABLED_EXAMPLE
       }.freeze
 
       class << self
@@ -38,18 +36,20 @@ module RecordingStudioEmbeddable
 
         def document(type:, action:)
           action_name = action_name!(action)
-          base = default_openapi(action: action_name)
+          base = default_openapi(action: action_name, type: type)
           entry = entries[[type.to_s, action_name]]
           entry ? base.merge(entry) : base
         end
 
-        def default_openapi(action: :embed)
+        def default_openapi(action: :embed, type: nil)
           action_name = action_name!(action)
-          {
+          document = {
             summary: Api.summary_for(action_name),
             description: Api.description_for(action_name),
             responses: documented_responses(action_name)
           }
+          document[:request_body] = EmbedConfiguration.request_body(type: type) if action_name == :enable_embed
+          document
         end
 
         def reset!

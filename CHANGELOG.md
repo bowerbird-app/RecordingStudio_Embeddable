@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-09
+
+### Added
+- `enable_embed` accepts an optional body for the Style and Settings values. The fields are `style_source`, `font`, `colours`, `width`, `allowed_embedder_domains`, and `blocked_embedder_domains`. An empty body still only turns embedding on. A rejected field returns 422 and saves nothing.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.13.0`. No migration.
+- A call with no body behaves as before.
+- `style_source` is `custom` or `inherit`. Send it only when the type declares `embed_style_source: :choice`.
+- `font` sets the declared `font_family`. `colours` accepts declared colour keys only. `width` is `auto`, a percent such as `80%`, or pixels such as `640px`. Do not send `height`.
+- `allowed_embedder_domains` and `blocked_embedder_domains` use the same host checks as the Settings form. `*` is rejected.
+- Unknown fields such as `popup_url` and `floating` are rejected. Frame ancestors, CORS, and the HTML sanitizer are unchanged.
+
 ## [1.12.0] - 2026-12-08
 
 ### Added

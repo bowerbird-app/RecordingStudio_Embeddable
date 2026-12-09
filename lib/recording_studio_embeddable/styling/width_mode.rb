@@ -30,6 +30,16 @@ module RecordingStudioEmbeddable
         mode_for(width) == CUSTOM
       end
 
+      def stored_width(value)
+        raw = value.to_s.strip
+        return [AUTO_VALUE, nil] if raw.blank? || raw.casecmp("auto").zero? || raw == AUTO_VALUE
+
+        match = raw.match(/\A(\d+(?:\.\d+)?)(px|%)\z/i)
+        return [nil, "must be auto, a percent, or pixels"] unless match
+
+        ["#{match[1]}#{match[2].downcase}", nil]
+      end
+
       def applied_width(recording:, embed:)
         source = StyleSource.for(recording: recording, appearance: appearance_for(embed))
         return default_width unless source.custom?

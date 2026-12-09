@@ -2,6 +2,7 @@
 
 require "recording_studio_embeddable/api/embed_recording"
 require "recording_studio_embeddable/api/admin_embed_write"
+require "recording_studio_embeddable/api/embed_configuration"
 require "recording_studio_embeddable/api/enable_embed_recording"
 require "recording_studio_embeddable/api/disable_embed_recording"
 require "recording_studio_embeddable/api/copy"

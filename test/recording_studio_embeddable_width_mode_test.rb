@@ -26,4 +26,25 @@ class RecordingStudioEmbeddableWidthModeTest < ActiveSupport::TestCase
     assert WidthMode.custom?("720px")
     refute WidthMode.custom?("100%")
   end
+
+  def test_stored_width_accepts_auto_percent_and_pixels
+    assert_equal ["100%", nil], WidthMode.stored_width("auto")
+    assert_equal ["100%", nil], WidthMode.stored_width("AUTO")
+    assert_equal ["100%", nil], WidthMode.stored_width("100%")
+    assert_equal ["100%", nil], WidthMode.stored_width("")
+    assert_equal ["80%", nil], WidthMode.stored_width("80%")
+    assert_equal ["640px", nil], WidthMode.stored_width("640PX")
+  end
+
+  def test_stored_width_rejects_other_lengths
+    stored, error = WidthMode.stored_width("40rem")
+
+    assert_nil stored
+    assert_equal "must be auto, a percent, or pixels", error
+
+    stored, error = WidthMode.stored_width("-10px")
+
+    assert_nil stored
+    assert_equal "must be auto, a percent, or pixels", error
+  end
 end

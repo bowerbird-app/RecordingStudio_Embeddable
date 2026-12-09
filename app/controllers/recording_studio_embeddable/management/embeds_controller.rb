@@ -116,12 +116,7 @@ module RecordingStudioEmbeddable
 
         build_styling_state
         submitted = appearance_keeping_saved_colours(styling_appearance_params.to_h.stringify_keys)
-        validation_definitions = @styling_definitions.deep_dup
-        if validation_definitions[:font_family]
-          font_swatch_values = Styling::Tokens::FONT_SWATCH_OPTIONS.map { |_label, css| css }
-          validation_definitions[:font_family][:options] =
-            font_swatch_values + Styling::Tokens::FONT_STACKS.keys + Styling::Tokens::FONT_STACKS.values
-        end
+        validation_definitions = Styling::Definitions.for_validation(recording: @recording)
         validation = Styling::ValidateOverrides.call(values: submitted, definitions: validation_definitions)
         unless validation.valid?
           @styling_errors = validation.errors
@@ -129,7 +124,13 @@ module RecordingStudioEmbeddable
           return
         end
 
-        apply_style_sizing_params if sizing_override_applies?
+        if sizing_override_applies?
+          apply_style_sizing_params
+          if @styling_errors.present?
+            render :styling, status: :unprocessable_entity
+            return
+          end
+        end
         persist_embed_overrides(validation.cleaned)
       end
 
@@ -235,12 +236,12 @@ module RecordingStudioEmbeddable
 
         if permitted.key?(:allowed_embedder_domains_text)
           permitted[:allowed_embedder_domains] =
-            normalize_domain_lines(permitted.delete(:allowed_embedder_domains_text))
+            Security::DomainList.normalize_lines(permitted.delete(:allowed_embedder_domains_text))
         end
 
         if permitted.key?(:blocked_embedder_domains_text)
           permitted[:blocked_embedder_domains] =
-            normalize_domain_lines(permitted.delete(:blocked_embedder_domains_text))
+            Security::DomainList.normalize_lines(permitted.delete(:blocked_embedder_domains_text))
         end
 
         scalar_embed_param_names.each do |name|
@@ -510,8 +511,12 @@ module RecordingStudioEmbeddable
       end
 
       def apply_style_sizing_params
-        width = params.dig(:embed, :sizing, :width).to_s.strip
-        width = "100%" if width.blank?
+        width, error = Styling::WidthMode.stored_width(params.dig(:embed, :sizing, :width))
+        if error
+          @styling_errors = { "width" => error }
+          return
+        end
+
         current = @embed.sizing.to_h.stringify_keys
         @embed.sizing = current.merge("width" => width, "height" => "auto")
       end
@@ -546,7 +551,7 @@ module RecordingStudioEmbeddable
           return
         end
 
-        @embed.appearance = merge_styling_hash(@embed.appearance.to_h.stringify_keys, cleaned_values)
+        @embed.appearance = Styling::ValidateOverrides.merge(@embed.appearance.to_h.stringify_keys, cleaned_values)
 
         if @embed.persist_changes
           redirect_to recording_studio_embeddable_management_screen_path(@embed, :styling),
@@ -556,42 +561,6 @@ module RecordingStudioEmbeddable
           @styling_errors = @embed.errors.to_hash
           render :styling, status: :unprocessable_entity
         end
-      end
-
-      def merge_styling_hash(existing_values, incoming_values)
-        merged = existing_values.stringify_keys
-        incoming_values.each do |key, value|
-          if value.nil?
-            merged.delete(key.to_s)
-          else
-            merged[key.to_s] = value
-          end
-        end
-        merged
-      end
-
-      def normalize_domain_lines(text)
-        text.to_s
-            .split(/\r?\n/)
-            .map { |line| normalize_domain_entry(line) }
-            .reject(&:blank?)
-            .uniq
-      end
-
-      def normalize_domain_entry(value)
-        input = value.to_s.strip
-        return "" if input.blank?
-
-        host = begin
-          parsed = URI.parse(input)
-          parsed.host.presence || parsed.path.to_s
-        rescue URI::InvalidURIError
-          input
-        end
-
-        host.to_s.downcase.sub(%r{/.*\z}, "").strip
-      rescue URI::InvalidURIError
-        input
       end
 
       def assign_recordable_instance_variable
