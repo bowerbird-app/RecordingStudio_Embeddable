@@ -155,7 +155,7 @@ class SendToDeveloperTest < ActionDispatch::IntegrationTest
            params: { email: "dev@example.com" }
     end
 
-    assert_includes [302, 401, 404], response.status
+    assert_equal 302, response.status
   end
 
   test "header injection and display-name emails are rejected" do
