@@ -9,6 +9,7 @@ class SendToDeveloperSystemTest < ApplicationSystemTestCase
     Rails.application.load_seed
     @previous_host = RecordingStudioEmbeddable.configuration.public_url_host
     RecordingStudioEmbeddable.configuration.public_url_host = "https://embeds.example.com"
+    ActionMailer::Base.default from: "from@example.com"
     @widget = Widget.find_by!(title: "Hello")
     @recording = RecordingStudio::Recording.unscoped.find_by!(recordable: @widget)
     @embed = @recording.ensure_embed!(

@@ -10,13 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.15.0] - 2026-12-14
 
 ### Added
-- Send to developer on the Embed management screen. When embedding is on, a manager who can edit the recording can email the iframe snippet and the same paste instructions shown on that screen. The gem sends the mail with `deliver_later`. The iframe `src` is the absolute URL from `PublicOrigin` / `config.public_url_host`.
+- Send to developer on the Embed management screen. When embedding is on, a manager who can edit the recording can email the iframe snippet and the same paste instructions shown on that screen. The gem sends the mail with `deliver_later`. The iframe `src` is the absolute URL from `PublicOrigin` / `config.public_url_host`. An unpublished recording that requires publishable returns 404 and sends nothing.
 
 ### Upgrade notes
 - Bump `recording_studio_embeddable` to `1.15.0`. No migration.
-- Configure Action Mailer on the host (`delivery_method`, `default_url_options`, and a default `from`).
+- Configure Action Mailer on the host (`delivery_method`, `default_url_options`, and `ActionMailer::Base.default[:from]`).
 - Optional: `config.mail_from` to override that from address for this mail only.
-- Optional: `config.send_to_developer_rate_limit` (default 10) and `config.send_to_developer_rate_limit_window` (default 3600 seconds). The limit is per signed-in sender. The gem does not store recipients.
+- Optional: `config.send_to_developer_rate_limit` (default 10) and `config.send_to_developer_rate_limit_window` (default 3600 seconds). The limit is per signed-in sender in `Rails.cache`. Production needs a real cache. `NullStore` and a nil cache allow every send. The gem does not store recipients. ActiveJob does not log the recipient on `deliver_later`.
 - Featured In and other hosts need a pin bump. No host code change beyond mail delivery.
 
 ## [1.14.0] - 2026-12-09

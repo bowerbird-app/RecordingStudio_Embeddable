@@ -2,7 +2,7 @@
 
 ## 1.15.0 — send to developer
 
-No schema change. Pin `recording_studio_embeddable` `1.15.0`. Configure Action Mailer on the host. Optional `config.mail_from`, `config.send_to_developer_rate_limit`, and `config.send_to_developer_rate_limit_window`. See [UPGRADING.md](UPGRADING.md).
+No schema change. Pin `recording_studio_embeddable` `1.15.0`. Configure Action Mailer (`ActionMailer::Base.default[:from]`). Optional `config.mail_from`, `config.send_to_developer_rate_limit`, and `config.send_to_developer_rate_limit_window`. Production needs a real `Rails.cache`. See [UPGRADING.md](UPGRADING.md).
 
 ## 1.14.0 — per-type enable_embed contract
 

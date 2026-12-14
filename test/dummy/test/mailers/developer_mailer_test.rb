@@ -1,18 +1,20 @@
 # frozen_string_literal: true
 
-require "cgi"
 require "test_helper"
 
 class DeveloperMailerTest < ActionMailer::TestCase
   setup do
     @previous_host = RecordingStudioEmbeddable.configuration.public_url_host
     @previous_from = RecordingStudioEmbeddable.configuration.mail_from
+    @previous_base_from = ActionMailer::Base.default[:from]
     RecordingStudioEmbeddable.configuration.public_url_host = "https://embeds.example.com"
+    ActionMailer::Base.default from: "from@example.com"
   end
 
   teardown do
     RecordingStudioEmbeddable.configuration.public_url_host = @previous_host
     RecordingStudioEmbeddable.configuration.mail_from = @previous_from
+    ActionMailer::Base.default from: @previous_base_from
   end
 
   test "html and text parts include title instructions sender and absolute iframe" do
@@ -31,23 +33,43 @@ class DeveloperMailerTest < ActionMailer::TestCase
     assert mail.multipart?
 
     text = mail.text_part.body.to_s
-    html = CGI.unescapeHTML(mail.html_part.body.to_s)
+    html = mail.html_part.body.to_s
 
-    [text, html].each do |part|
-      assert_includes part, "Ada asked you to add this to your site."
-      assert_includes part, "Press kit"
-      assert_includes part, "Paste it into the page's HTML, or ask your web developer to add it."
-      assert_includes part, iframe
-      assert_includes part, "https://embeds.example.com/"
-    end
+    assert_includes text, "Ada asked you to add this to your site."
+    assert_includes text, "Press kit"
+    assert_includes text, "Paste it into the page's HTML, or ask your web developer to add it."
+    assert_includes text, iframe
+    assert_includes text, "https://embeds.example.com/"
 
+    assert_includes html, "Ada asked you to add this to your site."
+    assert_includes html, "Press kit"
+    assert_includes html, "Paste it into the page"
+    assert_includes html, "https://embeds.example.com/"
+    assert_includes html, "&lt;iframe"
     assert_includes html, "<pre"
     refute_match(%r{https?://www\.example\.com/}, text)
     refute_match(%r{https?://www\.example\.com/}, html)
   end
 
-  test "mail_from overrides the host default" do
+  test "html part escapes title embed code and intro" do
+    mail = RecordingStudioEmbeddable::DeveloperMailer.embed_code(
+      to: "dev@example.com",
+      title: "<script>alert(1)</script>",
+      instructions: "Paste it.",
+      embed_code: %(<iframe src="https://embeds.example.com/x"></iframe>),
+      sender_name: "<script>Ada</script>"
+    )
+
+    html = mail.html_part.body.to_s
+    assert_includes html, "&lt;script&gt;"
+    assert_includes html, "&lt;iframe"
+    refute_includes html, "<script>"
+    refute_includes html, "<iframe"
+  end
+
+  test "mail_from overrides ActionMailer::Base default and ignores ApplicationMailer" do
     RecordingStudioEmbeddable.configuration.mail_from = "embeds@host.example"
+    ApplicationMailer.default from: "app@example.com"
     mail = RecordingStudioEmbeddable::DeveloperMailer.embed_code(
       to: "dev@example.com",
       title: "Press kit",
@@ -57,5 +79,60 @@ class DeveloperMailerTest < ActionMailer::TestCase
     )
 
     assert_equal ["embeds@host.example"], mail.from
+  ensure
+    ApplicationMailer.default from: "from@example.com"
+  end
+
+  test "blank mail_from uses ActionMailer::Base default not ApplicationMailer" do
+    RecordingStudioEmbeddable.configuration.mail_from = nil
+    ActionMailer::Base.default from: "base@example.com"
+    ApplicationMailer.default from: "app@example.com"
+    mail = RecordingStudioEmbeddable::DeveloperMailer.embed_code(
+      to: "dev@example.com",
+      title: "Press kit",
+      instructions: "Paste it.",
+      embed_code: "<iframe src=\"https://embeds.example.com/x\"></iframe>",
+      sender_name: "Ada"
+    )
+
+    assert_equal ["base@example.com"], mail.from
+  ensure
+    ApplicationMailer.default from: "from@example.com"
+  end
+
+  test "strips CR LF from title and sender before send" do
+    mail = RecordingStudioEmbeddable::DeveloperMailer.embed_code(
+      to: "dev@example.com",
+      title: "Press\r\nBcc: evil@example.com",
+      instructions: "Paste it.",
+      embed_code: "<iframe src=\"https://embeds.example.com/x\"></iframe>",
+      sender_name: "Ada\r\nTo: evil@example.com"
+    )
+
+    refute_includes mail.subject, "\r"
+    refute_includes mail.subject, "\n"
+    refute_includes mail.text_part.body.to_s, "\r"
+    assert_nil mail.bcc
+    assert_equal ["dev@example.com"], mail.to
+  end
+
+  test "deliver_later job does not log the recipient" do
+    refute RecordingStudioEmbeddable::DeveloperMailDeliveryJob.log_arguments?
+
+    io = StringIO.new
+    previous_logger = ActiveJob::Base.logger
+    ActiveJob::Base.logger = Logger.new(io)
+
+    RecordingStudioEmbeddable::DeveloperMailer.embed_code(
+      to: "secret-dev@example.com",
+      title: "Press kit",
+      instructions: "Paste it.",
+      embed_code: "<iframe src=\"https://embeds.example.com/x\"></iframe>",
+      sender_name: "Ada"
+    ).deliver_later
+
+    refute_includes io.string, "secret-dev@example.com"
+  ensure
+    ActiveJob::Base.logger = previous_logger
   end
 end

@@ -2,28 +2,23 @@
 
 module RecordingStudioEmbeddable
   class DeveloperMailer < ActionMailer::Base
+    self.delivery_job = RecordingStudioEmbeddable::DeveloperMailDeliveryJob
     default from: -> { RecordingStudioEmbeddable::DeveloperMailer.from_address }
 
     def embed_code(to:, title:, instructions:, embed_code:, sender_name:)
-      assign_embed_code_body(title:, instructions:, embed_code:, sender_name:)
-      mail(to: to, subject: embed_code_subject(title))
+      assign_embed_code_body(
+        title: SendToDeveloper.one_line(title),
+        instructions: instructions,
+        embed_code: embed_code,
+        sender_name: SendToDeveloper.one_line(sender_name)
+      )
+      mail(to: to, subject: embed_code_subject(@title))
     end
 
     def self.from_address
       RecordingStudioEmbeddable.configuration.mail_from.presence ||
-        host_mailer_from ||
         ActionMailer::Base.default[:from]
     end
-
-    def self.host_mailer_from
-      return unless defined?(::ApplicationMailer)
-      return unless ::ApplicationMailer.respond_to?(:default)
-
-      value = ::ApplicationMailer.default[:from]
-      called = value.respond_to?(:call) ? value.call : value
-      called.presence
-    end
-    private_class_method :host_mailer_from
 
     private
 

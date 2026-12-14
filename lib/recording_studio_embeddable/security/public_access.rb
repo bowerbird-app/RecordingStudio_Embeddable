@@ -9,6 +9,18 @@ module RecordingStudioEmbeddable
         new(...).call
       end
 
+      def self.publishable_allowed?(recording:, options: {})
+        required = options.fetch(:require_publishable, RecordingStudioEmbeddable.configuration.require_publishable)
+        return true unless required
+        return false unless recording
+
+        return !!recording.currently_published? if recording.respond_to?(:currently_published?)
+        return !!recording.current_publishable if recording.respond_to?(:current_publishable)
+        return !!recording.publishable_child_recording if recording.respond_to?(:publishable_child_recording)
+
+        false
+      end
+
       def initialize(embed:, request:, recording:, options: {})
         @embed = embed
         @request = request
@@ -47,14 +59,7 @@ module RecordingStudioEmbeddable
       end
 
       def publishable_allowed?
-        required = options.fetch(:require_publishable, RecordingStudioEmbeddable.configuration.require_publishable)
-        return true unless required
-
-        return !!recording.currently_published? if recording.respond_to?(:currently_published?)
-        return !!recording.current_publishable if recording.respond_to?(:current_publishable)
-        return !!recording.publishable_child_recording if recording.respond_to?(:publishable_child_recording)
-
-        false
+        self.class.publishable_allowed?(recording: recording, options: options)
       end
 
       def recordable_allows_public_embed?
