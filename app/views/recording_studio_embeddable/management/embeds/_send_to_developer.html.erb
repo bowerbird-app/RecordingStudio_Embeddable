@@ -18,12 +18,12 @@
   <% modal.body do %>
     <%= form_with url: send_to_developer_management_embed_path(@embed),
                   method: :post,
-                  html: { novalidate: true },
+                  html: { novalidate: true, class: "flex flex-col gap-4" },
                   data: recording_studio_embeddable_management_form_data do %>
       <%= recording_studio_embeddable_management_variant_field %>
       <%= render FlatPack::EmailInput::Component.new(
         name: "email",
-        label: t("recording_studio.embeddable.management.edit.send_to_developer_email", default: "Their email"),
+        label: t("recording_studio.embeddable.management.edit.send_to_developer_email", default: "Email"),
         value: @send_to_developer_email,
         required: true,
         error: @send_to_developer_error
