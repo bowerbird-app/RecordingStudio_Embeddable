@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.1] - 2026-12-14
+
+### Changed
+- Send to developer modal: the recipient field is labelled Email, with more space above Send.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.15.1`. No migration.
+
 ## [1.15.0] - 2026-12-14
 
 ### Added

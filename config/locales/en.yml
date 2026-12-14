@@ -31,7 +31,7 @@ en:
           off_description: "Turn on Embeddable above to reveal the embed code."
           send_to_developer: "Send to developer"
           send_to_developer_title: "Send to developer"
-          send_to_developer_email: "Their email"
+          send_to_developer_email: "Email"
           send_to_developer_send: "Send"
           send_to_developer_invalid_email: "That doesn't look like an email."
         settings:

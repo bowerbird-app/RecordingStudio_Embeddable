@@ -81,6 +81,7 @@ class LocalesTest < Minitest::Test
   def test_send_to_developer_copy
     I18n.with_locale(:en) do
       assert_equal "Send to developer", t("management.edit.send_to_developer")
+      assert_equal "Email", t("management.edit.send_to_developer_email")
       assert_equal "Sent to dev@example.com", t("flashes.sent_to_developer", email: "dev@example.com")
       assert_equal "Add Press kit to your site", t("mail.send_to_developer.subject", title: "Press kit")
       assert_equal "Ada asked you to add this to your site.", t("mail.send_to_developer.intro", sender: "Ada")

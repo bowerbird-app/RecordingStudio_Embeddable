@@ -33,14 +33,14 @@ class SendToDeveloperSystemTest < ApplicationSystemTestCase
     click_button "Send to developer"
 
     within "##{RecordingStudioEmbeddable::SEND_TO_DEVELOPER_MODAL_ID}" do
-      fill_in "Their email", with: "not-an-email"
+      fill_in "Email", with: "not-an-email"
       click_button "Send"
     end
     assert_text "That doesn't look like an email."
 
     perform_enqueued_jobs do
       within "##{RecordingStudioEmbeddable::SEND_TO_DEVELOPER_MODAL_ID}" do
-        fill_in "Their email", with: "dev@example.com"
+        fill_in "Email", with: "dev@example.com"
         click_button "Send"
       end
       assert_text "Sent to dev@example.com"
