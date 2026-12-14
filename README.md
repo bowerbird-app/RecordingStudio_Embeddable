@@ -420,7 +420,7 @@ Each screen registers a section link: Embed, Preview, Style, Chat button (when t
 
 ### Mail delivery
 
-Send to developer uses this gem's `DeveloperMailer` and `deliver_later`. The host must deliver mail.
+Send to developer uses this gem's `DeveloperMailer` and `deliver_later`. The host must deliver mail. The HTML part is a centred 600px table with no card border (same shape as Recording Studio Users auth mail). It does not use Flatpack EmailCard.
 
 1. Set `config.action_mailer.delivery_method` (and SMTP or the adapter you use).
 2. Set `config.action_mailer.default_url_options` so links and iframe URLs can be absolute. Rails-mount iframe URLs also use `config.public_url_host` (same lookup as 1.9.2).

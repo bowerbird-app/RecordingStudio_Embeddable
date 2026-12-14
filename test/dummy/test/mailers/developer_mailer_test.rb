@@ -51,6 +51,25 @@ class DeveloperMailerTest < ActionMailer::TestCase
     refute_match(%r{https?://www\.example\.com/}, html)
   end
 
+  test "html part uses a borderless table frame not EmailCard" do
+    mail = RecordingStudioEmbeddable::DeveloperMailer.embed_code(
+      to: "dev@example.com",
+      title: "Press kit",
+      instructions: "Paste it into the page's HTML, or ask your web developer to add it.",
+      embed_code: %(<iframe src="https://embeds.example.com/x"></iframe>),
+      sender_name: "Ada"
+    )
+
+    html = mail.html_part.body.to_s
+    assert_includes html, 'align="center"'
+    assert_includes html, "max-width:600px"
+    assert_includes html, "Ada asked you to add this to your site."
+    assert_includes html, "<pre"
+    refute_includes html, "border:1px solid"
+    refute_includes html, "border-radius:8px"
+    refute_includes html, "EmailCard"
+  end
+
   test "html part escapes title embed code and intro" do
     mail = RecordingStudioEmbeddable::DeveloperMailer.embed_code(
       to: "dev@example.com",
