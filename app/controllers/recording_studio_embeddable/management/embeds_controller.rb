@@ -108,6 +108,44 @@ module RecordingStudioEmbeddable
         end
       end
 
+      def send_to_developer
+        unless sendable_embed?
+          head :not_found
+          return
+        end
+
+        email = params[:email].to_s.strip
+        unless RecordingStudioEmbeddable::SendToDeveloper.valid_email?(params[:email])
+          @send_to_developer_email = email
+          @send_to_developer_error = t(
+            "recording_studio.embeddable.management.edit.send_to_developer_invalid_email",
+            default: "That doesn't look like an email."
+          )
+          render :edit, status: :unprocessable_entity
+          return
+        end
+
+        unless RecordingStudioEmbeddable::SendToDeveloper.allow?(management_actor)
+          flash.now[:alert] = t(
+            "recording_studio.embeddable.flashes.send_to_developer_rate_limited",
+            default: "That's enough sends for now. Try again in an hour."
+          )
+          render :edit, status: :too_many_requests
+          return
+        end
+
+        RecordingStudioEmbeddable::DeveloperMailer.embed_code(
+          to: email,
+          title: RecordingStudio::Labels.title_for(@recording.recordable),
+          instructions: send_to_developer_instructions,
+          embed_code: @recording.embed_code,
+          sender_name: RecordingStudioEmbeddable::SendToDeveloper.sender_name(management_actor)
+        ).deliver_later
+
+        redirect_to recording_studio_embeddable_management_screen_path(@embed, :edit),
+                    notice: t("recording_studio.embeddable.flashes.sent_to_developer", email: email)
+      end
+
       def update_styling
         if @styling_tab.locked?
           render_locked_tab(:styling, status: :forbidden)
@@ -561,6 +599,18 @@ module RecordingStudioEmbeddable
           @styling_errors = @embed.errors.to_hash
           render :styling, status: :unprocessable_entity
         end
+      end
+
+      def sendable_embed?
+        return false unless @embed&.enabled?
+        return false unless @recording.respond_to?(:embeddable?) && @recording.embeddable?
+
+        options = RecordingStudioEmbeddable::Renderer.options_for(@recording)
+        Security::PublicAccess.publishable_allowed?(recording: @recording, options: options)
+      end
+
+      def send_to_developer_instructions
+        t("recording_studio.embeddable.management.edit.embed_code_help")
       end
 
       def assign_recordable_instance_variable

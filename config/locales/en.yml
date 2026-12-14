@@ -29,6 +29,11 @@ en:
           publish_settings: "Publish Settings"
           off_title: "Embeddable is off"
           off_description: "Turn on Embeddable above to reveal the embed code."
+          send_to_developer: "Send to developer"
+          send_to_developer_title: "Send to developer"
+          send_to_developer_email: "Their email"
+          send_to_developer_send: "Send"
+          send_to_developer_invalid_email: "That doesn't look like an email."
         settings:
           title: "Embed settings"
           allowed_domains: "Allowed domains (one per line)"
@@ -107,10 +112,17 @@ en:
         launcher_updated: "%{label} updated."
         styling_updated: "Embed styling updated."
         styling_disabled: "Custom styling is disabled for this embed."
+        sent_to_developer: "Sent to %{email}"
+        send_to_developer_rate_limited: "That's enough sends for now. Try again in an hour."
       errors:
         invalid_embedder_domain: "Invalid embedder domain: %{domain}"
         floating_unavailable: "is not available for this type"
         floating_invalid: "%{message}"
+      mail:
+        send_to_developer:
+          subject: "Add %{title} to your site"
+          intro: "%{sender} asked you to add this to your site."
+          someone: "Someone"
       public:
         oops: "Oops"
         not_found_description: "This embed is gone, or the link is wrong. Check the address and try again."

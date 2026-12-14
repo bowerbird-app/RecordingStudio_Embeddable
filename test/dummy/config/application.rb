@@ -43,6 +43,7 @@ module Dummy
 
     # Don't generate system test files.
     config.generators.system_tests = nil
+    config.action_mailer.default_options = { from: "from@example.com" }
 
     # Dummy-only: map Attachable direct_url_host requests onto DummyCdnController.
     require_relative "../app/middleware/dummy_cdn_host"

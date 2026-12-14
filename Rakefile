@@ -28,6 +28,9 @@ Rake::TestTask.new(:test) do |t|
 end
 
 namespace :test do
+  desc "Fail when the dummy app hard-codes layout \"recording_studio/...\""
+  task check_layouts: "recording_studio:check_layouts"
+
   desc "Run dummy app integration tests under the dummy app bundle"
   task :dummy do
     Dir.chdir(DUMMY_APP_ROOT) do

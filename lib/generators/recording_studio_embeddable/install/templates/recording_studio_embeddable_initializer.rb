@@ -20,6 +20,12 @@ RecordingStudioEmbeddable.configure do |config|
   # Rails.application.routes.default_url_options, then
   # action_mailer.default_url_options.
   config.public_url_host = nil
+  # From address for Send to developer. Blank uses ActionMailer::Base.default[:from].
+  config.mail_from = nil
+  # Sends per signed-in actor per window. The gem does not store recipients.
+  # Production needs a real Rails.cache. NullStore allows every send.
+  config.send_to_developer_rate_limit = 10
+  config.send_to_developer_rate_limit_window = 3600
   config.allowed_embed_modes = %i[iframe oembed]
   config.default_embed_mode = :iframe
   config.allowed_embedder_domains = []

@@ -52,6 +52,7 @@ require "recording_studio_embeddable/floating/popup_frame_normalizer"
 require "recording_studio_embeddable/floating/public_document"
 require "recording_studio_embeddable/floating/launcher_config"
 require "recording_studio_embeddable/request_rate_limit"
+require "recording_studio_embeddable/send_to_developer"
 require "recording_studio_embeddable/public_request_limits"
 require "recording_studio_embeddable/floating_widget/csrf_cookie_store"
 require "recording_studio_embeddable/floating_widget/interactive"
@@ -70,6 +71,7 @@ end
 module RecordingStudioEmbeddable
   MANAGEMENT_FRAME_ID = "recording_studio_embeddable_management"
   MANAGEMENT_MODAL_ID = "recording-studio-embeddable-management"
+  SEND_TO_DEVELOPER_MODAL_ID = "recording-studio-embeddable-send-to-developer"
   MODAL_VARIANT = "modal"
 
   class << self

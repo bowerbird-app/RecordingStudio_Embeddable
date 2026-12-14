@@ -16,6 +16,7 @@ RecordingStudioEmbeddable::Engine.routes.draw do
         get :floating_preview
         patch :floating, action: :update_floating
         get :stats
+        post :send_to_developer
       end
     end
   end
