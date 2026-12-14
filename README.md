@@ -382,6 +382,8 @@ Common settings include:
 - `artifacts_enabled` (default `false`) — host-wide Artifacts/CDN switch
 - `embed_url_strategy` (`:dedicated` / `:cdn`) — used when Artifacts is enabled
 - `public_url_host` (default `nil`) — origin for Rails-mount `embed_code` / `embed_public_url` when the caller does not pass `host:`. A host (`featuredin.press`) or a full origin (`https://featuredin.press`) is fine. Protocol and non-default port are kept. Blank falls through to `Rails.application.routes.default_url_options`, then `Rails.application.config.action_mailer.default_url_options`. With none of those, the iframe `src` stays the relative `/recording_studio_embeddable/embeds/:token` path. CDN Artifacts URLs ignore this setting.
+- `mail_from` (default `nil`) — from address for Send to developer. Blank uses the host Action Mailer default (`ApplicationMailer` or `ActionMailer::Base`).
+- `send_to_developer_rate_limit` (default 10) and `send_to_developer_rate_limit_window` (default 3600) — sends per signed-in actor per window. `0` turns the limit off. The gem does not store recipients.
 - `allowed_embedder_domains` and `blocked_embedder_domains`
 - `require_domain_allowlist` and `allow_any_domain`
 - `require_publishable` and `fallback_to_publishable_renderer`
@@ -408,6 +410,18 @@ The initializer generator writes a working starting point at `config/initializer
 The engine ships management screens for people who can edit a recording. From there you can:
 
 - Edit embed settings.
+- When embedding is on, send the iframe snippet to a developer. The button opens a modal with one email field. A valid send flashes "Sent to" that address. The mail has the recording title, the same paste instructions as the screen, the iframe (absolute URL on the Rails mount), and who sent it.
+
+### Mail delivery
+
+Send to developer uses this gem's `DeveloperMailer` and `deliver_later`. The host must deliver mail.
+
+1. Set `config.action_mailer.delivery_method` (and SMTP or the adapter you use).
+2. Set `config.action_mailer.default_url_options` so links and iframe URLs can be absolute. Rails-mount iframe URLs also use `config.public_url_host` (same lookup as 1.9.2).
+3. Set a default from: `ActionMailer::Base.default[:from]` or `ApplicationMailer` `default from:`.
+4. Leave `RecordingStudioEmbeddable.configuration.mail_from` blank to use that from address. Set it only when this gem should send from a different address.
+
+The gem does not store recipients. The address appears in the normal Action Mailer log, not in a extra log line.
 - Preview the embed in a frame, with the same tabs as the other screens.
 - Adjust styling overrides.
 - Review summary and stats views. The Stats countries list is a FlatPack Table (Country, Views, Unique views, Human views, Bot views).
@@ -434,7 +448,7 @@ Calling the route twice returns the same embed.
 
 ### Who can open management
 
-`config.management_authorizer` is called as `call(controller:, recording:)` on this route and on every existing management action (`edit`, `update`, styling, settings, floating, preview, stats). Return true only when the actor may edit that parent recording. A false return or a raised error is a 404, including when the embed id belongs to some other recording.
+`config.management_authorizer` is called as `call(controller:, recording:)` on this route and on every existing management action (`edit`, `update`, styling, settings, floating, preview, stats, `send_to_developer`). Return true only when the actor may edit that parent recording. A false return or a raised error is a 404, including when the embed id belongs to some other recording. `send_to_developer` also requires the embed to be on, and it checks the email format on the server.
 
 The default reads `current_user` and calls `RecordingStudioAccessible.authorized?(actor:, recording:, role: :edit)`. Existing management actions load the embed, then run that check on its parent recording. A signed-in user cannot manage an embed they cannot edit.
 

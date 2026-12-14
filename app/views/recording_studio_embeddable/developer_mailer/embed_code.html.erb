@@ -1,0 +1,6 @@
+<%= render FlatPack::EmailCard::Component.new do %>
+  <p style="margin:0 0 16px;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;"><%= @intro %></p>
+  <p style="margin:0 0 16px;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;font-weight:bold;"><%= @title %></p>
+  <p style="margin:0 0 16px;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;"><%= @instructions %></p>
+  <pre style="margin:0;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-all;background-color:#f4f4f5;"><%= @embed_code %></pre>
+<% end %>

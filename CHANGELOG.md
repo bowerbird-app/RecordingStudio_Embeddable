@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-14
+
+### Added
+- Send to developer on the Embed management screen. When embedding is on, a manager who can edit the recording can email the iframe snippet and the same paste instructions shown on that screen. The gem sends the mail with `deliver_later`. The iframe `src` is the absolute URL from `PublicOrigin` / `config.public_url_host`.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.15.0`. No migration.
+- Configure Action Mailer on the host (`delivery_method`, `default_url_options`, and a default `from`).
+- Optional: `config.mail_from` to override that from address for this mail only.
+- Optional: `config.send_to_developer_rate_limit` (default 10) and `config.send_to_developer_rate_limit_window` (default 3600 seconds). The limit is per signed-in sender. The gem does not store recipients.
+- Featured In and other hosts need a pin bump. No host code change beyond mail delivery.
+
 ## [1.14.0] - 2026-12-09
 
 ### Changed

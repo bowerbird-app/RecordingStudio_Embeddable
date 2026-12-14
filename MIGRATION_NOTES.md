@@ -1,5 +1,9 @@
 # Migration notes
 
+## 1.15.0 — send to developer
+
+No schema change. Pin `recording_studio_embeddable` `1.15.0`. Configure Action Mailer on the host. Optional `config.mail_from`, `config.send_to_developer_rate_limit`, and `config.send_to_developer_rate_limit_window`. See [UPGRADING.md](UPGRADING.md).
+
 ## 1.14.0 — per-type enable_embed contract
 
 No schema change. `enable_embed` still accepts an optional body. When `recording_studio_api` is 1.29.0 or newer, the published contract, catalog, and OpenAPI request body list only the fields that recordable type declares.

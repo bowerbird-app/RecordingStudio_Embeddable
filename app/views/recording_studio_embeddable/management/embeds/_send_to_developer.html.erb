@@ -1,0 +1,49 @@
+<% send_modal_id = RecordingStudioEmbeddable::SEND_TO_DEVELOPER_MODAL_ID %>
+<%= render FlatPack::Button::Component.new(
+  text: t("recording_studio.embeddable.management.edit.send_to_developer", default: "Send to developer"),
+  style: :secondary,
+  type: "button",
+  id: "#{send_modal_id}-open",
+  data: {
+    action: "click->flat-pack--modal#open",
+    modal_id: send_modal_id
+  }
+) %>
+
+<%= render FlatPack::Modal::Component.new(
+  id: send_modal_id,
+  title: t("recording_studio.embeddable.management.edit.send_to_developer_title", default: "Send to developer"),
+  size: :sm
+) do |modal| %>
+  <% modal.body do %>
+    <%= form_with url: send_to_developer_management_embed_path(@embed),
+                  method: :post,
+                  html: { novalidate: true },
+                  data: recording_studio_embeddable_management_form_data do %>
+      <%= recording_studio_embeddable_management_variant_field %>
+      <%= render FlatPack::EmailInput::Component.new(
+        name: "email",
+        label: t("recording_studio.embeddable.management.edit.send_to_developer_email", default: "Their email"),
+        value: @send_to_developer_email,
+        required: true,
+        error: @send_to_developer_error
+      ) %>
+      <%= render FlatPack::Button::Component.new(
+        text: t("recording_studio.embeddable.management.edit.send_to_developer_send", default: "Send"),
+        style: :primary,
+        type: "submit"
+      ) %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<% if @send_to_developer_error.present? %>
+  <%= javascript_tag nonce: true do %>
+    const openSendToDeveloper = () => {
+      const modal = document.getElementById("<%= send_modal_id %>");
+      if (modal && modal.getAttribute("aria-hidden") === "false") return;
+      document.getElementById("<%= send_modal_id %>-open")?.click();
+    };
+    requestAnimationFrame(() => window.setTimeout(openSendToDeveloper, 0));
+  <% end %>
+<% end %>

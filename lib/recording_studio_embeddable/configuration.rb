@@ -56,7 +56,10 @@ module RecordingStudioEmbeddable
       :cdn_storage,
       :cdn_purger,
       :floating_icon_hosts,
-      :public_url_host
+      :public_url_host,
+      :mail_from,
+      :send_to_developer_rate_limit,
+      :send_to_developer_rate_limit_window
     )
     attr_reader :layout, :floating_defaults
 
@@ -152,6 +155,10 @@ module RecordingStudioEmbeddable
       # Protocol + host for Rails-mount embed_code / embed_public_url when the
       # caller does not pass host:. Blank falls through to Rails URL options.
       @public_url_host = nil
+      # From address for Send to developer. Blank uses the host ActionMailer default.
+      @mail_from = nil
+      @send_to_developer_rate_limit = 10
+      @send_to_developer_rate_limit_window = 3600
       # App-wide launcher spacing, panel size, icon, and management label.
       # A type can override these with floating_options: on Embeddable.to.
       # Optional sandbox and allow on either hash set the popup iframe.
@@ -219,7 +226,10 @@ module RecordingStudioEmbeddable
         cdn_withhold_snippet_until_published: cdn_withhold_snippet_until_published,
         floating_icon_hosts: floating_icon_hosts,
         floating_defaults: floating_defaults,
-        public_url_host: public_url_host
+        public_url_host: public_url_host,
+        mail_from: mail_from,
+        send_to_developer_rate_limit: send_to_developer_rate_limit,
+        send_to_developer_rate_limit_window: send_to_developer_rate_limit_window
       }
     end
   end

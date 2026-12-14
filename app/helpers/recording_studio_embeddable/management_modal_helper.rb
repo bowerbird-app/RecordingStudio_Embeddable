@@ -10,7 +10,8 @@ module RecordingStudioEmbeddable
       "settings" => :settings,
       "floating" => :floating,
       "update_floating" => :floating,
-      "stats" => :stats
+      "stats" => :stats,
+      "send_to_developer" => :edit
     }.freeze
 
     def recording_studio_embeddable_management_tab_active?(screen)

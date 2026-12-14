@@ -87,6 +87,8 @@
               autogrow: true,
               quick_copy: true
             ) %>
+
+            <%= render "send_to_developer" %>
           </div>
         <% else %>
           <%= render FlatPack::EmptyState::Component.new(
