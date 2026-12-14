@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.2] - 2026-12-14
+
+### Changed
+- Send to developer HTML mail uses a borderless centred 600px table frame. Flatpack EmailCard always draws a border.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.15.2`. No migration.
+
 ## [1.15.1] - 2026-12-14
 
 ### Changed
