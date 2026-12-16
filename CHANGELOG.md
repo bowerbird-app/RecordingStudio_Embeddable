@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.15.3] - 2026-12-16
+## [1.15.4] - 2026-12-16
 
 ### Changed
 - Public embed layout paints the page with FlatPack `--surface-page-background-color`, so `--surface-background-color` stays on cards, inputs, and other surfaces.
@@ -15,9 +15,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Style Width is a FlatPack `Button` with `round: true` and `size: :lg` (no `rounded-full` class). Requires FlatPack `0.5.2` so `:lg` ColorSwatch and FontSwatch use `--button-round-size-lg`.
 
 ### Upgrade notes
-- Bump `recording_studio_embeddable` to `1.15.3`. No migration.
+- Bump `recording_studio_embeddable` to `1.15.4`. No migration.
 - Pin `flat_pack` `>= 0.5.2` (git tag `v0.5.2`).
 - Embed HTML that used the layout page fill as a card colour will show the theme page background. Map a colour field to `--surface-page-background-color` when the page fill should stay customisable.
+
+## [1.15.3] - 2026-12-16
+
+### Fixed
+- Send to developer evaluates a callable `config.mail_from` and a callable `ActionMailer::Base.default[:from]`. Action Mailer calls only one Proc, so a host lambda was left as the From address and SMTP rejected it (`501 5.1.7 Bad sender address syntax`).
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.15.3`. No migration.
+- A callable from address is called and must return a string. A Proc that takes one argument receives the mailer.
 
 ## [1.15.2] - 2026-12-14
 

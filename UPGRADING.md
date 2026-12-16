@@ -1,14 +1,20 @@
 # Upgrading Recording Studio Embeddable
 
-## 1.15.3
+## 1.15.4
 
-Bump `recording_studio_embeddable` to `1.15.3`. No migration.
+Bump `recording_studio_embeddable` to `1.15.4`. No migration.
 
 Pin `flat_pack` `>= 0.5.2` (git tag `v0.5.2`). Style Width is `round: true` `size: :lg`. `:lg` ColorSwatch and FontSwatch use `--button-round-size-lg`.
 
 The public embed layout fills the page with `--surface-page-background-color`. `--surface-background-color` is left for cards, inputs, and other surfaces. Hosts that want a customisable page fill should declare that colour against `--surface-page-background-color`.
 
 On Style, a ColorSwatch with no branding token or recordable default paints `var(--…)` from the field's declared FlatPack variable. It does not fall back to `#000000`.
+
+## 1.15.3
+
+Bump `recording_studio_embeddable` to `1.15.3`. No migration.
+
+Send to developer calls a callable `config.mail_from` or `ActionMailer::Base.default[:from]` and uses the string it returns. A Proc that takes one argument receives the mailer. A host that sets `from:` to a lambda can leave `mail_from` blank.
 
 ## 1.15.0
 
