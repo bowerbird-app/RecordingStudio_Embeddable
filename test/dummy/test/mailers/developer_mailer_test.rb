@@ -102,6 +102,46 @@ class DeveloperMailerTest < ActionMailer::TestCase
     ApplicationMailer.default from: "from@example.com"
   end
 
+  test "blank mail_from calls a callable ActionMailer default from" do
+    previous_from = ActionMailer::Base.default[:from]
+    RecordingStudioEmbeddable.configuration.mail_from = nil
+    ActionMailer::Base.default from: -> { "Host <no-reply@example.com>" }
+
+    mail = RecordingStudioEmbeddable::DeveloperMailer.embed_code(
+      to: "dev@example.com",
+      title: "Press kit",
+      instructions: "Paste it.",
+      embed_code: "<iframe src=\"https://embeds.example.com/x\"></iframe>",
+      sender_name: "Ada"
+    )
+
+    assert_equal ["no-reply@example.com"], mail.from
+  ensure
+    ActionMailer::Base.default from: previous_from
+  end
+
+  test "callable mail_from is evaluated and receives the mailer" do
+    previous_from = ActionMailer::Base.default[:from]
+    ActionMailer::Base.default from: -> { "Host <no-reply@example.com>" }
+    RecordingStudioEmbeddable.configuration.mail_from = lambda { |mailer|
+      raise "expected the mailer" unless mailer.is_a?(RecordingStudioEmbeddable::DeveloperMailer)
+
+      "Embeds <embeds@host.example>"
+    }
+
+    mail = RecordingStudioEmbeddable::DeveloperMailer.embed_code(
+      to: "dev@example.com",
+      title: "Press kit",
+      instructions: "Paste it.",
+      embed_code: "<iframe src=\"https://embeds.example.com/x\"></iframe>",
+      sender_name: "Ada"
+    )
+
+    assert_equal ["embeds@host.example"], mail.from
+  ensure
+    ActionMailer::Base.default from: previous_from
+  end
+
   test "blank mail_from uses ActionMailer::Base default not ApplicationMailer" do
     RecordingStudioEmbeddable.configuration.mail_from = nil
     ActionMailer::Base.default from: "base@example.com"

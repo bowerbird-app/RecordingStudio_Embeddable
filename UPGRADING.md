@@ -1,5 +1,11 @@
 # Upgrading Recording Studio Embeddable
 
+## 1.15.3
+
+Bump `recording_studio_embeddable` to `1.15.3`. No migration.
+
+Send to developer calls a callable `config.mail_from` or `ActionMailer::Base.default[:from]` and uses the string it returns. A Proc that takes one argument receives the mailer. A host that sets `from:` to a lambda can leave `mail_from` blank.
+
 ## 1.15.0
 
 Bump `recording_studio_embeddable` to `1.15.0`. No migration.

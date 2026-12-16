@@ -1,5 +1,9 @@
 # Migration notes
 
+## 1.15.3 — callable from address
+
+No schema change. Pin `recording_studio_embeddable` `1.15.3`. Send to developer calls a callable `config.mail_from` or `ActionMailer::Base.default[:from]` and uses the string it returns. A Proc that takes one argument receives the mailer.
+
 ## 1.15.0 — send to developer
 
 No schema change. Pin `recording_studio_embeddable` `1.15.0`. Configure Action Mailer (`ActionMailer::Base.default[:from]`). Optional `config.mail_from`, `config.send_to_developer_rate_limit`, and `config.send_to_developer_rate_limit_window`. Production needs a real `Rails.cache`. See [UPGRADING.md](UPGRADING.md).

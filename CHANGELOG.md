@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.3] - 2026-12-16
+
+### Fixed
+- Send to developer evaluates a callable `config.mail_from` and a callable `ActionMailer::Base.default[:from]`. Action Mailer calls only one Proc, so a host lambda was left as the From address and SMTP rejected it (`501 5.1.7 Bad sender address syntax`).
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.15.3`. No migration.
+- A callable from address is called and must return a string. A Proc that takes one argument receives the mailer.
+
 ## [1.15.2] - 2026-12-14
 
 ### Changed

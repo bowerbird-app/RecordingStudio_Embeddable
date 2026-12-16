@@ -20,7 +20,8 @@ RecordingStudioEmbeddable.configure do |config|
   # Rails.application.routes.default_url_options, then
   # action_mailer.default_url_options.
   config.public_url_host = nil
-  # From address for Send to developer. Blank uses ActionMailer::Base.default[:from].
+  # From address for Send to developer. A callable must return a string.
+  # Blank uses ActionMailer::Base.default[:from], and a callable there is called too.
   config.mail_from = nil
   # Sends per signed-in actor per window. The gem does not store recipients.
   # Production needs a real Rails.cache. NullStore allows every send.
