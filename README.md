@@ -382,7 +382,7 @@ Common settings include:
 - `artifacts_enabled` (default `false`) — host-wide Artifacts/CDN switch
 - `embed_url_strategy` (`:dedicated` / `:cdn`) — used when Artifacts is enabled
 - `public_url_host` (default `nil`) — origin for Rails-mount `embed_code` / `embed_public_url` when the caller does not pass `host:`. A host (`featuredin.press`) or a full origin (`https://featuredin.press`) is fine. Protocol and non-default port are kept. Blank falls through to `Rails.application.routes.default_url_options`, then `Rails.application.config.action_mailer.default_url_options`. With none of those, the iframe `src` stays the relative `/recording_studio_embeddable/embeds/:token` path. CDN Artifacts URLs ignore this setting.
-- `mail_from` (default `nil`) — from address for Send to developer. Blank uses `ActionMailer::Base.default[:from]`.
+- `mail_from` (default `nil`) — from address for Send to developer. A callable is called and must return a string. Blank uses `ActionMailer::Base.default[:from]`, and a callable there is called the same way. A Proc that takes one argument receives the mailer.
 - `send_to_developer_rate_limit` (default 10) and `send_to_developer_rate_limit_window` (default 3600) — sends per signed-in actor per window. `0` turns the limit off. The gem does not store recipients. `NullStore` and a nil `Rails.cache` allow every send. Production needs a store that counts.
 - `allowed_embedder_domains` and `blocked_embedder_domains`
 - `require_domain_allowlist` and `allow_any_domain`
@@ -424,8 +424,8 @@ Send to developer uses this gem's `DeveloperMailer` and `deliver_later`. The hos
 
 1. Set `config.action_mailer.delivery_method` (and SMTP or the adapter you use).
 2. Set `config.action_mailer.default_url_options` so links and iframe URLs can be absolute. Rails-mount iframe URLs also use `config.public_url_host` (same lookup as 1.9.2).
-3. Set `ActionMailer::Base.default[:from]`.
-4. Leave `RecordingStudioEmbeddable.configuration.mail_from` blank to use that from address. Set it only when this gem should send from a different address.
+3. Set `ActionMailer::Base.default[:from]` to a string, or to a callable that returns a string. A Proc that takes one argument receives the mailer.
+4. Leave `RecordingStudioEmbeddable.configuration.mail_from` blank to use that from address. Set a string, or a callable that returns a string, when this gem should send from a different address.
 
 The gem does not store recipients. The address can appear in the normal Action Mailer delivery log. The `deliver_later` job does not log arguments, so the address is not in the ActiveJob log. Production rate limits need a real `Rails.cache` store. `NullStore` allows every send.
 

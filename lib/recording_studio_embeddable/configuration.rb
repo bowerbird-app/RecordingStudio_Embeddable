@@ -155,7 +155,8 @@ module RecordingStudioEmbeddable
       # Protocol + host for Rails-mount embed_code / embed_public_url when the
       # caller does not pass host:. Blank falls through to Rails URL options.
       @public_url_host = nil
-      # From address for Send to developer. Blank uses the host ActionMailer default.
+      # From address for Send to developer. A callable is called and must return
+      # a string. Blank uses the host ActionMailer default, including a callable.
       @mail_from = nil
       @send_to_developer_rate_limit = 10
       @send_to_developer_rate_limit_window = 3600
