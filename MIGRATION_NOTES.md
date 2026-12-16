@@ -1,5 +1,9 @@
 # Migration notes
 
+## 1.15.3 — page background and Style swatch defaults
+
+No schema change. Pin `recording_studio_embeddable` `1.15.3`. The embed layout uses `--surface-page-background-color`. Style ColorSwatch defaults come from resolved theme tokens or the field's FlatPack CSS variable. See [UPGRADING.md](UPGRADING.md).
+
 ## 1.15.0 — send to developer
 
 No schema change. Pin `recording_studio_embeddable` `1.15.0`. Configure Action Mailer (`ActionMailer::Base.default[:from]`). Optional `config.mail_from`, `config.send_to_developer_rate_limit`, and `config.send_to_developer_rate_limit_window`. Production needs a real `Rails.cache`. See [UPGRADING.md](UPGRADING.md).

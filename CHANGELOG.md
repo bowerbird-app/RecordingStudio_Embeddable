@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.3] - 2026-12-16
+
+### Changed
+- Public embed layout paints the page with FlatPack `--surface-page-background-color`, so `--surface-background-color` stays on cards, inputs, and other surfaces.
+- Style ColorSwatch with no branding colour, recordable default, or resolved token uses that field's FlatPack CSS variable (`var(--…)`) instead of `#000000`.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.15.3`. No migration.
+- Embed HTML that used the layout page fill as a card colour will show the theme page background. Map a colour field to `--surface-page-background-color` when the page fill should stay customisable.
+
 ## [1.15.2] - 2026-12-14
 
 ### Changed

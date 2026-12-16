@@ -50,15 +50,14 @@ Supported field metadata:
 
 These variables map cleanly to embed customization and already fit the engine layouts and dummy examples:
 
-- `--surface-background-color`
+- `--surface-page-background-color` — public embed layout page fill (not cards, inputs, or other surfaces)
+- `--surface-background-color` — cards, inputs, and other component surfaces
 - `--surface-content-color`
 - `--surface-muted-content-color`
 - `--surface-border-color`
 - `--color-primary`
 
 These are useful supporting FlatPack variables when your embed templates need them:
-
-- `--surface-page-background-color`
 - `--surface-muted-background-color`
 - `--surface-border-hover-color`
 - `--color-primary-hover`
@@ -143,6 +142,7 @@ Style owns fonts, colours, and embed width (not domains).
 - Colour names, the font name, and Width are tooltip-only (no label under the circle). The width Button composes `FlatPack::Tooltip::Component` (`text: "Width"`).
 - Clicking a colour circle opens the native colour picker; clicking FontSwatch opens its FlatPack Popover menu (tooltip hides while open).
 - Save posts ColorSwatch colour inputs and FontSwatch’s hidden `name` with the form (`embed[appearance][...]`).
+- ColorSwatch uses a saved colour, then inherited/resolved theme tokens, then the recordable default. When none of those are set, it paints `var(--…)` from the field's declared FlatPack CSS variable. It does not fall back to `#000000`.
 - A live embed preview iframe sits in the column beside the controls (management preview). There is no separate Preview button on this screen. The Preview tab is its own screen.
 - Width is a round FlatPack `Button` in that wrapping row. It opens a FlatPack `Popover` titled Width (heading in the popover content) with FlatPack `Tabs` (`variant: :underline`) for Auto (`100%` fill, no field) and Custom (one `TextInput` with help_text `% or px`). There is no Width field under the preview. Height is always `auto` (no height field). Style save posts `embed[sizing][width]` and `embed[sizing][height]=auto`. The snippet and live preview use `style="width:…"` with `max-width: 100%`.
 - Padding, radius, and other non-font fields are not shown on this screen.

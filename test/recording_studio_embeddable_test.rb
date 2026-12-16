@@ -129,7 +129,7 @@ class RecordingStudioEmbeddableTest < Minitest::Test
   end
 
   def test_version_and_engine_are_renamed
-    assert_equal "1.15.2", RecordingStudioEmbeddable::VERSION
+    assert_equal "1.15.3", RecordingStudioEmbeddable::VERSION
     assert_equal RecordingStudioEmbeddable, RecordingStudioEmbeddable::Engine.railtie_namespace
   end
 
@@ -808,6 +808,8 @@ class RecordingStudioEmbeddableTest < Minitest::Test
 
     assert_includes source, '<html data-theme="rounded">'
     refute_includes source, "recording_studio/default_layout"
+    assert_includes source, "background: var(--surface-page-background-color, transparent);"
+    refute_includes source, "background: var(--surface-background-color, transparent);"
   end
 
   def test_dummy_home_uses_flatpack_dropdown_actions
@@ -959,7 +961,12 @@ class RecordingStudioEmbeddableTest < Minitest::Test
     assert_includes styling, 'data-controller~="flat-pack--color-swatch"'
     assert_includes styling, 'data-controller~="flat-pack--font-swatch"'
     assert_includes styling, 'new CustomEvent("color-swatch:reset"'
-    assert_includes styling, "detail: {value: defaultColor}"
+    assert_includes styling, "{value: defaultColor}"
+    refute_includes styling, '"#000000"'
+    assert_includes styling, 'theme_color = css_variable.present? ? "var(#{css_variable})" : nil'
+    assert_includes styling, "starting_color.presence || resolved_value.presence || theme_color"
+    assert_includes styling, "resolved_value.presence || default_value.presence || theme_color"
+    refute_includes styling, '|| "#000000"'
     assert_includes styling, 'new CustomEvent("font-swatch:reset"'
     assert_includes styling, "detail: {value: defaultFont}"
     refute_includes styling, "querySelector('input[type=\"color\"]')"
