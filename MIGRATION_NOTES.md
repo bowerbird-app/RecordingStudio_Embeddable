@@ -1,5 +1,9 @@
 # Migration notes
 
+## 1.15.4 — page background and Style swatch defaults
+
+No schema change. Pin `recording_studio_embeddable` `1.15.4` and `flat_pack` `>= 0.5.2` (git tag `v0.5.2`). The embed layout uses `--surface-page-background-color`. Style ColorSwatch defaults come from resolved theme tokens or the field's FlatPack CSS variable. Style Width is a round `lg` FlatPack Button. See [UPGRADING.md](UPGRADING.md).
+
 ## 1.15.3 — callable from address
 
 No schema change. Pin `recording_studio_embeddable` `1.15.3`. Send to developer calls a callable `config.mail_from` or `ActionMailer::Base.default[:from]` and uses the string it returns. A Proc that takes one argument receives the mailer.

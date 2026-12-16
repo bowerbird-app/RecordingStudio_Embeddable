@@ -71,6 +71,8 @@ class PublicEmbedAllowedTest < ActionDispatch::IntegrationTest
     end
     assert_response :success
     assert_includes response.body, @page.recordable.title
+    assert_includes response.body, "background: var(--surface-page-background-color, transparent);"
+    refute_includes response.body, "background: var(--surface-background-color, transparent);"
 
     get launcher_path, headers: @headers
     assert_response :success

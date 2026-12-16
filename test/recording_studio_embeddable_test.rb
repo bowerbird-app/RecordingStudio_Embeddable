@@ -129,13 +129,13 @@ class RecordingStudioEmbeddableTest < Minitest::Test
   end
 
   def test_version_and_engine_are_renamed
-    assert_equal "1.15.3", RecordingStudioEmbeddable::VERSION
+    assert_equal "1.15.4", RecordingStudioEmbeddable::VERSION
     assert_equal RecordingStudioEmbeddable, RecordingStudioEmbeddable::Engine.railtie_namespace
   end
 
   def test_development_pins_keep_the_accessible_gemspec_floor
     assert_equal "7.8.0", Gem.loaded_specs.fetch("recording_studio").version.to_s
-    assert_equal "0.2.0", Gem.loaded_specs.fetch("flat_pack").version.to_s
+    assert_equal "0.5.2", Gem.loaded_specs.fetch("flat_pack").version.to_s
     assert_equal "0.58.0", Gem.loaded_specs.fetch("recording_studio_accessible").version.to_s
     assert_equal "0.10.0", Gem.loaded_specs.fetch("recording_studio_metrics").version.to_s
     assert_equal "0.6.0", Gem.loaded_specs.fetch("recording_studio_artifacts").version.to_s
@@ -808,6 +808,8 @@ class RecordingStudioEmbeddableTest < Minitest::Test
 
     assert_includes source, '<html data-theme="rounded">'
     refute_includes source, "recording_studio/default_layout"
+    assert_includes source, "background: var(--surface-page-background-color, transparent);"
+    refute_includes source, "background: var(--surface-background-color, transparent);"
   end
 
   def test_dummy_home_uses_flatpack_dropdown_actions
@@ -932,7 +934,11 @@ class RecordingStudioEmbeddableTest < Minitest::Test
     assert_includes styling, 'id: "embed-width-trigger"'
     assert_includes styling, 'icon: "arrows-right-left"'
     assert_includes styling, "icon_only: true"
-    assert_includes styling, 'class: "rounded-full"'
+    assert_includes styling, "round: true"
+    assert_includes styling, "size: :lg"
+    assert_equal 3, styling.scan("size: :lg").size
+    refute_includes styling, 'class: "rounded-full"'
+    refute_includes styling, "rounded-full"
     assert_includes styling, 'default: "Width"'
     assert_includes styling, "FlatPack::Notice::Component.new("
     assert_includes styling, "style: :info"
@@ -959,7 +965,12 @@ class RecordingStudioEmbeddableTest < Minitest::Test
     assert_includes styling, 'data-controller~="flat-pack--color-swatch"'
     assert_includes styling, 'data-controller~="flat-pack--font-swatch"'
     assert_includes styling, 'new CustomEvent("color-swatch:reset"'
-    assert_includes styling, "detail: {value: defaultColor}"
+    assert_includes styling, "{value: defaultColor}"
+    refute_includes styling, '"#000000"'
+    assert_includes styling, 'theme_color = css_variable.present? ? "var(#{css_variable})" : nil'
+    assert_includes styling, "starting_color.presence || resolved_value.presence || theme_color"
+    assert_includes styling, "resolved_value.presence || default_value.presence || theme_color"
+    refute_includes styling, '|| "#000000"'
     assert_includes styling, 'new CustomEvent("font-swatch:reset"'
     assert_includes styling, "detail: {value: defaultFont}"
     refute_includes styling, "querySelector('input[type=\"color\"]')"

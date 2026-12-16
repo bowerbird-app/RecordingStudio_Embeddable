@@ -127,6 +127,46 @@ class EmbedManagementModalTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "style color swatches without branding use theme css variables not black" do
+    previous_resolver = RecordingStudioEmbeddable.configuration.theme_resolver
+    original_defaults = RecordingStudioEmbeddable::Styling::RecordableDefaults.method(:call)
+    RecordingStudioEmbeddable.configuration.theme_resolver = nil
+    RecordingStudioEmbeddable::Styling::RecordableDefaults.define_singleton_method(:call) do |recording:|
+      original_defaults.call(recording: recording).merge(defaults: {})
+    end
+
+    begin
+      get recording_studio_embeddable.styling_management_embed_path(@page_embed)
+
+      assert_response :success
+      assert_select "[data-default-color='#000000']", count: 0
+      assert_select "[data-default-color='var(--surface-background-color)']"
+      assert_select "[data-default-color='var(--surface-content-color)']"
+      assert_select "[data-default-color='var(--color-primary)']"
+      assert_includes response.body, "background-color: var(--surface-background-color)"
+      assert_includes response.body, "background-color: var(--surface-content-color)"
+      assert_includes response.body, "background-color: var(--color-primary)"
+    ensure
+      RecordingStudioEmbeddable::Styling::RecordableDefaults.define_singleton_method(:call, original_defaults)
+      RecordingStudioEmbeddable.configuration.theme_resolver = previous_resolver
+    end
+  end
+
+  test "style width trigger is a round lg FlatPack button matching lg swatches" do
+    get recording_studio_embeddable.styling_management_embed_path(@page_embed)
+
+    assert_response :success
+    trigger = css_select("#embed-width-trigger").first
+    assert trigger, "expected #embed-width-trigger"
+    classes = trigger["class"].to_s
+    assert_includes classes, "button-round-size-lg"
+    refute_includes classes, "rounded-full"
+    assert_includes response.body, "h-[var(--button-round-size-lg)]"
+    assert_includes response.body, "w-[var(--button-round-size-lg)]"
+    assert_select "[data-controller~='flat-pack--color-swatch']"
+    assert_select "[data-controller~='flat-pack--font-swatch']"
+  end
+
   test "style font swatch reset uses the kit event" do
     get recording_studio_embeddable.styling_management_embed_path(@page_embed)
 

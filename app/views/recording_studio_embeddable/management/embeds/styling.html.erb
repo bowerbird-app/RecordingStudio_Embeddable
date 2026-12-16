@@ -144,8 +144,8 @@
               icon_only: true,
               style: :secondary,
               size: :lg,
+              round: true,
               type: "button",
-              class: "rounded-full",
               id: "embed-width-trigger",
               disabled: swatch_disabled,
               aria: { label: width_label, expanded: false, haspopup: "dialog" },
@@ -160,11 +160,14 @@
             <% inherited_value = inherited_theme[field_name].to_s.strip %>
             <% default_value = @recordable_style_defaults[field_name].to_s.strip %>
             <% starting_color = inherited_value.presence || default_value.presence %>
+            <% css_variable = definition[:css_variable].to_s.strip %>
+            <% theme_color = css_variable.present? ? "var(#{css_variable})" : nil %>
             <% display_color = if colour_fields_named
-                 current_value.presence || starting_color.presence || resolved_value.presence || "#000000"
+                 current_value.presence || starting_color.presence || resolved_value.presence || theme_color
                else
-                 inherited_value.presence || resolved_value.presence || default_value.presence || "#000000"
+                 inherited_value.presence || resolved_value.presence || default_value.presence || theme_color
                end %>
+            <% next if display_color.blank? %>
             <% reset_color = if current_value.present? && colour_fields_named
                  resolved_value.presence || starting_color.presence || display_color
                else
@@ -362,7 +365,10 @@
           const defaultColor = root.dataset.defaultColor;
           if (!defaultColor) return;
 
-          root.dispatchEvent(new CustomEvent("color-swatch:reset", {detail: {value: defaultColor}}));
+          const resetDetail = /^#[0-9A-Fa-f]{6}$/.test(defaultColor)
+            ? {value: defaultColor}
+            : {};
+          root.dispatchEvent(new CustomEvent("color-swatch:reset", {detail: resetDetail}));
         });
 
         form.querySelectorAll('[data-controller~="flat-pack--font-swatch"]').forEach((root) => {

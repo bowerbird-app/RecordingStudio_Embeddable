@@ -1,5 +1,15 @@
 # Upgrading Recording Studio Embeddable
 
+## 1.15.4
+
+Bump `recording_studio_embeddable` to `1.15.4`. No migration.
+
+Pin `flat_pack` `>= 0.5.2` (git tag `v0.5.2`). Style Width is `round: true` `size: :lg`. `:lg` ColorSwatch and FontSwatch use `--button-round-size-lg`.
+
+The public embed layout fills the page with `--surface-page-background-color`. `--surface-background-color` is left for cards, inputs, and other surfaces. Hosts that want a customisable page fill should declare that colour against `--surface-page-background-color`.
+
+On Style, a ColorSwatch with no branding token or recordable default paints `var(--…)` from the field's declared FlatPack variable. It does not fall back to `#000000`.
+
 ## 1.15.3
 
 Bump `recording_studio_embeddable` to `1.15.3`. No migration.
