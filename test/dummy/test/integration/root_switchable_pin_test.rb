@@ -12,7 +12,7 @@ class RootSwitchablePinTest < ActiveSupport::TestCase
     assert_equal "1.29.0", RecordingStudioApi::VERSION
     assert_equal "6.1.0", RecordingStudioMoveable::VERSION
     assert_equal "0.5.0", RecordingStudioIcons::VERSION
-    assert_equal "0.2.0", FlatPack::VERSION
+    assert_equal "0.5.2", FlatPack::VERSION
     assert_equal "0.6.0", RecordingStudioArtifacts::VERSION
     assert_equal "0.34.0", RecordingStudioAttachable::VERSION
     assert_equal "0.8.0", RecordingStudioCache::VERSION

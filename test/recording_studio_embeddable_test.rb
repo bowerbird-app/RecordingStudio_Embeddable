@@ -135,7 +135,7 @@ class RecordingStudioEmbeddableTest < Minitest::Test
 
   def test_development_pins_keep_the_accessible_gemspec_floor
     assert_equal "7.8.0", Gem.loaded_specs.fetch("recording_studio").version.to_s
-    assert_equal "0.2.0", Gem.loaded_specs.fetch("flat_pack").version.to_s
+    assert_equal "0.5.2", Gem.loaded_specs.fetch("flat_pack").version.to_s
     assert_equal "0.58.0", Gem.loaded_specs.fetch("recording_studio_accessible").version.to_s
     assert_equal "0.10.0", Gem.loaded_specs.fetch("recording_studio_metrics").version.to_s
     assert_equal "0.6.0", Gem.loaded_specs.fetch("recording_studio_artifacts").version.to_s
@@ -934,7 +934,11 @@ class RecordingStudioEmbeddableTest < Minitest::Test
     assert_includes styling, 'id: "embed-width-trigger"'
     assert_includes styling, 'icon: "arrows-right-left"'
     assert_includes styling, "icon_only: true"
-    assert_includes styling, 'class: "rounded-full"'
+    assert_includes styling, "round: true"
+    assert_includes styling, "size: :lg"
+    assert_equal 3, styling.scan("size: :lg").size
+    refute_includes styling, 'class: "rounded-full"'
+    refute_includes styling, "rounded-full"
     assert_includes styling, 'default: "Width"'
     assert_includes styling, "FlatPack::Notice::Component.new("
     assert_includes styling, "style: :info"

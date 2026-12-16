@@ -152,6 +152,21 @@ class EmbedManagementModalTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "style width trigger is a round lg FlatPack button matching lg swatches" do
+    get recording_studio_embeddable.styling_management_embed_path(@page_embed)
+
+    assert_response :success
+    trigger = css_select("#embed-width-trigger").first
+    assert trigger, "expected #embed-width-trigger"
+    classes = trigger["class"].to_s
+    assert_includes classes, "button-round-size-lg"
+    refute_includes classes, "rounded-full"
+    assert_includes response.body, "h-[var(--button-round-size-lg)]"
+    assert_includes response.body, "w-[var(--button-round-size-lg)]"
+    assert_select "[data-controller~='flat-pack--color-swatch']"
+    assert_select "[data-controller~='flat-pack--font-swatch']"
+  end
+
   test "style font swatch reset uses the kit event" do
     get recording_studio_embeddable.styling_management_embed_path(@page_embed)
 

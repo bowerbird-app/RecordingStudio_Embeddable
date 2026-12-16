@@ -144,7 +144,7 @@ Style owns fonts, colours, and embed width (not domains).
 - Save posts ColorSwatch colour inputs and FontSwatch’s hidden `name` with the form (`embed[appearance][...]`).
 - ColorSwatch uses a saved colour, then inherited/resolved theme tokens, then the recordable default. When none of those are set, it paints `var(--…)` from the field's declared FlatPack CSS variable. It does not fall back to `#000000`.
 - A live embed preview iframe sits in the column beside the controls (management preview). There is no separate Preview button on this screen. The Preview tab is its own screen.
-- Width is a round FlatPack `Button` in that wrapping row. It opens a FlatPack `Popover` titled Width (heading in the popover content) with FlatPack `Tabs` (`variant: :underline`) for Auto (`100%` fill, no field) and Custom (one `TextInput` with help_text `% or px`). There is no Width field under the preview. Height is always `auto` (no height field). Style save posts `embed[sizing][width]` and `embed[sizing][height]=auto`. The snippet and live preview use `style="width:…"` with `max-width: 100%`.
+- Width is a FlatPack `Button` (`round: true`, `size: :lg`) in that wrapping row. `:lg` ColorSwatch and FontSwatch use the same `--button-round-size-lg` token. It opens a FlatPack `Popover` titled Width (heading in the popover content) with FlatPack `Tabs` (`variant: :underline`) for Auto (`100%` fill, no field) and Custom (one `TextInput` with help_text `% or px`). There is no Width field under the preview. Height is always `auto` (no height field). Style save posts `embed[sizing][width]` and `embed[sizing][height]=auto`. The snippet and live preview use `style="width:…"` with `max-width: 100%`.
 - Padding, radius, and other non-font fields are not shown on this screen.
 - When the type is `:choice`, a FlatPack `Select` labelled Style offers "Match {label}" and "Custom". A new embed matches the source. Match shows that dropdown and Save. Custom adds the font picker, colour swatches, and width control, then Save and Reset. The swatches are prefilled from the inherited colours when none are saved. The switch is client-side. Locked (`:inherit`) is one line, "Styled by the {label}." `:custom` is the font, swatches, width, Save, and Reset, with no dropdown.
 - Save and Reset are separate FlatPack Buttons in one row (Save primary).
@@ -156,7 +156,7 @@ Settings owns allowed/blocked domains and Save. Width and height are not edited 
 
 `enable_embed` can set those same Style and Settings values in one API call. The body fields are `style_source`, `font`, `colours`, `width`, `allowed_embedder_domains`, and `blocked_embedder_domains`. Colours and fonts go through `ValidateOverrides`. Width goes through `WidthMode.stored_width`. Domains use the same host cleanup as Settings, then `DomainPolicy.valid_domain?`. An empty body only turns embedding on. A rejected field saves nothing. With `recording_studio_api` 1.29.0 or newer, the published contract includes `style_source` only when the type declares `embed_style_source: :choice`, `font` only when `font_family` is declared, and `colours` with exactly the declared colour keys. `width` and both domain lists are included for every embeddable type.
 
-Require FlatPack `~> 0.1.198` (GitHub tag `v0.1.198`) for `FlatPack::ColorSwatch::Component`, `FlatPack::FontSwatch::Component`, `FlatPack::Button::Component`, and `FlatPack::Popover::Component`.
+Require FlatPack `>= 0.5.2` (GitHub tag `v0.5.2`) for `:lg` ColorSwatch, FontSwatch, and round Button sharing `--button-round-size-lg`.
 
 Example composition:
 
@@ -179,8 +179,8 @@ Example composition:
       icon_only: true,
       style: :secondary,
       size: :lg,
+      round: true,
       type: "button",
-      class: "rounded-full",
       id: "embed-width-trigger",
       aria: { label: "Width" }
     ) %>

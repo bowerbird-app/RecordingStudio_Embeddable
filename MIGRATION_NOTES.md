@@ -2,7 +2,7 @@
 
 ## 1.15.3 — page background and Style swatch defaults
 
-No schema change. Pin `recording_studio_embeddable` `1.15.3`. The embed layout uses `--surface-page-background-color`. Style ColorSwatch defaults come from resolved theme tokens or the field's FlatPack CSS variable. See [UPGRADING.md](UPGRADING.md).
+No schema change. Pin `recording_studio_embeddable` `1.15.3` and `flat_pack` `>= 0.5.2` (git tag `v0.5.2`). The embed layout uses `--surface-page-background-color`. Style ColorSwatch defaults come from resolved theme tokens or the field's FlatPack CSS variable. Style Width is a round `lg` FlatPack Button. See [UPGRADING.md](UPGRADING.md).
 
 ## 1.15.0 — send to developer
 
