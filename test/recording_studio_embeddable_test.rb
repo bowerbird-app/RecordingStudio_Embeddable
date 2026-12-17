@@ -129,7 +129,7 @@ class RecordingStudioEmbeddableTest < Minitest::Test
   end
 
   def test_version_and_engine_are_renamed
-    assert_equal "1.15.4", RecordingStudioEmbeddable::VERSION
+    assert_equal "1.15.5", RecordingStudioEmbeddable::VERSION
     assert_equal RecordingStudioEmbeddable, RecordingStudioEmbeddable::Engine.railtie_namespace
   end
 
@@ -522,6 +522,12 @@ class RecordingStudioEmbeddableTest < Minitest::Test
       File.expand_path("../app/views/layouts/recording_studio_embeddable/management_modal.html.erb", __dir__)
     )
     assert_includes modal_layout, "page_nav_button_group("
+    assert_includes modal_layout, "primary: { style: :ghost, size: :md }"
+    assert_includes modal_layout, "secondary: { style: :ghost, size: :md }"
+    assert_includes modal_layout, "destructive: { style: :ghost, size: :md }"
+    refute_includes modal_layout, "size: :sm"
+    refute_includes helper, "size: :sm"
+    refute_includes helper, "Ghost sm"
     refute_includes nav, "recording_studio_embeddable_management_tab_style"
     refute_includes nav, "recording_studio_embeddable_management_preview_data"
     refute_includes nav, "style: :primary"

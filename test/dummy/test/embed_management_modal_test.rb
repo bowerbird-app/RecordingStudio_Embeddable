@@ -279,6 +279,22 @@ class EmbedManagementModalTest < ActionDispatch::IntegrationTest
     assert_select "[data-fp-style=primary]", text: "Save changes", count: 1
   end
 
+  test "modal section tabs render at medium size" do
+    get recording_studio_embeddable.floating_management_embed_path(@widget_embed),
+        headers: frame_headers
+
+    assert_modal_frame
+    [ "Embed", "Preview", "Style", "Chat button", "Settings", "Stats" ].each do |label|
+      nodes = css_select(".fp-button-group-menu__row a, .fp-button-group-menu__row button").select do |node|
+        node.text.strip == label
+      end
+      assert_equal 1, nodes.size, "expected one section tab #{label.inspect}"
+      classes = nodes.first["class"].to_s
+      assert_includes classes, "fp-control-size-md", label
+      refute_includes classes, "fp-control-size-sm", label
+    end
+  end
+
   test "floating screen renders in the modal frame" do
     get recording_studio_embeddable.floating_management_embed_path(@widget_embed),
         headers: frame_headers

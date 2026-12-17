@@ -68,15 +68,14 @@ module RecordingStudioEmbeddable
   end
 
   module ManagementSectionNav
-    # Ghost sm matches the default layout's page_nav_button_group styles.
+    # Ghost matches the modal layout page_nav_button_group styles.
     # register_page_nav passes a component through unchanged, so current and
-    # disabled have to be set here.
+    # disabled have to be set here. Size stays off so the Button default is md.
     def recording_studio_embeddable_management_section_button(screen:, text:, disabled: false, locked: false)
       options = {
         text: text,
         href: (disabled ? nil : recording_studio_embeddable_management_screen_path(@embed, screen)),
         style: :ghost,
-        size: :sm,
         current: recording_studio_embeddable_management_tab_active?(screen),
         data: recording_studio_embeddable_management_tab_data,
         disabled: disabled

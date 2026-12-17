@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.5] - 2026-12-17
+
+### Fixed
+- Management modal top nav and section tabs use FlatPack button size `:md`. FlatPack 0.3.8 made `:sm` smaller, and these tabs were still `:sm`.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.15.5`. No migration.
+- Visual only. Those nav buttons render at medium size. Stats filters, form Apply buttons, admin badges, loading text, and the modal size stay small.
+
 ## [1.15.4] - 2026-12-16
 
 ### Changed
