@@ -190,6 +190,7 @@ class FloatingManagementTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Hello widget"
     refute_includes response.body, "Template is missing"
     refute_includes response.body, RecordingStudioEmbeddable::MANAGEMENT_FRAME_ID
+    refute_includes response.body, RecordingStudioEmbeddable::MANAGEMENT_SCREEN_FRAME_ID
   end
 
   test "an unset position renders bottom right" do

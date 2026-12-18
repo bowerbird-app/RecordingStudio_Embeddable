@@ -116,8 +116,13 @@ class ManagementRecordingEmbedTest < ActionDispatch::IntegrationTest
 
     get management_path(@page),
         params: { tab: "stats" },
-        headers: { "Turbo-Frame" => RecordingStudioEmbeddable::MANAGEMENT_FRAME_ID }
+        headers: { "Turbo-Frame" => RecordingStudioEmbeddable::MANAGEMENT_SCREEN_FRAME_ID }
     assert_redirected_to recording_studio_embeddable.stats_management_embed_path(embed, variant: "modal")
+
+    get management_path(@page),
+        params: { tab: "preview" },
+        headers: { "Turbo-Frame" => RecordingStudioEmbeddable::MANAGEMENT_FRAME_ID }
+    assert_redirected_to recording_studio_embeddable.preview_management_embed_path(embed, variant: "modal")
   end
 
   test "prefetch requests do not create an embed" do

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.6] - 2026-12-18
+
+### Changed
+- Embed management modal is a FlatPack navigable screen. Section pills (Embed, Preview, Style, Launcher, Settings, Stats) render in `data-fp-screen-header-actions` and sit on the same header row as Close. The shared shell uses a fragment `src` until a trigger sets the screen frame (`recording-studio-embeddable-management-screen`). Full-page management screens are unchanged.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.15.6`. No migration.
+- Modal tab links and forms target Turbo Frame `recording-studio-embeddable-management-screen`. A request for that frame (or the previous `recording_studio_embeddable_management` id) still renders the modal variant.
+
 ## [1.15.5] - 2026-12-17
 
 ### Fixed

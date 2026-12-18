@@ -1,5 +1,9 @@
 # Migration notes
 
+## 1.15.6 — navigable management modal header
+
+No schema change. Pin `recording_studio_embeddable` `1.15.6`. The embed management modal is a FlatPack navigable screen. Section pills move into the dialog header. Hosts keep calling `recording_studio_embeddable_management_modal`. See [UPGRADING.md](UPGRADING.md).
+
 ## 1.15.4 — page background and Style swatch defaults
 
 No schema change. Pin `recording_studio_embeddable` `1.15.4` and `flat_pack` `>= 0.5.2` (git tag `v0.5.2`). The embed layout uses `--surface-page-background-color`. Style ColorSwatch defaults come from resolved theme tokens or the field's FlatPack CSS variable. Style Width is a round `lg` FlatPack Button. See [UPGRADING.md](UPGRADING.md).

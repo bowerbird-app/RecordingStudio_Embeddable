@@ -129,7 +129,7 @@ class RecordingStudioEmbeddableTest < Minitest::Test
   end
 
   def test_version_and_engine_are_renamed
-    assert_equal "1.15.5", RecordingStudioEmbeddable::VERSION
+    assert_equal "1.15.6", RecordingStudioEmbeddable::VERSION
     assert_equal RecordingStudioEmbeddable, RecordingStudioEmbeddable::Engine.railtie_namespace
   end
 
@@ -512,6 +512,7 @@ class RecordingStudioEmbeddableTest < Minitest::Test
     assert_includes nav, 'default: "Style"'
     assert_includes nav, "recording_studio_embeddable_management_section_button"
     assert_includes helper, "recording_studio_embeddable_management_tab_data"
+    assert_includes helper, "MANAGEMENT_SCREEN_FRAME_ID"
     assert_includes helper, "current: recording_studio_embeddable_management_tab_active?(screen)"
     assert_includes helper, "href: (disabled ? nil :"
     assert_includes helper, "disabled: disabled"
@@ -521,10 +522,12 @@ class RecordingStudioEmbeddableTest < Minitest::Test
     modal_layout = File.read(
       File.expand_path("../app/views/layouts/recording_studio_embeddable/management_modal.html.erb", __dir__)
     )
-    assert_includes modal_layout, "page_nav_button_group("
+    assert_includes modal_layout, "flat_pack_modal_screen("
+    assert_includes modal_layout, "page_nav: true"
     assert_includes modal_layout, "primary: { style: :ghost, size: :md }"
     assert_includes modal_layout, "secondary: { style: :ghost, size: :md }"
     assert_includes modal_layout, "destructive: { style: :ghost, size: :md }"
+    refute_includes modal_layout, "flex w-full justify-end"
     refute_includes modal_layout, "size: :sm"
     refute_includes helper, "size: :sm"
     refute_includes helper, "Ghost sm"

@@ -68,7 +68,7 @@ module RecordingStudioEmbeddable
   end
 
   module ManagementSectionNav
-    # Ghost matches the modal layout page_nav_button_group styles.
+    # Ghost matches the modal screen header page_nav styles.
     # register_page_nav passes a component through unchanged, so current and
     # disabled have to be set here. Size stays off so the Button default is md.
     def recording_studio_embeddable_management_section_button(screen:, text:, disabled: false, locked: false)
@@ -117,7 +117,11 @@ module RecordingStudioEmbeddable
     end
 
     def recording_studio_embeddable_management_modal_request?
-      return true if request.headers["Turbo-Frame"].to_s == RecordingStudioEmbeddable::MANAGEMENT_FRAME_ID
+      frame = request.headers["Turbo-Frame"].to_s
+      return true if [
+        RecordingStudioEmbeddable::MANAGEMENT_SCREEN_FRAME_ID,
+        RecordingStudioEmbeddable::MANAGEMENT_FRAME_ID
+      ].include?(frame)
       return true if params[:variant].to_s == RecordingStudioEmbeddable::MODAL_VARIANT
 
       ActiveModel::Type::Boolean.new.cast(params[:modal])
@@ -147,12 +151,12 @@ module RecordingStudioEmbeddable
     def recording_studio_embeddable_management_form_data
       return {} unless recording_studio_embeddable_management_modal_request?
 
-      { turbo_frame: RecordingStudioEmbeddable::MANAGEMENT_FRAME_ID }
+      { turbo_frame: RecordingStudioEmbeddable::MANAGEMENT_SCREEN_FRAME_ID }
     end
 
     def recording_studio_embeddable_management_tab_data
       if recording_studio_embeddable_management_modal_request?
-        { turbo_frame: RecordingStudioEmbeddable::MANAGEMENT_FRAME_ID }
+        { turbo_frame: RecordingStudioEmbeddable::MANAGEMENT_SCREEN_FRAME_ID }
       else
         {}
       end

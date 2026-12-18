@@ -25,32 +25,44 @@ class EmbedManagementModalTest < ApplicationSystemTestCase
     sign_in_and_open_modals
     click_button "Page embed"
 
+    assert_pills_in_dialog_header
     within_management_frame do
       assert_selector "h1", exact_text: "Style"
       assert_selector "[data-styling-form='true'][data-live-preview-bound='true']"
-      assert_active_section "Style"
-      assert_inactive_section "Settings"
-      find("a", exact_text: "Preview").click
+    end
+    assert_active_section "Style"
+    assert_inactive_section "Settings"
+    click_management_section "Preview"
+    within_management_frame do
       assert_selector "h1", exact_text: "Preview"
-      assert_active_section "Preview"
-      find("a", exact_text: "Embed").click
-      assert_selector "h1", exact_text: "Embed"
-      assert_active_section "Embed"
-      find("a", exact_text: "Style").click
-      assert_active_section "Style"
-      click_on "Settings"
+      assert_selector "iframe[loading='eager']"
+    end
+    assert_active_section "Preview"
+    click_management_section "Embed"
+    within_management_frame { assert_selector "h1", exact_text: "Embed" }
+    assert_active_section "Embed"
+    click_management_section "Style"
+    assert_active_section "Style"
+    click_management_section "Stats"
+    within_management_frame { assert_selector "h1", exact_text: "Stats" }
+    assert_active_section "Stats"
+    click_management_section "Settings"
+    within_management_frame do
       assert_selector "h1", exact_text: "Embed settings"
-      assert_active_section "Settings"
-      assert_inactive_section "Style"
       assert_selector "[data-fp-style='primary']", exact_text: "Save changes"
       domains.fill_in with: "localhost"
       click_on "Save changes"
       assert_text "Invalid embedder domain: localhost"
       assert_text "Embed settings"
+    end
+    assert_active_section "Settings"
+    assert_inactive_section "Style"
+    within_management_frame do
       domains.fill_in with: "example.com"
       click_on "Save changes"
       assert_text "Embed settings updated."
     end
+    assert_active_section "Settings"
 
     assert_current_path embed_modals_path
     within "[role=dialog]" do
@@ -63,10 +75,11 @@ class EmbedManagementModalTest < ApplicationSystemTestCase
     sign_in_and_open_modals
     click_button "Chat button"
 
+    assert_pills_in_dialog_header
+    assert_active_section "Chat button"
+    assert_inactive_section "Style"
     within_management_frame do
       assert_text "Show the Chat button"
-      assert_active_section "Chat button"
-      assert_inactive_section "Style"
       assert_selector "iframe#embed-floating-preview"
       assert_selector "[data-action*='flat-pack--clipboard#copy']"
       choose "Bottom left"
@@ -82,8 +95,8 @@ class EmbedManagementModalTest < ApplicationSystemTestCase
     sign_in_and_open_modals
     click_button "Page embed"
 
+    click_management_section "Embed"
     within_management_frame do
-      find("a", exact_text: "Embed").click
       assert_selector "h1", exact_text: "Embed"
       assert_predicate embed_switch, :checked?
       assert_equal "true", accessible_checked
@@ -120,18 +133,33 @@ class EmbedManagementModalTest < ApplicationSystemTestCase
   end
 
   def assert_active_section(text)
-    link = find(".fp-button-group-menu__row a[aria-current='page']", exact_text: text)
+    link = find(header_actions_selector + " a[aria-current='page']", exact_text: text)
     assert_includes link[:class], "fp-button-current"
   end
 
   def assert_inactive_section(text)
-    link = find(".fp-button-group-menu__row a", exact_text: text)
+    link = find(header_actions_selector + " a", exact_text: text)
     assert_nil link["aria-current"]
     refute_includes link[:class], "fp-button-current"
   end
 
+  def click_management_section(text)
+    find(header_actions_selector + " a", exact_text: text).click
+  end
+
+  def assert_pills_in_dialog_header
+    within "[role=dialog] .flat-pack-modal__header" do
+      assert_selector "[data-flat-pack--navigable-target='headerActions'] a", text: "Embed"
+      assert_selector ".flat-pack-modal__close button"
+    end
+  end
+
+  def header_actions_selector
+    "[data-flat-pack--navigable-target='headerActions'] .fp-button-group-menu__row"
+  end
+
   def within_management_frame(&block)
-    within "##{RecordingStudioEmbeddable::MANAGEMENT_FRAME_ID}", &block
+    within "##{RecordingStudioEmbeddable::MANAGEMENT_SCREEN_FRAME_ID}", &block
   end
 
   def domains

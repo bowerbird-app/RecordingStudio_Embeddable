@@ -1,5 +1,11 @@
 # Upgrading Recording Studio Embeddable
 
+## 1.15.6
+
+Bump `recording_studio_embeddable` to `1.15.6`. No migration.
+
+The embed management modal is FlatPack `navigable: true`. Section pills sit in the dialog header next to Close. Hosts that open the modal with `recording_studio_embeddable_management_modal` do not change their call. Tab links and forms inside the modal target Turbo Frame `recording-studio-embeddable-management-screen`. Full-page management URLs are unchanged.
+
 ## 1.15.4
 
 Bump `recording_studio_embeddable` to `1.15.4`. No migration.

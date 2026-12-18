@@ -2,34 +2,40 @@
   id: RecordingStudioEmbeddable::MANAGEMENT_MODAL_ID,
   size: :"2xl",
   scroll: :page,
-  body_height_mode: :auto
-) do |modal| %>
-  <% modal.body do %>
-    <%= turbo_frame_tag RecordingStudioEmbeddable::MANAGEMENT_FRAME_ID, loading: :eager, class: "block w-full" do %>
-      <%= render FlatPack::Text::Component.new(
-        text: t("recording_studio.embeddable.management.modal.loading", default: "Loading…"),
-        size: :sm,
-        style: :muted
-      ) %>
-    <% end %>
-  <% end %>
-<% end %>
+  navigable: true,
+  src: RecordingStudioEmbeddable::MANAGEMENT_MODAL_PLACEHOLDER_SRC
+) %>
 
 <%= javascript_tag nonce: true do %>
   if (!window.recordingStudioEmbeddableManagementModal) {
     window.recordingStudioEmbeddableManagementModal = true;
+    const screenId = "<%= RecordingStudioEmbeddable::MANAGEMENT_SCREEN_FRAME_ID %>";
+    const placeholder = "<%= RecordingStudioEmbeddable::MANAGEMENT_MODAL_PLACEHOLDER_SRC %>";
+
+    const screenFrame = () => document.getElementById(screenId);
+
+    const disarmPlaceholder = () => {
+      const frame = screenFrame();
+      if (!frame) return;
+      if (frame.getAttribute("src") === placeholder) {
+        frame.removeAttribute("src");
+      }
+    };
+
+    disarmPlaceholder();
+
     document.addEventListener("click", (event) => {
       const trigger = event.target.closest("[data-recording-studio-embeddable-management-src]");
       if (!trigger) return;
 
       const src = trigger.getAttribute("data-recording-studio-embeddable-management-src");
-      const frame = document.getElementById("recording_studio_embeddable_management");
+      const frame = screenFrame();
       if (!frame || !src) return;
       if (frame.getAttribute("src") === src) {
         if (frame.hasAttribute("complete")) return;
         frame.removeAttribute("src");
       }
       frame.setAttribute("src", src);
-    });
+    }, true);
   }
 <% end %>

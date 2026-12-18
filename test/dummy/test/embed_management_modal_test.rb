@@ -36,6 +36,7 @@ class EmbedManagementModalTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "nav[aria-label='Page navigation']", count: 1
     assert_select "turbo-frame##{RecordingStudioEmbeddable::MANAGEMENT_FRAME_ID}", count: 0
+    assert_select "turbo-frame##{RecordingStudioEmbeddable::MANAGEMENT_SCREEN_FRAME_ID}", count: 0
     assert_active_section "Chat button"
     assert_inactive_section "Embed"
     assert_inactive_section "Preview"
@@ -68,6 +69,7 @@ class EmbedManagementModalTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "nav[aria-label='Page navigation']", count: 1
     assert_select "turbo-frame##{RecordingStudioEmbeddable::MANAGEMENT_FRAME_ID}", count: 0
+    assert_select "turbo-frame##{RecordingStudioEmbeddable::MANAGEMENT_SCREEN_FRAME_ID}", count: 0
     assert_includes response.body, "Style"
     refute_includes response.body, "variant=modal"
     assert_active_section "Style"
@@ -82,6 +84,7 @@ class EmbedManagementModalTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "nav[aria-label='Page navigation']", count: 1
     assert_select "turbo-frame##{RecordingStudioEmbeddable::MANAGEMENT_FRAME_ID}", count: 0
+    assert_select "turbo-frame##{RecordingStudioEmbeddable::MANAGEMENT_SCREEN_FRAME_ID}", count: 0
     assert_active_section "Embed"
     assert_inactive_section "Preview"
     assert_select "a[href=?]", recording_studio_embeddable.preview_management_embed_path(@page_embed)
@@ -186,7 +189,20 @@ class EmbedManagementModalTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "variant=modal"
     assert_includes response.body, ">Settings<"
     assert_select "a[data-turbo=false]", count: 0
-    assert_match(/data-turbo-frame="#{RecordingStudioEmbeddable::MANAGEMENT_FRAME_ID}"/, response.body)
+    assert_match(/data-turbo-frame="#{RecordingStudioEmbeddable::MANAGEMENT_SCREEN_FRAME_ID}"/, response.body)
+  end
+
+  test "locked style and stats stay in the modal header actions" do
+    get recording_studio_embeddable.styling_management_embed_path(@page_embed, lock_tabs: "1"),
+        headers: frame_headers
+
+    assert_modal_frame
+    assert_includes response.body, "Style is on paid plans."
+    assert_header_lock "Style"
+    assert_header_lock "Stats"
+    assert_select "[data-fp-screen-header-actions] a", text: "Embed"
+    assert_select "[data-fp-screen-header-actions] a", text: "Preview"
+    assert_select "[data-fp-screen-header-actions] a", text: "Settings"
   end
 
   test "variant and modal params render the modal variant without a frame header" do
@@ -210,6 +226,7 @@ class EmbedManagementModalTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "nav[aria-label='Page navigation']", count: 1
     assert_select "turbo-frame##{RecordingStudioEmbeddable::MANAGEMENT_FRAME_ID}", count: 0
+    assert_select "turbo-frame##{RecordingStudioEmbeddable::MANAGEMENT_SCREEN_FRAME_ID}", count: 0
     assert_active_section "Preview"
     assert_inactive_section "Embed"
     assert_inactive_section "Style"
@@ -222,6 +239,7 @@ class EmbedManagementModalTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, 'name="turbo-visit-control"'
     refute_includes response.body, RecordingStudioEmbeddable::MANAGEMENT_FRAME_ID
+    refute_includes response.body, RecordingStudioEmbeddable::MANAGEMENT_SCREEN_FRAME_ID
     assert_equal "frame-ancestors 'self'", response.headers["Content-Security-Policy"]
     assert_nil response.headers["X-Frame-Options"]
 
@@ -285,7 +303,7 @@ class EmbedManagementModalTest < ActionDispatch::IntegrationTest
 
     assert_modal_frame
     [ "Embed", "Preview", "Style", "Chat button", "Settings", "Stats" ].each do |label|
-      nodes = css_select(".fp-button-group-menu__row a, .fp-button-group-menu__row button").select do |node|
+      nodes = css_select("[data-fp-screen-header-actions] .fp-button-group-menu__row a, [data-fp-screen-header-actions] .fp-button-group-menu__row button").select do |node|
         node.text.strip == label
       end
       assert_equal 1, nodes.size, "expected one section tab #{label.inspect}"
@@ -342,12 +360,16 @@ class EmbedManagementModalTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "##{RecordingStudioEmbeddable::MANAGEMENT_MODAL_ID}", count: 1
-    assert_select ".flat-pack-modal__header", count: 0
-    assert_select ".flat-pack-modal__footer", count: 0
-    assert_select ".flat-pack-modal__close button", count: 1
+    assert_select ".flat-pack-modal__header", count: 1
+    assert_select ".flat-pack-modal__footer", count: 1
+    assert_select ".fp-modal__close button", minimum: 1
+    assert_select "[data-controller~='flat-pack--navigable']", count: 1
     assert_select "[data-fp-modal-scroll=page]", count: 1
     refute_includes response.body, "fp-modal-dialog-cap"
-    assert_select "turbo-frame##{RecordingStudioEmbeddable::MANAGEMENT_FRAME_ID}", count: 1
+    assert_select "turbo-frame##{RecordingStudioEmbeddable::MANAGEMENT_SCREEN_FRAME_ID}", count: 1
+    assert_select "turbo-frame##{RecordingStudioEmbeddable::MANAGEMENT_FRAME_ID}", count: 0
+    assert_includes response.body, RecordingStudioEmbeddable::MANAGEMENT_MODAL_PLACEHOLDER_SRC
+    assert_includes response.body, RecordingStudioEmbeddable::MANAGEMENT_SCREEN_FRAME_ID
     assert_select "[data-recording-studio-embeddable-management-src]", count: 2
     assert_select "button", text: "Page embed"
     assert_select "button", text: "Chat button"
@@ -370,7 +392,7 @@ class EmbedManagementModalTest < ActionDispatch::IntegrationTest
   private
 
   def frame_headers
-    { "Turbo-Frame" => RecordingStudioEmbeddable::MANAGEMENT_FRAME_ID }
+    { "Turbo-Frame" => RecordingStudioEmbeddable::MANAGEMENT_SCREEN_FRAME_ID }
   end
 
   def settings_params(domains)
@@ -401,9 +423,20 @@ class EmbedManagementModalTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "You need to publish this page before you can enable embeddable."
   end
 
+  LOCK_PATH = "M16.5 10.5V6.75"
+
+  def assert_header_lock(label)
+    node = css_select("[data-fp-screen-header-actions] a, [data-fp-screen-header-actions] button").find do |control|
+      control.text.strip == label
+    end
+    assert node, "expected #{label.inspect} in the modal header actions"
+    assert_includes node.to_s, LOCK_PATH, "expected a lock icon on #{label}"
+  end
+
   def assert_modal_frame
     assert_response :success unless response.redirect? || response.unprocessable?
-    assert_select "turbo-frame##{RecordingStudioEmbeddable::MANAGEMENT_FRAME_ID}", count: 1
+    assert_select "turbo-frame##{RecordingStudioEmbeddable::MANAGEMENT_SCREEN_FRAME_ID}", count: 1
+    assert_select "[data-fp-screen-header-actions] .fp-button-group-menu__row", minimum: 1
     assert_select "nav[aria-label='Page navigation']", count: 0
     refute_match(/<html/i, response.body)
   end
