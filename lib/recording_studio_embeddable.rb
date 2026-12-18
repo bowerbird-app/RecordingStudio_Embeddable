@@ -71,6 +71,8 @@ end
 module RecordingStudioEmbeddable
   MANAGEMENT_FRAME_ID = "recording_studio_embeddable_management"
   MANAGEMENT_MODAL_ID = "recording-studio-embeddable-management"
+  MANAGEMENT_SCREEN_FRAME_ID = "#{MANAGEMENT_MODAL_ID}-screen".freeze
+  MANAGEMENT_MODAL_PLACEHOLDER_SRC = "##{MANAGEMENT_MODAL_ID}".freeze
   SEND_TO_DEVELOPER_MODAL_ID = "recording-studio-embeddable-send-to-developer"
   MODAL_VARIANT = "modal"
 

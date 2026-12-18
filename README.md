@@ -416,7 +416,7 @@ The engine ships management screens for people who can edit a recording. From th
 - Adjust styling overrides.
 - Review summary and stats views. The Stats countries list is a FlatPack Table (Country, Views, Unique views, Human views, Bot views).
 
-Each screen registers a section link: Embed, Preview, Style, Chat button (when the type floats), Settings, and Stats. `register_page_nav` stores them, and the default layout draws that group in the top-right page nav. The open screen sets `current: true`. The management modal draws the same group inside its frame.
+Each screen registers a section link: Embed, Preview, Style, Chat button (when the type floats), Settings, and Stats. `register_page_nav` stores them, and the default layout draws that group in the top-right page nav. The open screen sets `current: true`. The management modal is a FlatPack navigable screen and draws the same group in the dialog header, next to Close.
 
 ### Mail delivery
 
@@ -441,7 +441,7 @@ Hosts link to a single route. The engine finds or creates the embed, then redire
 
 `recording_studio_embeddable_management_path` and `recording_studio_embeddable_management_url` build that URL through the mounted engine, from a host view or from inside the engine. `tab` is optional: `:edit` (the default), `:preview`, `:styling`, `:settings`, `:floating`, or `:stats`. Extra keyword options are query params (`variant`, `modal`).
 
-`GET /management/recordings/:recording_id/embed` (`management_recording_embed`) loads the parent recording. A missing recording, a recording the actor cannot edit, or a recording that is not embeddable returns 404. Otherwise it calls `ensure_embed!(actor: current_user)` and redirects to that embed's management screen. The redirect keeps `tab`, `variant=modal`, `modal=1`, and a request for Turbo Frame `recording_studio_embeddable_management`.
+`GET /management/recordings/:recording_id/embed` (`management_recording_embed`) loads the parent recording. A missing recording, a recording the actor cannot edit, or a recording that is not embeddable returns 404. Otherwise it calls `ensure_embed!(actor: current_user)` and redirects to that embed's management screen. The redirect keeps `tab`, `variant=modal`, `modal=1`, and a request for Turbo Frame `recording-studio-embeddable-management-screen` (or the previous `recording_studio_embeddable_management` id).
 
 Prefetch requests do not create an embed. A request whose `Sec-Purpose`, `X-Sec-Purpose`, or `Purpose` header contains `prefetch` gets `204 No Content`. Put `data-turbo-prefetch="false"` on the link so a hover does not prefetch it.
 
@@ -495,7 +495,7 @@ The dummy app locks both tabs when `RECORDING_STUDIO_EMBEDDABLE_LOCK_TABS` is tr
 
 Studio and management screens use `recording_studio/default_layout` through `recording_studio_layout`. `config.layout` defaults to `nil`. `nil` uses `RecordingStudio.configuration.layout`, then `"recording_studio/default_layout"`. `false` renders no layout. A string is a layout name. A callable is invoked as `call(controller:)`. Do not wrap these screens in a second application shell. The core layout sets `data-theme="rounded"` on `<html>` and loads `flat_pack/variables`, `flat_pack/application`, and `flat_pack/rich_text` before Tailwind. The public iframe at `/recording_studio_embeddable/embeds/:token` stays on the chrome-free embed layout.
 
-Page headings are `content_for :title` and `content_for :subtitle`. Back and close are `flat_pack_page_nav(round: true, style: :default, back_href:, back_tooltip:, anchor_href:, anchor_tooltip:)`. Page actions, including the management sections, are `register_page_nav`. The management modal keeps its own layout, draws that button group, and reads the same title slots, without the back and close bar.
+Page headings are `content_for :title` and `content_for :subtitle`. Back and close are `flat_pack_page_nav(round: true, style: :default, back_href:, back_tooltip:, anchor_href:, anchor_tooltip:)`. Page actions, including the management sections, are `register_page_nav`. The management modal keeps its own layout (`flat_pack_modal_screen` with `page_nav: true`) and reads the same title slots, without the studio back and close bar.
 
 ### Open management in a modal
 
@@ -510,7 +510,7 @@ Call the helper once for the shell, then again for each extra opener. The second
 
 `recording` is the parent recording. The opener works before an embed exists: the frame loads `management_recording_embed`, which finds or creates the embed and redirects to the tab. `tab` is one of `:edit`, `:preview`, `:styling`, `:settings`, `:floating`, or `:stats`. The button sets `data-turbo-prefetch="false"`.
 
-The modal body is a Turbo Frame, `recording_studio_embeddable_management`. The host page has to load Turbo (`import "@hotwired/turbo-rails"`). A request for that frame, `?variant=modal`, or `?modal=1` renders the frame without the page back and close bar. The modal uses Flatpack `scroll: :page` and `body_height_mode: :auto`, so the dialog grows with the screen. Close it with the Flatpack X, Escape, or the backdrop. Leave the modal params off and the screen still renders in `recording_studio/default_layout`.
+The modal is a FlatPack navigable screen. The Turbo Frame id is `recording-studio-embeddable-management-screen`. The host page has to load Turbo (`import "@hotwired/turbo-rails"`). A request for that frame, the previous `recording_studio_embeddable_management` frame id, `?variant=modal`, or `?modal=1` renders the screen without the page back and close bar. The shared shell uses a fragment `src` until an opener sets the real URL on the screen frame. The modal uses Flatpack `scroll: :page`, so the dialog grows with the screen. Close it with the Flatpack X, Escape, or the backdrop. Leave the modal params off and the screen still renders in `recording_studio/default_layout`.
 
 Style is two columns: the controls and Save sit on the left, the live preview on the right. Colour swatches wrap onto the next line when they do not fit. Preview shows that same embed document in a frame, without the style controls. The Chat button preview is separate: it loads the launcher, not the inline embed. A section change renders that screen again, in the frame or on the full page, so the current section moves with it. Copy buttons, the Style preview, and the Chat button preview run again when the frame loads. The dummy app shows both openers at `/embed-modals`.
 
