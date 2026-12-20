@@ -1,5 +1,11 @@
 # Upgrading Recording Studio Embeddable
 
+## 1.15.7
+
+Bump `recording_studio_embeddable` to `1.15.7`. No migration.
+
+Full-page embed management screens no longer pass `anchor_href` or `anchor_tooltip` to `flat_pack_page_nav`, so they no longer render a Close control that points at `main_app.root_path`. Child screens still set `back_href` and `back_tooltip`. Hosts that copied those views should drop the hardcoded close to the host root if they want the same chrome.
+
 ## 1.15.6
 
 Bump `recording_studio_embeddable` to `1.15.6`. No migration.

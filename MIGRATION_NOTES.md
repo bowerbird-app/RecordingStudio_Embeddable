@@ -1,5 +1,9 @@
 # Migration notes
 
+## 1.15.7 — full-page management drops hardcoded Close
+
+No schema change. Pin `recording_studio_embeddable` `1.15.7`. Full-page embed management screens no longer pass `anchor_href` or `anchor_tooltip` to `flat_pack_page_nav`. Child screens still set `back_href` and `back_tooltip`. See [UPGRADING.md](UPGRADING.md).
+
 ## 1.15.6 — navigable management modal header
 
 No schema change. Pin `recording_studio_embeddable` `1.15.6`. The embed management modal is a FlatPack navigable screen. Section pills move into the dialog header. Hosts keep calling `recording_studio_embeddable_management_modal`. See [UPGRADING.md](UPGRADING.md).

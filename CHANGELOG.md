@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.7] - 2026-12-20
+
+### Changed
+- Full-page embed management screens (`edit`, `preview`, `styling`, `floating`, `settings`, `stats`) no longer pass `anchor_href` or `anchor_tooltip` to `flat_pack_page_nav`. The hardcoded Close control that sent people to `main_app.root_path` is gone. Child screens still set `back_href` and `back_tooltip`.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.15.7`. No migration.
+- Full-page management URLs are unchanged. Hosts that copied those views should drop the hardcoded close to the host root if they want the same chrome.
+
 ## [1.15.6] - 2026-12-18
 
 ### Changed
