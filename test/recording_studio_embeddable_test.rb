@@ -129,7 +129,7 @@ class RecordingStudioEmbeddableTest < Minitest::Test
   end
 
   def test_version_and_engine_are_renamed
-    assert_equal "1.15.6", RecordingStudioEmbeddable::VERSION
+    assert_equal "1.15.7", RecordingStudioEmbeddable::VERSION
     assert_equal RecordingStudioEmbeddable, RecordingStudioEmbeddable::Engine.railtie_namespace
   end
 
@@ -890,6 +890,36 @@ class RecordingStudioEmbeddableTest < Minitest::Test
     refute_includes source, '<h2 class="text-base font-semibold">'
     refute_includes source, "embed-enabled-switch"
     refute_includes source, "!important"
+    refute_includes source, "anchor_href"
+    refute_includes source, "anchor_tooltip"
+  end
+
+  def test_full_page_management_screens_omit_hardcoded_close_anchor
+    screens = %w[edit preview styling floating settings stats]
+    child_screens = %w[preview styling floating settings stats]
+
+    screens.each do |action|
+      source = File.read(
+        File.expand_path("../app/views/recording_studio_embeddable/management/embeds/#{action}.html.erb", __dir__)
+      )
+
+      assert_includes source, "flat_pack_page_nav("
+      assert_includes source, "round: true"
+      assert_includes source, "style: :default"
+      refute_includes source, "anchor_href"
+      refute_includes source, "anchor_tooltip"
+      refute_includes source, "main_app.root_path"
+      refute_includes source, "recording_studio.embeddable.common.close"
+    end
+
+    child_screens.each do |action|
+      source = File.read(
+        File.expand_path("../app/views/recording_studio_embeddable/management/embeds/#{action}.html.erb", __dir__)
+      )
+
+      assert_includes source, "back_href: edit_management_embed_path(@embed)"
+      assert_includes source, "back_tooltip:"
+    end
   end
 
   def test_linking_embed_screens_drop_repeated_chrome

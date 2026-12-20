@@ -495,7 +495,7 @@ The dummy app locks both tabs when `RECORDING_STUDIO_EMBEDDABLE_LOCK_TABS` is tr
 
 Studio and management screens use `recording_studio/default_layout` through `recording_studio_layout`. `config.layout` defaults to `nil`. `nil` uses `RecordingStudio.configuration.layout`, then `"recording_studio/default_layout"`. `false` renders no layout. A string is a layout name. A callable is invoked as `call(controller:)`. Do not wrap these screens in a second application shell. The core layout sets `data-theme="rounded"` on `<html>` and loads `flat_pack/variables`, `flat_pack/application`, and `flat_pack/rich_text` before Tailwind. The public iframe at `/recording_studio_embeddable/embeds/:token` stays on the chrome-free embed layout.
 
-Page headings are `content_for :title` and `content_for :subtitle`. Back and close are `flat_pack_page_nav(round: true, style: :default, back_href:, back_tooltip:, anchor_href:, anchor_tooltip:)`. Page actions, including the management sections, are `register_page_nav`. The management modal keeps its own layout (`flat_pack_modal_screen` with `page_nav: true`) and reads the same title slots, without the studio back and close bar.
+Page headings are `content_for :title` and `content_for :subtitle`. Full-page management screens call `flat_pack_page_nav(round: true, style: :default)`. Child screens also pass `back_href:` and `back_tooltip:`. They do not set `anchor_href:` or `anchor_tooltip:`. Page actions, including the management sections, are `register_page_nav`. The management modal keeps its own layout (`flat_pack_modal_screen` with `page_nav: true`) and reads the same title slots, without the studio back and close bar.
 
 ### Open management in a modal
 

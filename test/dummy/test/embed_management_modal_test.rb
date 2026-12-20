@@ -63,6 +63,41 @@ class EmbedManagementModalTest < ActionDispatch::IntegrationTest
     assert_inactive_section "Chat button"
   end
 
+  test "full page management screens omit the hardcoded close anchor" do
+    screens = {
+      edit: recording_studio_embeddable.edit_management_embed_path(@page_embed),
+      preview: recording_studio_embeddable.preview_management_embed_path(@page_embed),
+      styling: recording_studio_embeddable.styling_management_embed_path(@page_embed),
+      settings: recording_studio_embeddable.settings_management_embed_path(@page_embed),
+      stats: recording_studio_embeddable.stats_management_embed_path(@page_embed)
+    }
+
+    screens.each do |action, path|
+      get path
+
+      assert_response :success, "#{action} should render"
+      assert_select "nav[aria-label='Page navigation']", count: 1
+      assert_select "nav[aria-label='Page navigation'] a[aria-label='Close']", count: 0
+      assert_select "nav[aria-label='Page navigation'] a[href=?]", root_path, count: 0
+    end
+
+    %i[preview styling settings stats].each do |action|
+      get screens.fetch(action)
+
+      assert_select "nav[aria-label='Page navigation'] a[href=?]",
+                    recording_studio_embeddable.edit_management_embed_path(@page_embed)
+    end
+
+    get recording_studio_embeddable.floating_management_embed_path(@widget_embed)
+
+    assert_response :success
+    assert_select "nav[aria-label='Page navigation']", count: 1
+    assert_select "nav[aria-label='Page navigation'] a[aria-label='Close']", count: 0
+    assert_select "nav[aria-label='Page navigation'] a[href=?]", root_path, count: 0
+    assert_select "nav[aria-label='Page navigation'] a[href=?]",
+                  recording_studio_embeddable.edit_management_embed_path(@widget_embed)
+  end
+
   test "full page styling keeps the default layout" do
     get recording_studio_embeddable.styling_management_embed_path(@page_embed)
 
