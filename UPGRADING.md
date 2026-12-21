@@ -1,5 +1,11 @@
 # Upgrading Recording Studio Embeddable
 
+## 1.15.8
+
+Bump `recording_studio_embeddable` to `1.15.8`. No migration.
+
+Style save treats a ColorSwatch value that equals that field's declared CSS variable token (`var(--…)`) as unset. Untouched default colours no longer fail hex validation or get stored as overrides. Invalid colour strings still return "must be a valid hex color".
+
 ## 1.15.7
 
 Bump `recording_studio_embeddable` to `1.15.7`. No migration.

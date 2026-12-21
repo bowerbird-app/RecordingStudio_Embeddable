@@ -151,6 +151,98 @@ class EmbedStyleSourceTest < ActionDispatch::IntegrationTest
     assert_equal "#112233", @article.resolved_embed_theme[:text_color]
   end
 
+  test "saving non-color styling with default css variable swatches succeeds" do
+    @page_embed.appearance = {
+      "background_color" => "#ffffff",
+      "text_color" => "#0f172a"
+    }
+    @page_embed.persist_changes!
+
+    patch recording_studio_embeddable.styling_management_embed_path(@page_embed),
+          params: {
+            embed: {
+              appearance: {
+                background_color: "var(--surface-background-color)",
+                text_color: "var(--surface-content-color)",
+                muted_text_color: "var(--surface-muted-content-color)",
+                accent_color: "var(--color-primary)",
+                border_color: "var(--surface-border-color)",
+                font_family: "serif"
+              },
+              sizing: { width: "80%", height: "auto" }
+            }
+          }
+
+    assert_response :redirect
+    follow_redirect!
+    assert_response :success
+    refute_includes response.body, "must be a valid hex color"
+    @page_embed.reload
+    refute @page_embed.appearance.key?("background_color")
+    refute @page_embed.appearance.key?("text_color")
+    refute @page_embed.appearance.key?("muted_text_color")
+    refute @page_embed.appearance.key?("accent_color")
+    refute @page_embed.appearance.key?("border_color")
+    refute_equal "var(--surface-background-color)", @page_embed.appearance["background_color"]
+    assert_equal "serif", @page_embed.appearance["font_family"]
+    assert_equal "80%", @page_embed.sizing["width"]
+  end
+
+  test "switching style to custom with default css variable colours does not store those tokens" do
+    patch recording_studio_embeddable.styling_management_embed_path(@article_embed),
+          params: {
+            embed: {
+              appearance: {
+                style_source: "custom",
+                background_color: "var(--surface-background-color)",
+                text_color: "var(--surface-content-color)",
+                accent_color: "var(--color-primary)"
+              },
+              sizing: { width: "100%", height: "auto" }
+            }
+          }
+
+    assert_response :redirect
+    @article_embed.reload
+    assert_equal "custom", @article_embed.appearance["style_source"]
+    refute @article_embed.appearance.key?("background_color")
+    refute @article_embed.appearance.key?("text_color")
+    refute @article_embed.appearance.key?("accent_color")
+  end
+
+  test "resetting colours by posting default css variable tokens clears saved overrides" do
+    @page_embed.appearance = {
+      "background_color" => "#abcdef",
+      "text_color" => "#123456",
+      "muted_text_color" => "#654321",
+      "accent_color" => "#ff00aa",
+      "border_color" => "#00ffaa"
+    }
+    @page_embed.persist_changes!
+
+    patch recording_studio_embeddable.styling_management_embed_path(@page_embed),
+          params: {
+            embed: {
+              appearance: {
+                background_color: "var(--surface-background-color)",
+                text_color: "var(--surface-content-color)",
+                muted_text_color: "var(--surface-muted-content-color)",
+                accent_color: "var(--color-primary)",
+                border_color: "var(--surface-border-color)"
+              },
+              sizing: { width: "100%", height: "auto" }
+            }
+          }
+
+    assert_response :redirect
+    @page_embed.reload
+    refute @page_embed.appearance.key?("background_color")
+    refute @page_embed.appearance.key?("text_color")
+    refute @page_embed.appearance.key?("muted_text_color")
+    refute @page_embed.appearance.key?("accent_color")
+    refute @page_embed.appearance.key?("border_color")
+  end
+
   test "a blank resolver falls back and a locked embed ignores stored colours" do
     @widget_embed.appearance = { "accent_color" => "#ff0000", "style_source" => "custom" }
     @widget_embed.persist_changes!
