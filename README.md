@@ -25,7 +25,7 @@ Two delivery modes ship in this gem:
 - Rails 8.1 or newer.
 - A host application that can mount the engine and run the supplied migrations.
 - `recording_studio` `>= 7.0`, `< 8.0` (development git tag `v7.0.0`).
-- `flat_pack` `>= 0.5.2, < 1.0` (development git tag `v0.5.2`). Style Width and `:lg` ColorSwatch / FontSwatch share `--button-round-size-lg`.
+- `flat_pack` `>= 0.5.2, < 1.0` (dummy git tag `v0.5.10`). Style Width and `:lg` ColorSwatch / FontSwatch share `--button-round-size-lg`. Inline Stats needs `0.5.10` when Admin 2.31 is loaded.
 - `view_component` `>= 4.14`, `< 5`.
 - `recording_studio_artifacts` `>= 0.5.0` (development git tag `v0.5.0`;
   usage gated by `config.artifacts_enabled`, default off).
@@ -536,6 +536,8 @@ Totals are SQL aggregates. View counts use `sum(1 / sample_rate)`, the same weig
 
 The dummy app mounts Admin at `/admin` and points that mount at the Studio Workspace admin root. Its import map pins the Admin Stimulus controllers, so the Embeds screen filters refresh the chart and the table. Sign in as `admin@admin.com` / `Password` and open `/admin`.
 
+Per-embed Stats is a user-facing management screen, not that staff hub. When `RecordingStudioAdmin::InlineScreen` is defined, `/management/embeds/:id/stats` keeps Embeddable's chrome and renders `EmbedStatsScreen` on that URL. Authorization is `authorize_management!` plus Accessible on the parent recording. The staff embed screen still lists referer hosts.
+
 ## Development
 
 For local development in this repository:
@@ -547,7 +549,7 @@ bundle exec rake test:dummy
 cd test/dummy && bin/dev
 ```
 
-The dummy app under `test/dummy` is the quickest way to verify host-app integration while working on the engine. It pins Recording Studio `v7.3.0`, Accessible `v0.45.1`, Artifacts `v0.5.0`, Publishable `v1.1.0`, Attachable `v0.31.0`, Trashable `v1.0.1`, Admin `v2.18.0`, Recording Studio API `v1.2.1`, Moveable `v6.0.0`, Icons `v0.4.0`, RootSwitchable `v0.16.0`, Logs `v0.8.0`, Cache `v0.7.0`, Metrics `v0.9.0`, and FlatPack `v0.5.2`. It mounts the public API so GET `:embed` can be exercised over HTTP. Dummy grants access through Accessible's public services. `config.admin_root_resolver` returns the Studio Workspace root recording so Accessible's mounted page authorizer can allow that root's admins. Writes go through `config.authorize_write`, which allows the write when an actor is present. Roots are created with `create_root_recording!`.
+The dummy app under `test/dummy` is the quickest way to verify host-app integration while working on the engine. It pins Recording Studio `v7.8.0`, Accessible `v0.58.0`, Artifacts `v0.6.0`, Publishable `v1.5.0`, Attachable `v0.34.0`, Trashable `v1.3.0`, Admin `v2.31.0`, Recording Studio API `v1.29.0`, Moveable `v6.1.0`, Icons `v0.5.0`, RootSwitchable `v0.17.0`, Logs `v0.9.0`, Cache `v0.8.0`, Metrics `v0.10.0`, and FlatPack `v0.5.10`. It mounts the public API so GET `:embed` can be exercised over HTTP. Dummy grants access through Accessible's public services. `config.admin_root_resolver` returns the Studio Workspace root recording so Accessible's mounted page authorizer can allow that root's admins. Writes go through `config.authorize_write`, which allows the write when an actor is present. Roots are created with `create_root_recording!`.
 
 Dummy credentials (`test/dummy/config/credentials.yml.enc`) are encrypted with the shared RecordingStudio_* development master key. Set `RAILS_MASTER_KEY` or put that key in `test/dummy/config/master.key` (gitignored). Keep the encrypted file; do not generate a per-repo dummy key. The dummy blob includes `recording_studio_artifacts.cdn` placeholders (`dev_placeholder`, fake `public_base_url`) so the key shape is visible — **never real R2 secrets** (this repo is public).
 

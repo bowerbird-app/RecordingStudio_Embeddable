@@ -18,11 +18,11 @@ GIT
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_admin.git
-  revision: 060c1f40714d76e78aef0251cae3e5056cf0a663
-  tag: v2.20.0
+  revision: 5d29e26ec6252af8bef4e9317fd12720d74140e9
+  tag: v2.31.0
   specs:
-    recording_studio_admin (2.20.0)
-      flat_pack (>= 0.1.341)
+    recording_studio_admin (2.31.0)
+      flat_pack (>= 0.5.10)
       rails (~> 8.1.0)
       recording_studio (>= 7.0.0, < 8.0)
       recording_studio_accessible (>= 0.43.1, < 2.0)
@@ -158,10 +158,10 @@ GIT
 
 GIT
   remote: https://github.com/bowerbird-app/flatpack.git
-  revision: 79cd9aaab0004e8e8c7dda5f62895a1bbf399ed4
-  tag: v0.5.2
+  revision: d1eb1d95ea236ba311f4674182d80100878ce06f
+  tag: v0.5.10
   specs:
-    flat_pack (0.5.2)
+    flat_pack (0.5.10)
       pagy (~> 9.0)
       rails (>= 7.1, < 9)
       tailwind_merge (>= 1.5.2, < 2)
@@ -170,7 +170,7 @@ GIT
 PATH
   remote: ../..
   specs:
-    recording_studio_embeddable (1.15.8)
+    recording_studio_embeddable (1.16.0)
       flat_pack (>= 0.5.2, < 1.0)
       rails (~> 8.1.0)
       recording_studio (>= 7.0, < 8.0)
@@ -643,7 +643,7 @@ DEPENDENCIES
   capybara
   debug
   devise
-  flat_pack (~> 0.5.2)!
+  flat_pack (~> 0.5.10)!
   image_processing (~> 1.2)
   importmap-rails
   jbuilder
@@ -654,7 +654,7 @@ DEPENDENCIES
   rails (~> 8.1.1)
   recording_studio (~> 7.8)!
   recording_studio_accessible (~> 0.58)!
-  recording_studio_admin (~> 2.20)!
+  recording_studio_admin (~> 2.31)!
   recording_studio_api (~> 1.29)!
   recording_studio_artifacts (~> 0.6)!
   recording_studio_attachable (~> 0.34)!
@@ -733,7 +733,7 @@ CHECKSUMS
   ffi (1.17.2-x86_64-darwin) sha256=981f2d4e32ea03712beb26e55e972797c2c5a7b0257955d8667ba58f2da6440e
   ffi (1.17.2-x86_64-linux-gnu) sha256=05d2026fc9dbb7cfd21a5934559f16293815b7ce0314846fee2ac8efbdb823ea
   ffi (1.17.2-x86_64-linux-musl) sha256=97c0eb3981414309285a64dc4d466bd149e981c279a56371ef811395d68cb95c
-  flat_pack (0.5.2)
+  flat_pack (0.5.10)
   fugit (1.12.1) sha256=5898f478ede9b415f0804e42b8f3fd53f814bd85eebffceebdbc34e1107aaf68
   globalid (1.5.0) sha256=2b38ddb12f0765feba4a38b71032d8917ee341aaec0931f5d362eb5b192de4a3
   i18n (1.15.2) sha256=00f9eb62412fe593b2a65a97daa75300d37abb8f7202ec748e94b6d46a9dd1b5
@@ -806,12 +806,12 @@ CHECKSUMS
   rdoc (8.1.0) sha256=befc37880a5cfd36dcb176c748b5fd5ee39dd3536a75e81824e4972ce230f60a
   recording_studio (7.8.0)
   recording_studio_accessible (0.58.0)
-  recording_studio_admin (2.20.0)
+  recording_studio_admin (2.31.0)
   recording_studio_api (1.29.0)
   recording_studio_artifacts (0.6.0)
   recording_studio_attachable (0.34.0)
   recording_studio_cache (0.8.0)
-  recording_studio_embeddable (1.15.8)
+  recording_studio_embeddable (1.16.0)
   recording_studio_icons (0.5.0)
   recording_studio_logs (0.9.0)
   recording_studio_metrics (0.10.0)

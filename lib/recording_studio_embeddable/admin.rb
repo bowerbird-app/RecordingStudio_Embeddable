@@ -10,6 +10,7 @@ require_relative "admin/embeds_screen"
 require_relative "admin/sites_screen"
 require_relative "admin/site_screen"
 require_relative "admin/embed_screen"
+require_relative "admin/embed_stats_screen"
 
 module RecordingStudioEmbeddable
   module Admin
@@ -23,6 +24,7 @@ module RecordingStudioEmbeddable
       RecordingStudioAdmin.register_screen(SitesScreen)
       RecordingStudioAdmin.register_screen(SiteScreen)
       RecordingStudioAdmin.register_screen(EmbedScreen)
+      RecordingStudioAdmin.register_screen(EmbedStatsScreen)
       Widgets::ALL.each { |widget| RecordingStudioAdmin.register_widget(widget) }
     end
   end

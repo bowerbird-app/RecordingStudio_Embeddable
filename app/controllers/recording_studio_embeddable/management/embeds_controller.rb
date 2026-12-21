@@ -5,6 +5,14 @@ module RecordingStudioEmbeddable
     class EmbedsController < RecordingStudioEmbeddable::ApplicationController
       include RecordingStudioEmbeddable::ManagementModalHelper
 
+      class << self
+        attr_accessor :inline_embed_stats_screen_available
+      end
+
+      attr_reader :embed
+      alias inline_stats_embed embed
+      helper_method :inline_embed_stats_screen_available?
+
       before_action :load_management_target
       before_action :authorize_management!
       before_action :assign_tab_access
@@ -76,6 +84,9 @@ module RecordingStudioEmbeddable
 
       def stats
         return render_locked_tab(:stats) if @stats_tab.locked?
+
+        load_inline_embed_stats_screen
+        return if performed? || @screen.present?
 
         build_stats_chart_state
       end
@@ -366,11 +377,30 @@ module RecordingStudioEmbeddable
         appearance.permit!.to_h
       end
 
+      def inline_embed_stats_screen_available?
+        flag = self.class.inline_embed_stats_screen_available
+        return flag unless flag.nil?
+
+        defined?(::RecordingStudioAdmin::InlineScreen)
+      end
+
+      def load_inline_embed_stats_screen
+        return unless inline_embed_stats_screen_available?
+        return unless respond_to?(:recording_studio_admin_inline_screen, true)
+
+        recording_studio_admin_inline_screen(
+          RecordingStudioEmbeddable::Admin::EmbedStatsScreen,
+          actor: management_actor,
+          access_recording: @recording
+        )
+      end
+
       def build_stats_chart_state
-        @stats_range_picker = stats_range_picker
-        @stats_range = stats_range
-        @stats_granularity = stats_granularity
-        @stats_viewer_filter = stats_viewer_filter
+        query = RecordingStudioEmbeddable::Management::StatsQuery.from(embed: @embed, params: params)
+        @stats_range_picker = query.range_picker
+        @stats_range = @stats_range_picker == "custom" ? "30d" : @stats_range_picker
+        @stats_granularity = query.granularity
+        @stats_viewer_filter = query.viewer
         @stats_range_options = {
           "7d" => t("recording_studio.embeddable.management.stats.ranges.seven_days", default: "Last 7 days"),
           "30d" => t("recording_studio.embeddable.management.stats.ranges.thirty_days", default: "Last 30 days"),
@@ -388,126 +418,20 @@ module RecordingStudioEmbeddable
           "bots" => t("recording_studio.embeddable.management.stats.viewers.bots", default: "Bots only")
         }
 
-        @stats_from_date = parse_stats_date(params[:from])
-        @stats_to_date = parse_stats_date(params[:to])
-
-        @stats_custom_range = @stats_from_date.present? && @stats_to_date.present?
-        if @stats_custom_range
-          @stats_from_date, @stats_to_date = @stats_to_date, @stats_from_date if @stats_from_date > @stats_to_date
-          @stats_from_date = @stats_to_date - 365 if (@stats_to_date - @stats_from_date).to_i > 365
-
-          from_time = @stats_from_date.beginning_of_day
-          to_time = @stats_to_date.end_of_day
-        else
-          from_time = stats_from_time(@stats_range)
-          to_time = Time.current
-        end
-
-        relation = RecordingStudioEmbeddable::EmbeddableViewLog.where(embed: @embed)
-        relation = relation.where(viewed_at: from_time..to_time)
-        relation = relation.humans if @stats_viewer_filter == "humans"
-        relation = relation.bots if @stats_viewer_filter == "bots"
-
-        grouped_counts = RecordingStudioEmbeddable::EmbeddableViewLog.counts_by_period(
-          relation,
-          granularity: @stats_granularity,
-          unique_viewers: @stats_viewer_filter == "unique"
-        )
-        periods = stats_periods(from_time.to_date, to_time.to_date, @stats_granularity)
-
-        @stats_chart_categories = periods.map { |period| stats_bucket_label(period, @stats_granularity) }
-        @stats_chart_points = periods.map { |period| grouped_counts.fetch(period, 0) }
+        @stats_from_date = query.window.start_date if query.window.custom?
+        @stats_to_date = query.window.end_date if query.window.custom?
+        @stats_custom_range = query.window.custom?
+        @stats_chart_categories = query.chart_categories
+        @stats_chart_points = query.chart_points
         @stats_chart_total = @stats_chart_points.sum
-        @stats_chart_series = [{ name: @stats_viewer_options.fetch(@stats_viewer_filter), data: @stats_chart_points }]
-        @stats_geo_rows = RecordingStudioEmbeddable::EmbeddableViewLog.country_totals(relation)
+        @stats_chart_series = query.chart_series(name: @stats_viewer_options.fetch(@stats_viewer_filter))
+        @stats_geo_rows = query.geo_hashes
         @stats_subtitle_range =
           if @stats_custom_range
             "#{@stats_from_date.strftime('%b %-d, %Y')} to #{@stats_to_date.strftime('%b %-d, %Y')}"
           else
             @stats_range_options.fetch(@stats_range).downcase
           end
-      end
-
-      def stats_range_picker
-        value = params[:range].to_s
-        return value if %w[7d 30d 90d custom].include?(value)
-
-        "30d"
-      end
-
-      def stats_range
-        value = stats_range_picker
-        return "30d" if value == "custom"
-
-        value
-      end
-
-      def stats_viewer_filter
-        value = params[:viewer].to_s
-        return value if %w[all unique humans bots].include?(value)
-
-        "all"
-      end
-
-      def stats_granularity
-        value = params[:granularity].to_s
-        return value if %w[day week month].include?(value)
-
-        "day"
-      end
-
-      def stats_periods(start_date, end_date, granularity)
-        case granularity
-        when "week"
-          periods = []
-          cursor = start_date.beginning_of_week
-          while cursor <= end_date
-            periods << cursor
-            cursor += 7.days
-          end
-          periods
-        when "month"
-          periods = []
-          cursor = start_date.beginning_of_month
-          while cursor <= end_date
-            periods << cursor
-            cursor = cursor.next_month.beginning_of_month
-          end
-          periods
-        else
-          (start_date..end_date).to_a
-        end
-      end
-
-      def stats_bucket_label(bucket, granularity)
-        case granularity
-        when "week"
-          t(
-            "recording_studio.embeddable.management.stats.week_of",
-            date: bucket.strftime("%b %-d"),
-            default: "Week of %{date}" # rubocop:disable Style/FormatStringToken -- I18n interpolation
-          )
-        when "month"
-          bucket.strftime("%b %Y")
-        else
-          bucket.strftime("%b %-d")
-        end
-      end
-
-      def stats_from_time(range)
-        case range
-        when "7d" then 6.days.ago.beginning_of_day
-        when "90d" then 89.days.ago.beginning_of_day
-        else 29.days.ago.beginning_of_day
-        end
-      end
-
-      def parse_stats_date(raw_value)
-        return nil if raw_value.blank?
-
-        Date.iso8601(raw_value.to_s)
-      rescue ArgumentError
-        nil
       end
 
       def build_styling_state

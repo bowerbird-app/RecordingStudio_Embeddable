@@ -85,6 +85,16 @@ module RecordingStudioEmbeddable
         require "recording_studio_embeddable/admin"
         RecordingStudioEmbeddable::Admin.register!
         RecordingStudioEmbeddable::Admin::SparklineContainment.install!
+        next unless defined?(::RecordingStudioAdmin::InlineScreen)
+
+        require "recording_studio_embeddable/management/inline_embed_stats"
+        controller = RecordingStudioEmbeddable::Management::EmbedsController
+        unless controller.included_modules.include?(::RecordingStudioAdmin::InlineScreen)
+          controller.include(::RecordingStudioAdmin::InlineScreen)
+        end
+        unless controller.included_modules.include?(RecordingStudioEmbeddable::Management::InlineEmbedStats)
+          controller.include(RecordingStudioEmbeddable::Management::InlineEmbedStats)
+        end
       end
     end
   end

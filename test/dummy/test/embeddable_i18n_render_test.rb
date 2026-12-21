@@ -76,7 +76,11 @@ class EmbeddableI18nRenderTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "All views"
     assert_includes response.body, "Per day"
     assert_includes response.body, "Countries"
-    assert_includes response.body, "No geo access data for this filter and date range."
+
+    get recording_studio_embeddable.stats_management_embed_path(@embed),
+        headers: { "Turbo-Frame" => "screen-table" }
+    assert_response :success
+    assert_includes response.body, "No data available"
   end
 
   test "stats countries table shows headers and geo row values" do
@@ -110,15 +114,16 @@ class EmbeddableI18nRenderTest < ActionDispatch::IntegrationTest
       metadata: {}
     )
 
-    get recording_studio_embeddable.stats_management_embed_path(@embed)
+    get recording_studio_embeddable.stats_management_embed_path(@embed),
+        headers: { "Turbo-Frame" => "screen-table" }
 
     assert_response :success
     assert_select "table.fp-table"
-    assert_select "th", text: "Country"
-    assert_select "th", text: "Views"
-    assert_select "th", text: "Unique views"
-    assert_select "th", text: "Human views"
-    assert_select "th", text: "Bot views"
+    assert_includes response.body, "Country"
+    assert_includes response.body, "Views"
+    assert_includes response.body, "Unique views"
+    assert_includes response.body, "Human views"
+    assert_includes response.body, "Bot views"
     rows = css_select("table.fp-table tbody tr").map { |tr| tr.css("td").map { |td| td.text.strip } }
     assert_equal ["AU", "1", "1", "1", "0"], rows.find { |cells| cells.first == "AU" }
     assert_equal ["Unknown", "1", "1", "0", "1"], rows.find { |cells| cells.first == "Unknown" }
@@ -159,11 +164,10 @@ class EmbeddableI18nRenderTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_includes response.body, "Humains seulement"
-      assert_includes response.body, "30 derniers jours"
       assert_includes response.body, "Par jour"
       assert_match(%r{viewer=humans}, response.body)
-      assert_match(%r{range=30d}, response.body)
       assert_match(%r{granularity=day}, response.body)
+      assert_match(%r{date_range_preset=last_30_days|range=30d}, response.body)
     end
   ensure
     I18n.available_locales = previous_available if previous_available

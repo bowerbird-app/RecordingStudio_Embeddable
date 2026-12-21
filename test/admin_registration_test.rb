@@ -8,6 +8,7 @@ class AdminRegistrationTest < Minitest::Test
     admin = File.read(File.expand_path("../lib/recording_studio_embeddable/admin.rb", __dir__))
     section = File.read(File.expand_path("../lib/recording_studio_embeddable/admin/section.rb", __dir__))
     screen = File.read(File.expand_path("../lib/recording_studio_embeddable/admin/embeds_screen.rb", __dir__))
+    embed_stats = File.read(File.expand_path("../lib/recording_studio_embeddable/admin/embed_stats_screen.rb", __dir__))
     sites = File.read(File.expand_path("../lib/recording_studio_embeddable/admin/sites_screen.rb", __dir__))
     site = File.read(File.expand_path("../lib/recording_studio_embeddable/admin/site_screen.rb", __dir__))
     range = File.read(File.expand_path("../lib/recording_studio_embeddable/admin/view_range.rb", __dir__))
@@ -28,6 +29,7 @@ class AdminRegistrationTest < Minitest::Test
     assert_includes admin, "RecordingStudioAdmin.register_screen(SitesScreen)"
     assert_includes admin, "RecordingStudioAdmin.register_screen(SiteScreen)"
     assert_includes admin, "RecordingStudioAdmin.register_screen(EmbedScreen)"
+    assert_includes admin, "RecordingStudioAdmin.register_screen(EmbedStatsScreen)"
     assert_includes admin, "RecordingStudioAdmin.register_widget(widget)"
     assert_includes section, 'key "embeds"'
     assert_includes section, "blast_radius :site"
@@ -52,7 +54,17 @@ class AdminRegistrationTest < Minitest::Test
     assert_includes controller, "Api::AdminEmbedWrite.set_enabled!"
     assert_includes controller, "RecordingStudioAccessible.admin?"
     refute_includes gemspec, "recording_studio_admin"
+    assert_includes embed_stats, 'key "embeds_stats"'
+    assert_includes embed_stats, "blast_radius :recording"
+    refute_includes embed_stats, "blast_radius :site"
+    assert_includes embed_stats, "Management::StatsQuery"
+    assert_includes embed_stats, "recording_studio_admin_inline_screen?"
+    query = File.read(File.expand_path("../lib/recording_studio_embeddable/management/stats_query.rb", __dir__))
+    refute_includes query, "instance_variable_get"
+    refute_includes query, "Embed.find_by"
     assert_includes engine, "SparklineContainment.install!"
+    assert_includes engine, "RecordingStudioAdmin::InlineScreen"
+    assert_includes engine, "Management::InlineEmbedStats"
   end
 
   def test_views_sparkline_is_drawn_at_the_card_width

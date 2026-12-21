@@ -129,7 +129,7 @@ class RecordingStudioEmbeddableTest < Minitest::Test
   end
 
   def test_version_and_engine_are_renamed
-    assert_equal "1.15.8", RecordingStudioEmbeddable::VERSION
+    assert_equal "1.16.0", RecordingStudioEmbeddable::VERSION
     assert_equal RecordingStudioEmbeddable, RecordingStudioEmbeddable::Engine.railtie_namespace
   end
 
@@ -1002,6 +1002,9 @@ class RecordingStudioEmbeddableTest < Minitest::Test
     stats = File.read(
       File.expand_path("../app/views/recording_studio_embeddable/management/embeds/stats.html.erb", __dir__)
     )
+    stats_fallback = File.read(
+      File.expand_path("../app/views/recording_studio_embeddable/management/embeds/_stats_fallback.html.erb", __dir__)
+    )
 
     refute_includes settings, "recording_studio_embeddable_management_modal_tabs?"
     assert_includes settings, 'render "section_nav"'
@@ -1145,30 +1148,33 @@ class RecordingStudioEmbeddableTest < Minitest::Test
     refute_includes auto_panel, "help_text"
 
     assert_includes stats, 'default: "Stats"'
-    assert_includes stats, 'default: "Apply"), style: :primary'
-    assert_includes stats, "FlatPack::Card::Component.new(padding: :none)"
-    assert_includes stats, "card.header"
-    assert_includes stats, "FlatPack::Text::Component.new("
-    assert_includes stats, "style: :muted"
-    assert_includes stats, "FlatPack::Heading::Component.new("
-    assert_includes stats, "level: 2,"
-    assert_includes stats, "size: :sm"
-    refute_includes stats, "overflow-hidden rounded-lg border"
-    refute_includes stats, '<h2 class="text-sm font-semibold'
-    refute_includes stats, "Embed Stats"
-    assert_includes stats, "FlatPack::Table::Component.new("
-    assert_includes stats, "data: @stats_geo_rows"
-    assert_includes stats, "dividers: true"
-    assert_includes stats, "style: :plain"
-    assert_includes stats, 'default: "Country"'
-    assert_includes stats, 'default: "Unique views"'
-    assert_includes stats, 'default: "Human views"'
-    assert_includes stats, 'default: "Bot views"'
-    assert_includes stats, 'default: "Unknown"'
-    assert_includes stats, 'default: "No geo access data for this filter and date range."'
-    refute_includes stats, "<table class="
-    refute_includes stats, "<thead>"
-    refute_includes stats, "<tbody>"
+    assert_includes stats, "render_recording_studio_admin_screen(@screen)"
+    assert_includes stats, 'render "stats_fallback"'
+    assert_includes stats, "inline_embed_stats_screen_available?"
+    assert_includes stats_fallback, 'default: "Apply"), style: :primary'
+    assert_includes stats_fallback, "FlatPack::Card::Component.new(padding: :none)"
+    assert_includes stats_fallback, "card.header"
+    assert_includes stats_fallback, "FlatPack::Text::Component.new("
+    assert_includes stats_fallback, "style: :muted"
+    assert_includes stats_fallback, "FlatPack::Heading::Component.new("
+    assert_includes stats_fallback, "level: 2,"
+    assert_includes stats_fallback, "size: :sm"
+    refute_includes stats_fallback, "overflow-hidden rounded-lg border"
+    refute_includes stats_fallback, '<h2 class="text-sm font-semibold'
+    refute_includes stats_fallback, "Embed Stats"
+    assert_includes stats_fallback, "FlatPack::Table::Component.new("
+    assert_includes stats_fallback, "data: @stats_geo_rows"
+    assert_includes stats_fallback, "dividers: true"
+    assert_includes stats_fallback, "style: :plain"
+    assert_includes stats_fallback, 'default: "Country"'
+    assert_includes stats_fallback, 'default: "Unique views"'
+    assert_includes stats_fallback, 'default: "Human views"'
+    assert_includes stats_fallback, 'default: "Bot views"'
+    assert_includes stats_fallback, 'default: "Unknown"'
+    assert_includes stats_fallback, 'default: "No geo access data for this filter and date range."'
+    refute_includes stats_fallback, "<table class="
+    refute_includes stats_fallback, "<thead>"
+    refute_includes stats_fallback, "<tbody>"
   end
 
   def test_styling_actions_are_one_row_of_separate_buttons

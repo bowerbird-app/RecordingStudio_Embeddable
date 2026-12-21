@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-21
+
+### Added
+- The user-facing Stats tab (`/management/embeds/:id/stats`) renders as a Recording Studio Admin inline screen when `RecordingStudioAdmin::InlineScreen` is loaded (`recording_studio_admin` 2.31.0). The route, management layout, section nav, locked-tab gate, and `authorize_management!` stay the same. Full-page and `?modal=1` keep Embeddable's Turbo Frame. Admin filter, chart, and table frames stay on `request.path`. The inline range control is Admin's date-range filter (Last 30 days, the calendar presets, and custom from/to). `range=7d|30d|90d` still selects those windows when start and end dates are omitted, including on the fallback chart.
+- `RecordingStudioEmbeddable::Admin::EmbedStatsScreen` (`embeds_stats`) is the per-embed stats job. It is `blast_radius :recording`. Staff Embeds, Sites, Site, and Embed screens stay `blast_radius :site`.
+- `RecordingStudioEmbeddable::Management::StatsQuery` is the shared window, viewer, and country totals used by the inline screen and the fallback view.
+
+### Changed
+- Dummy pins `recording_studio_admin` `v2.31.0` and `flat_pack` `v0.5.10` (Admin 2.31 requires Flatpack `>= 0.5.10`). `recording_studio_admin_for` no longer passes `root_section`. The gemspec still does not depend on `recording_studio_admin`. `flat_pack` stays `>= 0.5.2`.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.16.0`. No migration.
+- Inline Stats needs `recording_studio_admin` `~> 2.31` (tag `v2.31.0`) and `flat_pack` `>= 0.5.10`. Without `InlineScreen`, the tab still renders the Flatpack chart and Countries table.
+- Hosts that copied `stats.html.erb` should call `recording_studio_admin_inline_screen` from `stats` and render `render_recording_studio_admin_screen(@screen)` when `@screen` is present.
+
 ## [1.15.8] - 2026-12-21
 
 ### Fixed

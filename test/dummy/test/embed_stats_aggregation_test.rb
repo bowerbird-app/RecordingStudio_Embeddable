@@ -172,19 +172,25 @@ class EmbedStatsScreenTest < ActionDispatch::IntegrationTest
 
     get recording_studio_embeddable.stats_management_embed_path(
       @embed, range: "custom", from: "2026-11-03", to: "2026-11-03", granularity: "day"
-    )
+    ), headers: { "Turbo-Frame" => "screen-chart" }
 
     assert_response :success
-    assert_includes response.body, "&quot;data&quot;:[16]"
+    assert_includes response.body, "&quot;y&quot;:16"
+
+    get recording_studio_embeddable.stats_management_embed_path(
+      @embed, range: "custom", from: "2026-11-03", to: "2026-11-03", granularity: "day"
+    ), headers: { "Turbo-Frame" => "screen-table" }
+
+    assert_response :success
     rows = css_select("table.fp-table tbody tr").map { |tr| tr.css("td").map { |td| td.text.strip } }
     assert_equal ["FR", "16", "3", "12", "4"], rows.sole
 
     get recording_studio_embeddable.stats_management_embed_path(
       @embed, range: "custom", from: "2026-11-03", to: "2026-11-03", granularity: "day", viewer: "unique"
-    )
+    ), headers: { "Turbo-Frame" => "screen-chart" }
 
     assert_response :success
-    assert_includes response.body, "&quot;data&quot;:[3]"
+    assert_includes response.body, "&quot;y&quot;:3"
   end
 
   private
