@@ -363,10 +363,7 @@
           const defaultColor = root.dataset.defaultColor;
           if (!defaultColor) return;
 
-          const resetDetail = /^#[0-9A-Fa-f]{6}$/.test(defaultColor)
-            ? {value: defaultColor}
-            : {};
-          root.dispatchEvent(new CustomEvent("color-swatch:reset", {detail: resetDetail}));
+          root.dispatchEvent(new CustomEvent("color-swatch:reset", {detail: {value: defaultColor}}));
         });
 
         form.querySelectorAll('[data-controller~="flat-pack--font-swatch"]').forEach((root) => {
@@ -432,6 +429,11 @@
         if (!colorValue) return;
 
         if (cssTarget.startsWith("--")) {
+          if (colorValue.startsWith("var(")) {
+            root.style.removeProperty(cssTarget);
+            if (body) body.style.removeProperty(cssTarget);
+            return;
+          }
           root.style.setProperty(cssTarget, colorValue);
           if (body) body.style.setProperty(cssTarget, colorValue);
         }

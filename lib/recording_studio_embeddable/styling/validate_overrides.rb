@@ -91,6 +91,9 @@ module RecordingStudioEmbeddable
 
           [nil, "is not in the allowed list"]
         when :color
+          css_variable = definition[:css_variable].to_s.strip
+          return [nil, nil] if css_variable.present? && value == "var(#{css_variable})"
+
           normalized = normalize_hex(value)
           return [normalized, nil] if normalized.match?(HEX_COLOR)
 

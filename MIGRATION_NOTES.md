@@ -1,5 +1,9 @@
 # Migration notes
 
+## 1.15.8 — Style save accepts default CSS variable colour tokens
+
+No schema change. Pin `recording_studio_embeddable` `1.15.8`. An untouched ColorSwatch that posts `var(--…)` for its declared FlatPack variable is treated as unset. Invalid colour strings still fail. See [UPGRADING.md](UPGRADING.md).
+
 ## 1.15.7 — full-page management drops hardcoded Close
 
 No schema change. Pin `recording_studio_embeddable` `1.15.7`. Full-page embed management screens no longer pass `anchor_href` or `anchor_tooltip` to `flat_pack_page_nav`. Child screens still set `back_href` and `back_tooltip`. See [UPGRADING.md](UPGRADING.md).

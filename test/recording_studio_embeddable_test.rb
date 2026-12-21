@@ -129,7 +129,7 @@ class RecordingStudioEmbeddableTest < Minitest::Test
   end
 
   def test_version_and_engine_are_renamed
-    assert_equal "1.15.7", RecordingStudioEmbeddable::VERSION
+    assert_equal "1.15.8", RecordingStudioEmbeddable::VERSION
     assert_equal RecordingStudioEmbeddable, RecordingStudioEmbeddable::Engine.railtie_namespace
   end
 
@@ -383,6 +383,64 @@ class RecordingStudioEmbeddableTest < Minitest::Test
     assert_equal "#aabbcc", result.cleaned["text_color"]
     assert_equal "900px", result.cleaned["max_width"]
     assert_equal "is not an editable style option", result.errors["unknown_token"]
+  end
+
+  def test_styling_validator_treats_default_css_variable_tokens_as_unset
+    definitions = {
+      background_color: { type: :color, css_variable: "--surface-background-color" },
+      text_color: { type: :color, css_variable: "--surface-content-color" },
+      muted_text_color: { type: :color, css_variable: "--surface-muted-content-color" },
+      accent_color: { type: :color, css_variable: "--color-primary" },
+      border_color: { type: :color, css_variable: "--surface-border-color" },
+      font_family: { type: :enum, options: %w[sans serif] }
+    }
+
+    result = RecordingStudioEmbeddable::Styling::ValidateOverrides.call(
+      values: {
+        "background_color" => "var(--surface-background-color)",
+        "text_color" => "var(--surface-content-color)",
+        "muted_text_color" => "var(--surface-muted-content-color)",
+        "accent_color" => "var(--color-primary)",
+        "border_color" => "var(--surface-border-color)",
+        "font_family" => "serif"
+      },
+      definitions: definitions
+    )
+
+    assert result.valid?
+    assert_nil result.cleaned["background_color"]
+    assert_nil result.cleaned["text_color"]
+    assert_nil result.cleaned["muted_text_color"]
+    assert_nil result.cleaned["accent_color"]
+    assert_nil result.cleaned["border_color"]
+    assert_equal "serif", result.cleaned["font_family"]
+
+    merged = RecordingStudioEmbeddable::Styling::ValidateOverrides.merge(
+      { "background_color" => "#ffffff", "font_family" => "sans" },
+      result.cleaned
+    )
+    refute merged.key?("background_color")
+    refute merged.key?("text_color")
+    assert_equal "serif", merged["font_family"]
+  end
+
+  def test_styling_validator_rejects_invalid_and_mismatched_color_tokens
+    definitions = {
+      text_color: { type: :color, css_variable: "--surface-content-color" },
+      accent_color: { type: :color, css_variable: "--color-primary" }
+    }
+
+    result = RecordingStudioEmbeddable::Styling::ValidateOverrides.call(
+      values: {
+        "text_color" => "not-a-color",
+        "accent_color" => "var(--surface-content-color)"
+      },
+      definitions: definitions
+    )
+
+    refute result.valid?
+    assert_equal "must be a valid hex color", result.errors["text_color"]
+    assert_equal "must be a valid hex color", result.errors["accent_color"]
   end
 
   def test_styling_resolver_tracks_precedence_sources
@@ -1005,6 +1063,8 @@ class RecordingStudioEmbeddableTest < Minitest::Test
     assert_includes styling, 'data-controller~="flat-pack--font-swatch"'
     assert_includes styling, 'new CustomEvent("color-swatch:reset"'
     assert_includes styling, "{value: defaultColor}"
+    assert_includes styling, 'colorValue.startsWith("var(")'
+    assert_includes styling, "root.style.removeProperty(cssTarget)"
     refute_includes styling, '"#000000"'
     assert_includes styling, 'theme_color = css_variable.present? ? "var(#{css_variable})" : nil'
     assert_includes styling, "starting_color.presence || resolved_value.presence || theme_color"

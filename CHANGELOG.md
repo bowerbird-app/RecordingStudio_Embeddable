@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.8] - 2026-12-21
+
+### Fixed
+- Style save treats an untouched ColorSwatch value that matches the field's default CSS variable (`var(--…)`) as unset. Saving width, font, or custom style no longer fails with "must be a valid hex color" on those colour fields, and the token is not stored as an override. Real invalid colour strings still fail.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.15.8`. No migration.
+- Style forms that post FlatPack ColorSwatch `var(--…)` defaults no longer need a host-side hex fallback.
+
 ## [1.15.7] - 2026-12-20
 
 ### Changed
