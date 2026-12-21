@@ -1150,7 +1150,7 @@ class RecordingStudioEmbeddableTest < Minitest::Test
     assert_includes stats, 'default: "Stats"'
     assert_includes stats, "render_recording_studio_admin_screen(@screen)"
     assert_includes stats, 'render "stats_fallback"'
-    assert_includes stats, "RecordingStudioAdmin::InlineScreen"
+    assert_includes stats, "inline_embed_stats_screen_available?"
     assert_includes stats_fallback, 'default: "Apply"), style: :primary'
     assert_includes stats_fallback, "FlatPack::Card::Component.new(padding: :none)"
     assert_includes stats_fallback, "card.header"

@@ -5,6 +5,14 @@ module RecordingStudioEmbeddable
     class EmbedsController < RecordingStudioEmbeddable::ApplicationController
       include RecordingStudioEmbeddable::ManagementModalHelper
 
+      class << self
+        attr_accessor :inline_embed_stats_screen_available
+      end
+
+      attr_reader :embed
+      alias inline_stats_embed embed
+      helper_method :inline_embed_stats_screen_available?
+
       before_action :load_management_target
       before_action :authorize_management!
       before_action :assign_tab_access
@@ -369,8 +377,15 @@ module RecordingStudioEmbeddable
         appearance.permit!.to_h
       end
 
+      def inline_embed_stats_screen_available?
+        flag = self.class.inline_embed_stats_screen_available
+        return flag unless flag.nil?
+
+        defined?(::RecordingStudioAdmin::InlineScreen)
+      end
+
       def load_inline_embed_stats_screen
-        return unless defined?(::RecordingStudioAdmin::InlineScreen)
+        return unless inline_embed_stats_screen_available?
         return unless respond_to?(:recording_studio_admin_inline_screen, true)
 
         recording_studio_admin_inline_screen(

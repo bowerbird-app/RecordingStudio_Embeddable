@@ -3,6 +3,30 @@
 module RecordingStudioEmbeddable
   module Admin
     class EmbedStatsScreen < RecordingStudioAdmin::Screen
+      module CountryTable
+        COUNT_KEYS = %i[views unique_views human_views bot_views].freeze
+
+        def self.install(table)
+          table.column :country,
+                       title: I18n.t("recording_studio.embeddable.management.stats.country", default: "Country"),
+                       sortable: false,
+                       value: ->(row, _context) { label(row) }
+          COUNT_KEYS.each do |key|
+            title = I18n.t("recording_studio.embeddable.management.stats.#{key}", default: key.to_s.humanize)
+            table.column key, title: title, value: ->(row, _context) { row.public_send(key).to_i }
+          end
+        end
+
+        def self.label(row)
+          country = row.country.to_s
+          if country == "Unknown"
+            I18n.t("recording_studio.embeddable.management.stats.unknown_country", default: "Unknown")
+          else
+            country
+          end
+        end
+      end
+
       key "embeds_stats"
       icon :chart_bar
       title { I18n.t("recording_studio.embeddable.management.stats.title", default: "Stats") }
@@ -70,29 +94,7 @@ module RecordingStudioEmbeddable
       table do
         title I18n.t("recording_studio.embeddable.management.stats.countries", default: "Countries")
         hide_columns_button
-        column :country,
-               title: I18n.t("recording_studio.embeddable.management.stats.country", default: "Country"),
-               sortable: false,
-               value: lambda { |row, _context|
-                 country = row.country.to_s
-                 if country == "Unknown"
-                   I18n.t("recording_studio.embeddable.management.stats.unknown_country", default: "Unknown")
-                 else
-                   country
-                 end
-               }
-        column :views,
-               title: I18n.t("recording_studio.embeddable.management.stats.views", default: "Views"),
-               value: ->(row, _context) { row.views.to_i }
-        column :unique_views,
-               title: I18n.t("recording_studio.embeddable.management.stats.unique_views", default: "Unique views"),
-               value: ->(row, _context) { row.unique_views.to_i }
-        column :human_views,
-               title: I18n.t("recording_studio.embeddable.management.stats.human_views", default: "Human views"),
-               value: ->(row, _context) { row.human_views.to_i }
-        column :bot_views,
-               title: I18n.t("recording_studio.embeddable.management.stats.bot_views", default: "Bot views"),
-               value: ->(row, _context) { row.bot_views.to_i }
+        CountryTable.install(self)
         default_sort :views, direction: :desc
         paginate per_page: 25
       end

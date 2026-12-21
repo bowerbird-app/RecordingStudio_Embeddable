@@ -125,16 +125,19 @@ class EmbedStatsInlineScreenTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
 
+    workspace = Workspace.find_or_create_by!(name: "Studio Workspace")
+    root = RecordingStudio.root_recording_for(workspace) ||
+           RecordingStudio.create_root_recording!(workspace, actor: @user)
+    grant_embed_management!(actor: @user, recording: root)
     sign_in @user
     get "/admin/screens/embeds_stats"
 
-    refute_equal 200, response.status
+    assert_response :not_found
   end
 
   test "without InlineScreen the fallback chart and countries table still render" do
     insert_view(country: "NZ", digest: "nz-1")
-    inline = RecordingStudioAdmin::InlineScreen
-    RecordingStudioAdmin.send(:remove_const, :InlineScreen)
+    RecordingStudioEmbeddable::Management::EmbedsController.inline_embed_stats_screen_available = false
 
     get recording_studio_embeddable.stats_management_embed_path(@embed)
 
@@ -144,7 +147,7 @@ class EmbedStatsInlineScreenTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Last 30 days"
     refute_includes response.body, 'id="screen-filters"'
   ensure
-    RecordingStudioAdmin.const_set(:InlineScreen, inline) unless defined?(::RecordingStudioAdmin::InlineScreen)
+    RecordingStudioEmbeddable::Management::EmbedsController.inline_embed_stats_screen_available = nil
   end
 
   private

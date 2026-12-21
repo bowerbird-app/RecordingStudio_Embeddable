@@ -17,7 +17,7 @@
 
   <% if @stats_tab&.locked? %>
     <%= render "locked_tab", access: @stats_tab %>
-  <% elsif defined?(::RecordingStudioAdmin::InlineScreen) && @screen %>
+  <% elsif inline_embed_stats_screen_available? && @screen %>
     <%= render_recording_studio_admin_screen(@screen) %>
   <% else %>
     <%= render "stats_fallback" %>

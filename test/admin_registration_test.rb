@@ -59,6 +59,9 @@ class AdminRegistrationTest < Minitest::Test
     refute_includes embed_stats, "blast_radius :site"
     assert_includes embed_stats, "Management::StatsQuery"
     assert_includes embed_stats, "recording_studio_admin_inline_screen?"
+    query = File.read(File.expand_path("../lib/recording_studio_embeddable/management/stats_query.rb", __dir__))
+    refute_includes query, "instance_variable_get"
+    refute_includes query, "Embed.find_by"
     assert_includes engine, "SparklineContainment.install!"
     assert_includes engine, "RecordingStudioAdmin::InlineScreen"
     assert_includes engine, "Management::InlineEmbedStats"
