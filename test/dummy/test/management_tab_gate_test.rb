@@ -42,10 +42,14 @@ class ManagementTabGateTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert queries.any?, "expected the open stats screen to read view logs"
-    assert_includes response.body, "ZZ"
     refute_includes response.body, "Stats are on paid plans"
     refute_lock_icon("Stats")
     refute_lock_icon("Style")
+
+    get recording_studio_embeddable.stats_management_embed_path(@embed),
+        headers: { "Turbo-Frame" => "screen-table" }
+    assert_response :success
+    assert_includes response.body, "ZZ"
   end
 
   test "false locks stats without a query and with the default copy" do

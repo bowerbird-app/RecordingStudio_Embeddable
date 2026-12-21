@@ -13,11 +13,11 @@ This Rails app exists to validate the Recording Studio addon template in a real 
 - FlatPack layout integration and Tailwind source scanning
 - Mounted `RecordingStudio::Engine` route behavior inside a host app
 - Public Recording Studio API at `/recording_studio_api` (development pin `recording_studio_api` `v1.29.0`, `root_type` `Workspace`) with GET `:embed` on Page (view access; read-only, 404 until embedding is on), POST `:enable_embed` on Page (admin on that recording; turns embedding on; idempotent), and POST `:disable_embed` on Page (admin on that recording; turns embedding off; idempotent; 404 when there is no embed) for WordPress Plugin Demo clients. Page's published `enable_embed` contract includes `font`, declared colour keys, `width`, and domain lists, and omits `style_source`.
-- RootSwitchable (`v0.16.0`) + seeded `AdminRoot` so API admin HTML
+- RootSwitchable (`v0.17.0`) + seeded `AdminRoot` so API admin HTML
   (`/recording_studio_api/admin_api` and settings / rate_limiting / requests /
   errors / logs) can resolve `current_root_recording`. The switcher lists
   roots the actor can `:view`. RootSwitchable needs `recording_studio_metrics`
-  (`v0.9.0`) in this Gemfile.
+  (`v0.10.0`) in this Gemfile.
 - A starter sidebar menu and companion docs pages for gem-specific onboarding
 - Recording Studio Admin at `/admin`, opened on the Embeds section. The mount's
   access recording is the Studio Workspace admin root, so site screens resolve

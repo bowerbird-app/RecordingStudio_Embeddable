@@ -1,5 +1,15 @@
 # Upgrading Recording Studio Embeddable
 
+## 1.16.0
+
+Bump `recording_studio_embeddable` to `1.16.0`. No migration.
+
+Stats at `/management/embeds/:id/stats` stays on that URL, in Embeddable's management layout, with section nav and the locked-tab gate. When the host loads `recording_studio_admin` 2.31.0, the stats body is an Admin inline screen (`EmbedStatsScreen`). The host still authenticates through `authorize_management!`. Admin authorizes Accessible on the parent recording (`blast_radius :recording`), not the staff admin root. Filter, chart, and table Turbo frames request the same path. The management modal frame is not used for those regions.
+
+Pin `recording_studio_admin` `~> 2.31` (tag `v2.31.0`) and `flat_pack` `>= 0.5.10` to get that body. This gem does not add Admin as a runtime dependency. Without `RecordingStudioAdmin::InlineScreen`, the existing Flatpack chart and Countries table still render. The fallback chart still uses Last 7 / 30 / 90 days. The inline screen uses Admin's date-range filter plus viewer and granularity.
+
+A copied `stats.html.erb` keeps the old chart until it renders `render_recording_studio_admin_screen(@screen)` when `@screen` is present. Include `RecordingStudioAdmin::InlineScreen` on the management controller and call `recording_studio_admin_inline_screen(RecordingStudioEmbeddable::Admin::EmbedStatsScreen, actor: management_actor, access_recording: @recording)`.
+
 ## 1.15.8
 
 Bump `recording_studio_embeddable` to `1.15.8`. No migration.

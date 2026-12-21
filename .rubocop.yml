@@ -23,6 +23,7 @@ Metrics/ClassLength:
     - 'lib/recording_studio_embeddable/configuration.rb'
     - 'lib/recording_studio_embeddable/request_rate_limit.rb'
     - 'lib/recording_studio_embeddable/renderer.rb'
+    - 'lib/recording_studio_embeddable/management/stats_query.rb'
     - 'app/controllers/recording_studio_embeddable/embeds_controller.rb'
     - 'app/controllers/recording_studio_embeddable/management/embeds_controller.rb'
     - 'app/models/recording_studio_embeddable/**/*'
@@ -52,6 +53,7 @@ Metrics/BlockLength:
     - 'db/migrate/**/*'
     - 'lib/generators/**/*'
     - 'recording_studio_embeddable.gemspec'
+    - 'lib/recording_studio_embeddable/admin/embed_stats_screen.rb'
 
 Metrics/CyclomaticComplexity:
   Exclude:
