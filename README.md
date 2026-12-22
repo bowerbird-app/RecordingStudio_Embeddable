@@ -24,7 +24,7 @@ Two delivery modes ship in this gem:
 - Ruby 3.3 or newer.
 - Rails 8.1 or newer.
 - A host application that can mount the engine and run the supplied migrations.
-- `recording_studio` `>= 7.0`, `< 8.0` (development git tag `v7.0.0`).
+- `recording_studio` `>= 7.12`, `< 8.0` (development git tag `v7.12.0`).
 - `flat_pack` `>= 0.5.2, < 1.0` (dummy git tag `v0.5.10`). Style Width and `:lg` ColorSwatch / FontSwatch share `--button-round-size-lg`. Inline Stats needs `0.5.10` when Admin 2.31 is loaded.
 - `view_component` `>= 4.14`, `< 5`.
 - `recording_studio_artifacts` `>= 0.5.0` (development git tag `v0.5.0`;
@@ -493,6 +493,29 @@ The default empty states are "Stats are on paid plans" and "Style is on paid pla
 
 The dummy app locks both tabs when `RECORDING_STUDIO_EMBEDDABLE_LOCK_TABS` is true, or when the request includes `lock_tabs=1`. Leave both unset to see the open tabs.
 
+Stats also consults Recording Studio's `embeddable.stats` gate. The gem does not register a check, so with none registered the gate allows. `authorize_management!` still has to allow the request. Style is not on that gate.
+
+A host or another gem registers a check when Stats should be refused. A same-origin `redirect_to` is followed on a full-page visit. A Turbo Frame request, including the management modal screen, renders Recording Studio's denial panel in that frame. `details[:title]`, `details[:subtitle]`, and `details[:button]` set the words. Blank fields use `recording_studio.gates.denied`. A denial with no same-origin location responds forbidden. The Stats nav pill shows a lock when this gate denies. When `tab_gate` already locks Stats, the tab-gate empty state still wins.
+
+```ruby
+RecordingStudio.register_gate("embeddable.stats", "host.plan") do |actor:, recording:, **|
+  if plan_allows_stats?(actor, recording)
+    true
+  else
+    RecordingStudio::GateDecision.deny(
+      redirect_to: "/plans",
+      details: {
+        title: "Stats are on paid plans",
+        subtitle: "See who has been looking.",
+        button: "See plans"
+      }
+    )
+  end
+end
+```
+
+`RecordingStudioEmbeddable.stats_allowed?(recording:, actor:)` is only `embeddable.stats`. `stats_decision(recording:, actor:)` returns the `RecordingStudio::GateDecision` when the caller needs `redirect_to` or `reason`. Extra keywords are forwarded to each check.
+
 Studio and management screens use `recording_studio/default_layout` through `recording_studio_layout`. `config.layout` defaults to `nil`. `nil` uses `RecordingStudio.configuration.layout`, then `"recording_studio/default_layout"`. `false` renders no layout. A string is a layout name. A callable is invoked as `call(controller:)`. Do not wrap these screens in a second application shell. The core layout sets `data-theme="rounded"` on `<html>` and loads `flat_pack/variables`, `flat_pack/application`, and `flat_pack/rich_text` before Tailwind. The public iframe at `/recording_studio_embeddable/embeds/:token` stays on the chrome-free embed layout.
 
 Page headings are `content_for :title` and `content_for :subtitle`. Full-page management screens call `flat_pack_page_nav(round: true, style: :default)`. Child screens also pass `back_href:` and `back_tooltip:`. They do not set `anchor_href:` or `anchor_tooltip:`. Page actions, including the management sections, are `register_page_nav`. The management modal keeps its own layout (`flat_pack_modal_screen` with `page_nav: true`) and reads the same title slots, without the studio back and close bar.
@@ -549,7 +572,7 @@ bundle exec rake test:dummy
 cd test/dummy && bin/dev
 ```
 
-The dummy app under `test/dummy` is the quickest way to verify host-app integration while working on the engine. It pins Recording Studio `v7.8.0`, Accessible `v0.58.0`, Artifacts `v0.6.0`, Publishable `v1.5.0`, Attachable `v0.34.0`, Trashable `v1.3.0`, Admin `v2.31.0`, Recording Studio API `v1.29.0`, Moveable `v6.1.0`, Icons `v0.5.0`, RootSwitchable `v0.17.0`, Logs `v0.9.0`, Cache `v0.8.0`, Metrics `v0.10.0`, and FlatPack `v0.5.10`. It mounts the public API so GET `:embed` can be exercised over HTTP. Dummy grants access through Accessible's public services. `config.admin_root_resolver` returns the Studio Workspace root recording so Accessible's mounted page authorizer can allow that root's admins. Writes go through `config.authorize_write`, which allows the write when an actor is present. Roots are created with `create_root_recording!`.
+The dummy app under `test/dummy` is the quickest way to verify host-app integration while working on the engine. It pins Recording Studio `v7.12.0`, Accessible `v0.58.0`, Artifacts `v0.6.0`, Publishable `v1.5.0`, Attachable `v0.34.0`, Trashable `v1.3.0`, Admin `v2.31.0`, Recording Studio API `v1.29.0`, Moveable `v6.1.0`, Icons `v0.5.0`, RootSwitchable `v0.17.0`, Logs `v0.9.0`, Cache `v0.8.0`, Metrics `v0.10.0`, and FlatPack `v0.5.10`. It mounts the public API so GET `:embed` can be exercised over HTTP. Dummy grants access through Accessible's public services. `config.admin_root_resolver` returns the Studio Workspace root recording so Accessible's mounted page authorizer can allow that root's admins. Writes go through `config.authorize_write`, which allows the write when an actor is present. Roots are created with `create_root_recording!`.
 
 Dummy credentials (`test/dummy/config/credentials.yml.enc`) are encrypted with the shared RecordingStudio_* development master key. Set `RAILS_MASTER_KEY` or put that key in `test/dummy/config/master.key` (gitignored). Keep the encrypted file; do not generate a per-repo dummy key. The dummy blob includes `recording_studio_artifacts.cdn` placeholders (`dev_placeholder`, fake `public_base_url`) so the key shape is visible — **never real R2 secrets** (this repo is public).
 

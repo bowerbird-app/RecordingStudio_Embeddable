@@ -99,5 +99,7 @@ RecordingStudioEmbeddable.configure do |config|
   # true or nil opens the tab. false locks it with the default copy.
   # A hash { message:, upgrade_url:, upgrade_label: } locks it with your copy
   # and an Upgrade button. The gem does not know what a plan is.
+  # Stats also consults RecordingStudio.check_gate("embeddable.stats").
+  # Register a check on that gate to refuse Stats. Leave it unset and Stats stays open.
   config.tab_gate = ->(**) { true }
 end

@@ -1,5 +1,34 @@
 # Upgrading Recording Studio Embeddable
 
+## 1.17.0
+
+Bump `recording_studio_embeddable` to `1.17.0`. No migration.
+
+Require Recording Studio `>= 7.12` (git tag `v7.12.0`). That release added `recording_studio_deny`. `check_gate` was already in 7.8.0.
+
+Stats at `/management/embeds/:id/stats` consults `embeddable.stats` with the management actor and the embed's parent recording. The gem does not register a check. With none registered, Stats stays open. `config.tab_gate` still locks Stats and Style. When `tab_gate` locks Stats, the existing empty state still renders. A denied `embeddable.stats` gate uses `recording_studio_deny` and shows the lock on the Stats nav pill. Style is not gated by `embeddable.stats`.
+
+Register a check to refuse Stats. A same-origin `redirect_to` is followed on a full-page visit. A Turbo Frame request, including `?modal=1` with the management screen frame, renders the core denial panel in that frame. A denial with no same-origin location responds forbidden.
+
+```ruby
+RecordingStudio.register_gate("embeddable.stats", "host.plan") do |actor:, recording:, **|
+  if plan_allows_stats?(actor, recording)
+    true
+  else
+    RecordingStudio::GateDecision.deny(
+      redirect_to: "/plans",
+      details: {
+        title: "Stats are on paid plans",
+        subtitle: "See who has been looking.",
+        button: "See plans"
+      }
+    )
+  end
+end
+```
+
+`RecordingStudioEmbeddable.stats_allowed?(recording:, actor:)` is only that gate. Management still requires `authorize_management!`.
+
 ## 1.16.0
 
 Bump `recording_studio_embeddable` to `1.16.0`. No migration.

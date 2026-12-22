@@ -7,7 +7,7 @@ gemspec
 
 # These gems are not published to RubyGems; resolve the gemspec pins from GitHub.
 gem "flat_pack", "~> 0.5.2", github: "bowerbird-app/flatpack", tag: "v0.5.2"
-gem "recording_studio", "~> 7.8", github: "bowerbird-app/RecordingStudio", tag: "v7.8.0"
+gem "recording_studio", "~> 7.12", github: "bowerbird-app/RecordingStudio", tag: "v7.12.0"
 gem "recording_studio_accessible", "~> 0.58",
     github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.58.0"
 # Per-type enable_embed contracts need API >= 1.29. Moveable and Icons are not on RubyGems.
