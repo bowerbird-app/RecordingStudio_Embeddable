@@ -4,7 +4,7 @@ require "test_helper"
 
 class RootSwitchablePinTest < ActiveSupport::TestCase
   test "dummy pins the wave 5 Recording Studio ladder" do
-    assert_equal "7.8.0", RecordingStudio::VERSION
+    assert_equal "7.12.0", RecordingStudio::VERSION
     assert_equal "0.17.0", RecordingStudioRootSwitchable::VERSION
     assert_equal "0.10.0", RecordingStudioMetrics::VERSION
     assert_equal "0.58.0", RecordingStudioAccessible::VERSION

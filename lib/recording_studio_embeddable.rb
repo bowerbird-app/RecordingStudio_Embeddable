@@ -76,6 +76,7 @@ module RecordingStudioEmbeddable
   MANAGEMENT_MODAL_PLACEHOLDER_SRC = "##{MANAGEMENT_MODAL_ID}".freeze
   SEND_TO_DEVELOPER_MODAL_ID = "recording-studio-embeddable-send-to-developer"
   MODAL_VARIANT = "modal"
+  STATS_GATE = "embeddable.stats"
 
   class << self
     def configuration
@@ -88,6 +89,14 @@ module RecordingStudioEmbeddable
 
     def reset_configuration!
       @configuration = Configuration.new
+    end
+
+    def stats_decision(recording:, actor:, **context)
+      RecordingStudio.check_gate(STATS_GATE, actor: actor, recording: recording, **context)
+    end
+
+    def stats_allowed?(recording:, actor:, **context)
+      stats_decision(recording: recording, actor: actor, **context).allowed?
     end
   end
 end

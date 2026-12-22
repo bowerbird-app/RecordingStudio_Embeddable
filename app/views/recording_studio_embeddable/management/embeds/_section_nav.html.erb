@@ -33,7 +33,7 @@
   screen: :stats,
   text: t("recording_studio.embeddable.common.stats", default: "Stats"),
   disabled: disable_management_actions,
-  locked: @stats_tab&.locked?
+  locked: stats_tab_locked?
 } %>
 <% sections.each do |section| %>
   <% register_page_nav(

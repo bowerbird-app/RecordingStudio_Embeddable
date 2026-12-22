@@ -129,12 +129,12 @@ class RecordingStudioEmbeddableTest < Minitest::Test
   end
 
   def test_version_and_engine_are_renamed
-    assert_equal "1.16.0", RecordingStudioEmbeddable::VERSION
+    assert_equal "1.17.0", RecordingStudioEmbeddable::VERSION
     assert_equal RecordingStudioEmbeddable, RecordingStudioEmbeddable::Engine.railtie_namespace
   end
 
   def test_development_pins_keep_the_accessible_gemspec_floor
-    assert_equal "7.8.0", Gem.loaded_specs.fetch("recording_studio").version.to_s
+    assert_equal "7.12.0", Gem.loaded_specs.fetch("recording_studio").version.to_s
     assert_equal "0.5.2", Gem.loaded_specs.fetch("flat_pack").version.to_s
     assert_equal "0.58.0", Gem.loaded_specs.fetch("recording_studio_accessible").version.to_s
     assert_equal "0.10.0", Gem.loaded_specs.fetch("recording_studio_metrics").version.to_s
@@ -154,7 +154,7 @@ class RecordingStudioEmbeddableTest < Minitest::Test
     studio = spec.dependencies.find { |item| item.name == "recording_studio" }
 
     assert_equal ">= 0.44.0", accessible.requirement.to_s
-    assert_equal ">= 7.0, < 8.0", studio.requirement.to_s
+    assert_equal ">= 7.12, < 8.0", studio.requirement.to_s
   end
 
   def test_embed_services_inherit_core_base_service

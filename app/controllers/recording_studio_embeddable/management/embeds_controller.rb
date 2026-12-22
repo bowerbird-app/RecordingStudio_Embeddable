@@ -11,7 +11,7 @@ module RecordingStudioEmbeddable
 
       attr_reader :embed
       alias inline_stats_embed embed
-      helper_method :inline_embed_stats_screen_available?
+      helper_method :inline_embed_stats_screen_available?, :stats_tab_locked?
 
       before_action :load_management_target
       before_action :authorize_management!
@@ -84,6 +84,9 @@ module RecordingStudioEmbeddable
 
       def stats
         return render_locked_tab(:stats) if @stats_tab.locked?
+
+        refuse_stats_unless_gate_allows!
+        return if performed?
 
         load_inline_embed_stats_screen
         return if performed? || @screen.present?
@@ -213,6 +216,23 @@ module RecordingStudioEmbeddable
           controller: self,
           recording: @recording
         )
+        @stats_gate_decision = RecordingStudioEmbeddable.stats_decision(
+          recording: @recording,
+          actor: management_actor
+        )
+      end
+
+      def stats_tab_locked?
+        @stats_tab&.locked? || @stats_gate_decision&.denied?
+      end
+
+      def refuse_stats_unless_gate_allows!
+        return if @stats_gate_decision.allowed?
+
+        location = recording_studio_same_origin_location(@stats_gate_decision.redirect_to)
+        return head(:forbidden) if location.blank?
+
+        recording_studio_deny(location, decision: @stats_gate_decision)
       end
 
       def render_locked_tab(screen, status: :ok)

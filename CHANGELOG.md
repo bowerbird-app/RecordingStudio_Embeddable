@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-22
+
+### Added
+- Stats at `/management/embeds/:id/stats` consults Recording Studio's `embeddable.stats` gate with `actor: management_actor` and `recording:` the embed's parent. The gem does not register a check. With none registered, the gate allows. A host or another gem registers a check when Stats should be refused.
+- A denial with a same-origin `redirect_to` uses `recording_studio_deny`: a full-page visit redirects, and a Turbo Frame request (including the management modal screen) renders the core denial panel in that frame. `details[:title]`, `details[:subtitle]`, and `details[:button]` set the panel words. Blank fields use `recording_studio.gates.denied`. A denial with no same-origin location responds forbidden. `config.tab_gate` still locks Stats and Style with the empty state and lock icon. When `tab_gate` locks Stats, that empty state still wins and the RS_Core deny is not used. A denied `embeddable.stats` gate also shows the lock on the Stats nav pill.
+
+### Changed
+- Dummy and root Gemfiles pin Recording Studio `v7.12.0` (`~> 7.12`). The gemspec requires `recording_studio` `>= 7.12`, `< 8.0` (`check_gate` and `recording_studio_deny`).
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.17.0`. No migration.
+- Require Recording Studio `>= 7.12` (git tag `v7.12.0`). `recording_studio_deny` landed in that release. `check_gate` was already in 7.8.0.
+- Leave the gate unset and Stats stays open, the same as 1.16.0. `config.tab_gate` is unchanged for `:stats` and `:styling`.
+- Register a check on `embeddable.stats` to refuse Stats. A same-origin `redirect_to` is followed on a full page and shown in a Turbo Frame. Any other location is forbidden.
+
+```ruby
+RecordingStudio.register_gate("embeddable.stats", "host.plan") do |actor:, recording:, **|
+  if plan_allows_stats?(actor, recording)
+    true
+  else
+    RecordingStudio::GateDecision.deny(
+      redirect_to: "/plans",
+      details: {
+        title: "Stats are on paid plans",
+        subtitle: "See who has been looking.",
+        button: "See plans"
+      }
+    )
+  end
+end
+```
+
+- `RecordingStudioEmbeddable.stats_allowed?(recording:, actor:)` and `stats_decision(recording:, actor:)` report the same gate. Extra keywords are forwarded to each check. Management still requires `authorize_management!` (`:edit`). Style is not gated by `embeddable.stats`.
+
 ## [1.16.0] - 2026-12-21
 
 ### Added
@@ -1148,7 +1182,8 @@ tracked. A warm snapshot skips provision and still fetches skills.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.9.2...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.17.0...HEAD
+[1.17.0]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.16.0...v1.17.0
 [1.9.2]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.8.2...v1.9.0
