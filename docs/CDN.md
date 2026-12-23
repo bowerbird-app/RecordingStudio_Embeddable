@@ -174,7 +174,9 @@ The job calls `Services::PublishEmbedToCdn`, which:
    would fall back to Rails preview paths.
 2. Renders the full iframe document (`RenderEmbedDocument`) with the same
    template variables as the public iframe, and bakes
-   `DomainPolicy#frame_ancestors` into an HTML CSP meta marker
+   `DomainPolicy#frame_ancestors` into an HTML CSP meta marker. A non-wildcard
+   allowlist host also bakes its `www` counterpart. Already-published documents
+   keep the previous sources until the next publish.
 3. Runs `PublishedHtmlGuard` so the body never contains `/rails/active_storage`
    or Attachable Rails preview/file paths
 4. Calls `RecordingStudioArtifacts.publish` (first time) or `.update` (re-publish)

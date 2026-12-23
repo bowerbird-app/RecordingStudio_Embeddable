@@ -98,7 +98,7 @@ module RecordingStudioEmbeddable
       def csp_sources_for(domain)
         return ["https://#{domain.delete_prefix('*.')}", "https://#{domain}"] if domain.start_with?("*.")
 
-        ["https://#{domain}"]
+        paired_hosts(domain).map { |host| "https://#{host}" }
       end
 
       def normalize_domains(domains)
@@ -110,8 +110,20 @@ module RecordingStudioEmbeddable
           if domain.start_with?("*.")
             host == domain.delete_prefix("*.") || host.end_with?(".#{domain.delete_prefix('*.')}")
           else
-            host == domain
+            paired_hosts(domain).include?(host)
           end
+        end
+      end
+
+      # Bare hosts and a single leading www. label cover each other at match
+      # and CSP time. Stored lists stay as entered. Wildcards are unchanged.
+      def paired_hosts(domain)
+        if domain.start_with?("www.")
+          bare = domain.delete_prefix("www.")
+          self.class.valid_domain?(bare) ? [bare, domain] : [domain]
+        else
+          www_host = "www.#{domain}"
+          self.class.valid_domain?(www_host) ? [domain, www_host] : [domain]
         end
       end
     end

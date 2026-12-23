@@ -296,12 +296,7 @@ module RecordingStudioEmbeddable
 
       def apply_embed_params
         permitted = embed_params.to_h.symbolize_keys
-        enabled_param = params.dig(:embed, :enabled)
-        permitted[:enabled] = if enabled_param.nil?
-                                false
-                              else
-                                ActiveModel::Type::Boolean.new.cast(enabled_param)
-                              end
+        apply_enabled_param(permitted)
 
         if permitted.key?(:allowed_embedder_domains_text)
           permitted[:allowed_embedder_domains] =
@@ -319,6 +314,24 @@ module RecordingStudioEmbeddable
         json_embed_param_names.each do |name|
           @embed.public_send("#{name}=", permitted[name]) if permitted.key?(name)
         end
+      end
+
+      # Settings posts form_context=settings and does not own the Embeddable
+      # toggle. Leave enabled alone there. The Embed tab still treats a missing
+      # embed[enabled] as off, which is how an unchecked switch posts when the
+      # hidden 0 field is absent.
+      def apply_enabled_param(permitted)
+        if params[:form_context].to_s == "settings"
+          permitted.delete(:enabled)
+          return
+        end
+
+        enabled_param = params.dig(:embed, :enabled)
+        permitted[:enabled] = if enabled_param.nil?
+                                false
+                              else
+                                ActiveModel::Type::Boolean.new.cast(enabled_param)
+                              end
       end
 
       def scalar_embed_param_names

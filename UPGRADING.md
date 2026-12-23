@@ -1,5 +1,15 @@
 # Upgrading Recording Studio Embeddable
 
+## 1.17.1
+
+Bump `recording_studio_embeddable` to `1.17.1`. No migration.
+
+A stored host such as `example.com` now allows `www.example.com` on the server-side check and in `frame-ancestors`. A stored `www.example.com` also allows `example.com`. Blocking uses the same pair. Other subdomains stay excluded. Wildcard entries such as `*.example.com` keep the previous match and CSP sources. Domain lists stay as entered.
+
+Dedicated iframe, launcher, and popup responses use the pair on the next request. Already-published CDN embed documents keep the baked `frame-ancestors` until the next publish. This release does not republish them.
+
+Saving Settings no longer writes `enabled`. That form posts `form_context=settings` and the domain lists, and it does not submit the Embeddable switch. The Embed tab still owns that switch. A missing `embed[enabled]` on the Embed form still means off. Style and Launcher save through their own actions and were already leaving `enabled` alone. If a Settings save on 1.17.0 turned an embed off, turn Embeddable back on.
+
 ## 1.17.0
 
 Bump `recording_studio_embeddable` to `1.17.0`. No migration.
