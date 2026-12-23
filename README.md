@@ -204,7 +204,7 @@ When that JSON includes `sandbox` or `allow`, `widget.js` sets those attributes 
 
 Include `RecordingStudioEmbeddable::FloatingWidget::Interactive` on the host controller that renders `floating_popup`. Inherit `ActionController::Base` (or another controller that does not load the host session). The concern:
 
-- Sets `Content-Security-Policy: frame-ancestors` from the embed domain allowlist and drops `X-Frame-Options`.
+- Sets `Content-Security-Policy: frame-ancestors` from the embed domain allowlist and drops `X-Frame-Options`. A non-wildcard host also lists its `www` counterpart.
 - Checks the same per-IP limit and invalid-token miss budget as the public embed before the embed lookup, then the popup token limit. A 404 spends that miss budget. A response that gets past the limit sets `Cache-Control: private, no-store`.
 - Issues `recording_studio_embeddable_widget_csrf` (`HttpOnly`, `Secure`, `SameSite=None`, `Partitioned`), path-scoped to the popup. It does not read or write the host session cookie.
 - Renders `recording_studio_widget_bridge_tag` so the iframe can `postMessage` `close` and `resize` to the parent origin only. The target origin is never `*`.
@@ -384,7 +384,7 @@ Common settings include:
 - `public_url_host` (default `nil`) — origin for Rails-mount `embed_code` / `embed_public_url` when the caller does not pass `host:`. A host (`featuredin.press`) or a full origin (`https://featuredin.press`) is fine. Protocol and non-default port are kept. Blank falls through to `Rails.application.routes.default_url_options`, then `Rails.application.config.action_mailer.default_url_options`. With none of those, the iframe `src` stays the relative `/recording_studio_embeddable/embeds/:token` path. CDN Artifacts URLs ignore this setting.
 - `mail_from` (default `nil`) — from address for Send to developer. A callable is called and must return a string. Blank uses `ActionMailer::Base.default[:from]`, and a callable there is called the same way. A Proc that takes one argument receives the mailer.
 - `send_to_developer_rate_limit` (default 10) and `send_to_developer_rate_limit_window` (default 3600) — sends per signed-in actor per window. `0` turns the limit off. The gem does not store recipients. `NullStore` and a nil `Rails.cache` allow every send. Production needs a store that counts.
-- `allowed_embedder_domains` and `blocked_embedder_domains`
+- `allowed_embedder_domains` and `blocked_embedder_domains` — a non-wildcard host covers its `www` counterpart in both directions (`example.com` and `www.example.com`). Blocking uses the same pair. Other subdomains stay excluded. `*.example.com` is unchanged. Lists stay as stored.
 - `require_domain_allowlist` and `allow_any_domain`
 - `require_publishable` and `fallback_to_publishable_renderer`
 - `rate_limiting_enabled`, `rate_limiter`, `rate_limit` (default 120), and `rate_limit_window` (default 60) — one embed token plus the IP
@@ -409,7 +409,7 @@ The initializer generator writes a working starting point at `config/initializer
 
 The engine ships management screens for people who can edit a recording. From there you can:
 
-- Edit embed settings.
+- Edit embed settings. Saving Settings updates the domain lists and leaves the Embeddable switch as it was.
 - When embedding is on, send the iframe snippet to a developer. The button opens a modal with one email field. A valid send flashes "Sent to" that address. The mail has the recording title, the same paste instructions as the screen, the iframe (absolute URL on the Rails mount), and who sent it.
 
 - Preview the embed in a frame, with the same tabs as the other screens.

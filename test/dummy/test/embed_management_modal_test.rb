@@ -313,13 +313,14 @@ class EmbedManagementModalTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Embed settings updated."
     @widget_embed.reload
     assert_includes @widget_embed.allowed_domains, "partner.example"
+    assert @widget_embed.enabled?
   end
 
   test "full page settings save still redirects into the default layout" do
     patch recording_studio_embeddable.management_embed_path(@widget_embed),
           params: {
             form_context: "settings",
-            embed: { allowed_embedder_domains_text: "partner.example", enabled: "1" }
+            embed: { allowed_embedder_domains_text: "partner.example" }
           }
 
     assert_response :redirect
@@ -434,7 +435,7 @@ class EmbedManagementModalTest < ActionDispatch::IntegrationTest
     {
       variant: "modal",
       form_context: "settings",
-      embed: { allowed_embedder_domains_text: domains, enabled: "1" }
+      embed: { allowed_embedder_domains_text: domains }
     }
   end
 

@@ -248,9 +248,13 @@ class CdnPublishTest < Minitest::Test
       result = publish_embed(embed)
       assert result.success?, result.error.to_s
 
-      assert_includes result.value[:frame_ancestors].join(" "), "partner.example"
+      ancestors = result.value[:frame_ancestors].join(" ")
+      assert_includes ancestors, "https://partner.example"
+      assert_includes ancestors, "https://www.partner.example"
       metadata = @publish_calls.last[:metadata]
-      assert_includes Array(metadata["frame_ancestors"]).join(" "), "partner.example"
+      baked = Array(metadata["frame_ancestors"]).join(" ")
+      assert_includes baked, "https://partner.example"
+      assert_includes baked, "https://www.partner.example"
     end
   end
 

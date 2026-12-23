@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.17.1] - 2026-12-23
+
+### Fixed
+- A non-wildcard embed domain entry covers its `www` counterpart at match and CSP time. `example.com` allows `www.example.com`, and `www.example.com` allows `example.com`. The same pairing applies to blocked domains. Other subdomains stay excluded. `*.example.com` is unchanged. Stored lists are not rewritten.
+- Saving Settings no longer turns embedding off. That form posts `form_context=settings` and does not submit `embed[enabled]`. The Embed tab still owns the toggle, including treating a missing `embed[enabled]` as off.
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.17.1`. No migration.
+- Dedicated iframe, launcher, and popup responses pick up the pair on the next request. CDN documents already published keep the old `frame-ancestors` until the next publish. There is no bulk republish.
+- Re-enable any embed that a Settings save turned off. After this release, Settings saves leave `enabled` as it was.
+
 ## [1.17.0] - 2026-12-22
 
 ### Added
@@ -1182,7 +1193,8 @@ tracked. A warm snapshot skips provision and still fetches skills.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.17.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.17.1...HEAD
+[1.17.1]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.17.0...v1.17.1
 [1.17.0]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.16.0...v1.17.0
 [1.9.2]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.9.0...v1.9.1
