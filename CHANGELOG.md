@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-31
+
+### Changed
+- Development and dummy pins move to Recording Studio `v7.17.0`, FlatPack `v0.5.42`, Accessible `v0.71.0`, API `v1.34.0`, Artifacts `v0.7.0`, Attachable `v0.50.0`, Cache `v0.11.0`, Icons `v0.6.0`, Logs `v0.10.0`, Metrics `v0.12.0`, Moveable `v6.2.0`, Publishable `v1.19.0`, Trashable `v1.4.0`, Admin `v2.35.0`, Root Switchable `v0.23.0`, and Orderable `v0.13.0`. Gemspec runtime floors are unchanged. Root and dummy Puma pins loosen to `~> 8.2`. Dummy `image_processing` loosens to `~> 2.0` so the patched 2.x line can resolve, and dummy pins `ruby-vips` `~> 2.2` because image_processing 2 requires it.
+- Security: lockfile-only dependency updates (root: debug 1.11.0 → 1.13.3, nokogiri 1.19.7 → 1.20.0, puma 8.1.0 → 8.2.1, rdoc 8.1.0 → 8.2.0, simplecov 0.22.0 → 1.3.3; dummy: addressable 2.9.2 → 2.10.0, bootsnap 1.19.0 → 1.27.1, debug 1.11.0 → 1.13.3, image_processing 1.14.0 → 2.3.4, kamal 2.9.0 → 2.13.0, net-ssh 7.3.8 → 7.3.11, nokogiri 1.19.7 → 1.20.0, puma 8.1.1 → 8.2.1, rdoc 8.1.0 → 8.2.0, rubyzip 3.7.0 → 3.10.2).
+
+### Upgrade notes
+- Bump `recording_studio_embeddable` to `1.18.0`. No migration.
+- Hosts keep the existing gemspec floors. Dummy Admin now also pins Orderable `v0.13.0`.
+
 ## [1.17.1] - 2026-12-23
 
 ### Fixed
@@ -1193,7 +1203,8 @@ tracked. A warm snapshot skips provision and still fetches skills.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.17.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.18.0...HEAD
+[1.18.0]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.17.1...v1.18.0
 [1.17.1]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.17.0...v1.17.1
 [1.17.0]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.16.0...v1.17.0
 [1.9.2]: https://github.com/bowerbird-app/RecordingStudio_Embeddable/compare/v1.9.1...v1.9.2

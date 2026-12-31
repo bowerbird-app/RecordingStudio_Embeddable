@@ -10,6 +10,7 @@ RecordingStudio.configure do |config|
     "Document",
     "Widget",
     "AdminRoot",
+    "AdminHomeWidget",
     "RecordingStudioEmbeddable::Embed",
     "RecordingStudioPublishable::Publishable",
     "RecordingStudioAttachable::Attachment",
