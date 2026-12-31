@@ -4,21 +4,22 @@ require "test_helper"
 
 class RootSwitchablePinTest < ActiveSupport::TestCase
   test "dummy pins the wave 5 Recording Studio ladder" do
-    assert_equal "7.12.0", RecordingStudio::VERSION
-    assert_equal "0.17.0", RecordingStudioRootSwitchable::VERSION
-    assert_equal "0.10.0", RecordingStudioMetrics::VERSION
-    assert_equal "0.58.0", RecordingStudioAccessible::VERSION
-    assert_equal "2.31.0", RecordingStudioAdmin::VERSION
-    assert_equal "1.29.0", RecordingStudioApi::VERSION
-    assert_equal "6.1.0", RecordingStudioMoveable::VERSION
-    assert_equal "0.5.0", RecordingStudioIcons::VERSION
-    assert_equal "0.5.10", FlatPack::VERSION
-    assert_equal "0.6.0", RecordingStudioArtifacts::VERSION
-    assert_equal "0.34.0", RecordingStudioAttachable::VERSION
-    assert_equal "0.8.0", RecordingStudioCache::VERSION
-    assert_equal "0.9.0", RecordingStudioLogs::VERSION
-    assert_equal "1.5.0", RecordingStudioPublishable::VERSION
-    assert_equal "1.3.0", RecordingStudioTrashable::VERSION
+    assert_equal "7.17.0", RecordingStudio::VERSION
+    assert_equal "0.23.0", RecordingStudioRootSwitchable::VERSION
+    assert_equal "0.12.0", RecordingStudioMetrics::VERSION
+    assert_equal "0.71.0", RecordingStudioAccessible::VERSION
+    assert_equal "2.35.0", RecordingStudioAdmin::VERSION
+    assert_equal "1.34.0", RecordingStudioApi::VERSION
+    assert_equal "6.2.0", RecordingStudioMoveable::VERSION
+    assert_equal "0.6.0", RecordingStudioIcons::VERSION
+    assert_equal "0.5.42", FlatPack::VERSION
+    assert_equal "0.7.0", RecordingStudioArtifacts::VERSION
+    assert_equal "0.50.0", RecordingStudioAttachable::VERSION
+    assert_equal "0.11.0", RecordingStudioCache::VERSION
+    assert_equal "0.10.0", RecordingStudioLogs::VERSION
+    assert_equal "1.19.0", RecordingStudioPublishable::VERSION
+    assert_equal "1.4.0", RecordingStudioTrashable::VERSION
+    assert_equal "0.13.0", RecordingStudioOrderable::VERSION
 
     authorizer = RecordingStudio.configuration.authorize_write
     assert authorizer.call(actor: Object.new)

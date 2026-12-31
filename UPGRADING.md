@@ -1,5 +1,11 @@
 # Upgrading Recording Studio Embeddable
 
+## 1.18.0
+
+Bump `recording_studio_embeddable` to `1.18.0`. No migration.
+
+This release moves development and dummy git pins to the current Recording Studio, FlatPack, and addon tags. Gemspec runtime floors stay the same. Dummy Admin also pins Orderable `v0.13.0`.
+
 ## 1.17.1
 
 Bump `recording_studio_embeddable` to `1.17.1`. No migration.

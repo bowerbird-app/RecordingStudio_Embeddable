@@ -26,5 +26,5 @@ RecordingStudioApi.register_recordable_type_api(
   operations: %i[show],
   capability_actions: %i[embed enable_embed disable_embed],
   serializer: ->(page, **) { { title: page.title } },
-  output_keys: %i[title]
+  output_keys: { title: { type: :string } }
 )
